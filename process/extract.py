@@ -8,7 +8,7 @@ from typing import Dict, List, Optional, Tuple, Union
 from .dcm import read_dicom
 from .io_polars import read_manifest, read_slice_numbers, write_records_csv
 from .png import save_png
-from .records import ImageRecord, dcm_str
+from .records import ImageRecord, dcm_float, dcm_str
 from .selectors import (
     canonical_series_name,
     find_series_dir,
@@ -28,6 +28,18 @@ def _rel(raw: Union[str, Path]) -> Path:
     """Convert string/Path to a normalized relative Path without resolving."""
     return Path(str(raw).replace("\\", "/"))
 
+def age_in_years(age_str: Optional[str]) -> Optional[float]:
+    """Convert DICOM Age String (e.g., '045Y', '006M') into float years."""
+    if not age_str or len(age_str) < 2:
+        return None
+    try:
+        val = int(age_str[:-1])
+    except ValueError:
+        return None
+    unit = age_str[-1].upper()
+    factors = {"Y": 1.0, "M": 1.0 / 12.0, "W": 1.0 / 52.1775, "D": 1.0 / 365.25}
+    return round(val * factors[unit], 2) if unit in factors else None
+
 
 def extract_from_manifest(
     dicom_root: Union[str, Path],
@@ -39,6 +51,7 @@ def extract_from_manifest(
     """Extract manifest DICOMs into four PNG view folders using relative paths."""
     root = _rel(dicom_root)
     out = _rel(out_dir)
+    rel_root_str = root.as_posix().lstrip("./") or "."
     slice_map = read_slice_numbers(slices_csv) if slices_csv is not None else None
 
     for folder in TARGET_FOLDERS:
@@ -85,17 +98,23 @@ def extract_from_manifest(
                 ImageRecord(
                     patient_id=patient_id,
                     disc_level=disc_level,
-                    patient_birth_date=dcm_str(dataset, "PatientBirthDate"),
+                    disc_id=disc_level,
+                    patient_age=age_in_years(dcm_str(dataset, "PatientAge")),
                     patient_sex=dcm_str(dataset, "PatientSex"),
+                    patient_weight=dcm_float(dataset, "PatientWeight"),
+                    patient_size=dcm_float(dataset, "PatientSize"),
+                    occupation=dcm_str(dataset, "Occupation"),
                     study_instance_uid=dcm_str(dataset, "StudyInstanceUID"),
                     series_instance_uid=dcm_str(dataset, "SeriesInstanceUID"),
                     sop_instance_uid=dcm_str(dataset, "SOPInstanceUID"),
                     canonical_series=canonical,
+                    dicom_root=rel_root_str,
                     source=dcm_path.relative_to(root).as_posix(),
                     output_path=rel_out_file.as_posix(),
                     filename=out_name,
                 )
             )
+
             counts[canonical] += 1
             if verbose:
                 print(f"[{canonical}] {dcm_path.as_posix()} -> {dest_path.as_posix()}")

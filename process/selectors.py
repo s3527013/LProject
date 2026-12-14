@@ -21,10 +21,18 @@ def canonical_series_name(series_name: str) -> str:
 
 def find_series_dir(root: Path, patient_id: str, series_name: str) -> Path:
     """Locate the series folder for ``patient_id`` and ``series_name`` under ``root``."""
-    matches = list(root.glob(f"{patient_id}/*/{series_name}"))
+    matches = sorted(root.glob(f"{patient_id}/*/{series_name}"))
     if len(matches) == 1:
         return matches[0]
     if len(matches) > 1:
+        # Prefer L-SPINE study folders when a patient also has C-SPINE or T-SPINE scans
+        lspine_matches = [
+            m for m in matches
+            if "L-SPINE" in m.parent.name.upper() or "LUMBAR" in m.parent.name.upper()
+        ]
+        if len(lspine_matches) == 1:
+            return lspine_matches[0]
+
         rel_matches = [m.as_posix() for m in matches]
         raise RuntimeError(
             f"Ambiguous folders for {patient_id}/{series_name}: {rel_matches}"
@@ -35,6 +43,7 @@ def find_series_dir(root: Path, patient_id: str, series_name: str) -> Path:
         return direct
 
     raise FileNotFoundError(f"Missing folder for {patient_id}/{series_name}")
+
 
 
 def slice_index(path: Path) -> Optional[int]:
