@@ -1,0 +1,175 @@
+"""
+End-to-End Training, Validation Threshold Calibration, Checkpointing, and Test Runner.
+"""
+
+from pathlib import Path
+import torch
+from torch.utils.data import DataLoader, Subset
+
+from .config import CANONICAL_CLASSES, TARGETS, TrainConfig
+from .dataset import (
+    LumbarSpineStudyDataset,
+    LumbarSyncAugment,
+    build_imbalance_sampler_and_weights,
+    split_patients,
+)
+from .losses import LumbarSpineMTLLoss
+from .metrics import evaluate
+from .model import LumbarSpineMONAIMTLModel
+
+
+def train_monai_mtl(cfg: TrainConfig | None = None) -> LumbarSpineMONAIMTLModel:
+    """Train, validate, tune thresholds, checkpoint, and evaluate the MONAI MTL model.
+
+    Args:
+        cfg: Optional `TrainConfig` instance; defaults to `TrainConfig()`.
+
+    Returns:
+        The best-performing `LumbarSpineMONAIMTLModel` loaded from checkpoint.
+    """
+    cfg = cfg or TrainConfig()
+    device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+    print(f"Training MONAI MTL model on: {device}")
+
+    train_ds_full = LumbarSpineStudyDataset(
+        studies_json=cfg.studies_json,
+        img_root=cfg.img_root,
+        sag_mask_root=cfg.sag_mask_root,
+        ax_mask_root=cfg.ax_mask_root,
+        sag_size=cfg.sag_size,
+        ax_size=cfg.ax_size,
+        transform=LumbarSyncAugment(),
+    )
+    eval_ds_full = LumbarSpineStudyDataset(
+        studies_json=cfg.studies_json,
+        img_root=cfg.img_root,
+        sag_mask_root=cfg.sag_mask_root,
+        ax_mask_root=cfg.ax_mask_root,
+        sag_size=cfg.sag_size,
+        ax_size=cfg.ax_size,
+        transform=None,
+    )
+
+    train_idx, val_idx, test_idx = split_patients(
+        cfg.studies_json, train_frac=cfg.train_frac, val_frac=cfg.val_frac, seed=cfg.seed
+    )
+    train_sampler, pos_weight = build_imbalance_sampler_and_weights(
+        cfg.studies_json, train_idx, oversample_power=cfg.oversample_power
+    )
+
+    train_loader = DataLoader(
+        Subset(train_ds_full, train_idx),
+        batch_size=cfg.batch_size,
+        sampler=train_sampler,
+        num_workers=cfg.num_workers,
+    )
+    val_loader = DataLoader(
+        Subset(eval_ds_full, val_idx),
+        batch_size=cfg.batch_size,
+        shuffle=False,
+        num_workers=cfg.num_workers,
+    )
+    test_loader = DataLoader(
+        Subset(eval_ds_full, test_idx),
+        batch_size=cfg.batch_size,
+        shuffle=False,
+        num_workers=cfg.num_workers,
+    )
+
+    model = LumbarSpineMONAIMTLModel(channels=cfg.unet_channels).to(device)
+    criterion = LumbarSpineMTLLoss(
+        pos_weight=pos_weight.to(device),
+        seg_weight=cfg.seg_weight,
+        coord_weight=cfg.coord_weight,
+        cls_weight=cfg.cls_weight,
+    ).to(device)
+
+    optimizer = torch.optim.AdamW(model.parameters(), lr=cfg.lr, weight_decay=cfg.weight_decay)
+    scheduler = torch.optim.lr_scheduler.CosineAnnealingLR(optimizer, T_max=cfg.epochs)
+    scaler = torch.amp.GradScaler("cuda", enabled=(device.type == "cuda"))
+
+    ckpt_file = Path(cfg.ckpt_path)
+    ckpt_file.parent.mkdir(parents=True, exist_ok=True)
+    best_val_loss = float("inf")
+
+    for epoch in range(1, cfg.epochs + 1):
+        model.train()
+        train_loss = 0.0
+
+        for batch in train_loader:
+            batch_gpu = {
+                k: v.to(device) if isinstance(v, torch.Tensor) else v
+                for k, v in batch.items()
+            }
+            optimizer.zero_grad()
+
+            with torch.amp.autocast("cuda", enabled=(device.type == "cuda")):
+                outputs = model(batch_gpu)
+                loss, _ = criterion(outputs, batch_gpu)
+
+            scaler.scale(loss).backward()
+            scaler.step(optimizer)
+            scaler.update()
+            train_loss += loss.item()
+
+        scheduler.step()
+        train_loss /= max(len(train_loader), 1)
+        m = evaluate(model, val_loader, criterion, device, tune_thresholds=False)
+
+        print(
+            f"Epoch {epoch:02d}/{cfg.epochs:02d} | "
+            f"Train: {train_loss:.4f} | Val: {m['loss_total']:.4f} | "
+            f"SagDice: {m['sag_macro_dice']:.3f} | AxDice: {m['ax_dice']:.3f} | "
+            f"AUROC: {m['macro_auroc']:.3f} | F1@0.5: {m['macro_f1']:.3f}"
+        )
+
+        if m["loss_total"] < best_val_loss:
+            best_val_loss = m["loss_total"]
+            torch.save(
+                {"epoch": epoch, "model_state_dict": model.state_dict(), "val_metrics": m},
+                ckpt_file,
+            )
+
+    # 1. Reload best checkpoint and calibrate F1 decision thresholds on the validation set
+    best_ckpt = torch.load(ckpt_file, map_location=device, weights_only=False)
+    model.load_state_dict(best_ckpt["model_state_dict"])
+
+    val_tuned_m = evaluate(model, val_loader, criterion, device, tune_thresholds=True)
+    tuned_thresholds = {t: val_tuned_m[f"thresh_{t}"] for t in TARGETS}
+
+    # Persist calibrated thresholds inside the checkpoint for downstream inference
+    best_ckpt["best_thresholds"] = tuned_thresholds
+    best_ckpt["val_tuned_metrics"] = val_tuned_m
+    torch.save(best_ckpt, ckpt_file)
+
+    print("\n=== Validation-Calibrated F1 Thresholds ===")
+    for t, th in tuned_thresholds.items():
+        print(f"  {t:<12} -> optimal threshold = {th:.2f} (Val F1 = {val_tuned_m[f'f1_{t}']:.4f})")
+
+    # 2. Evaluate on held-out test set using validation-calibrated thresholds
+    test_m = evaluate(model, test_loader, criterion, device, thresholds=tuned_thresholds)
+
+    print("\n=== Held-Out Test Results (MONAI 2D U-Net MTL) ===")
+    print(f"  Sagittal Macro Dice:       {test_m['sag_macro_dice']:.4f}")
+    for cls_name in CANONICAL_CLASSES:
+        slug = cls_name.lower().replace(" ", "_")
+        print(
+            f"    {cls_name:<12} -> T1 Dice: {test_m[f'sag_t1_dice_{slug}']:.4f} | "
+            f"T2 Dice: {test_m[f'sag_t2_dice_{slug}']:.4f}"
+        )
+    print(f"  Axial Segmentation Dice:   {test_m['ax_dice']:.4f}")
+    print(f"  Centroid Error (Norm L2):  {test_m['coord_dist']:.4f}")
+    print(f"  Calibrated Accuracy:       {test_m['cls_acc']:.4f}")
+    print(f"  Macro AUROC / Macro F1:    {test_m['macro_auroc']:.4f} / {test_m['macro_f1']:.4f}")
+    print("\n  Per-Pathology Breakdown (Calibrated Thresholds):")
+    for t in TARGETS:
+        print(
+            f"    {t:<12} (th={test_m[f'thresh_{t}']:.2f}) -> "
+            f"AUROC: {test_m[f'auroc_{t}']:.4f} | F1: {test_m[f'f1_{t}']:.4f}"
+        )
+
+    return model
+
+
+if __name__ == "__main__":
+    train_monai_mtl()
