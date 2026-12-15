@@ -21,6 +21,10 @@ CANONICAL_CLASSES: tuple[str, ...] = ("LDB", "Normal IVD", "SS")
 # Expected sagittal MRI sequences stacked along the sagittal branch channel dimension
 SAG_SEQUENCES: tuple[str, ...] = ("T1_TSE_SAG", "T2_TSE_SAG")
 
+AXIAL_CLASSES: tuple[str, ...] = ("IVD", "Posterior Element", "Thecal Sac", "AAP")
+AXIAL_PIXEL_VALUES: tuple[int, ...] = (50, 100, 150, 200)
+
+
 
 @dataclass
 class TrainConfig:

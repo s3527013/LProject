@@ -1,114 +1,201 @@
-Lumbar Spine Multi-View MRI Dataset Pipeline
+# `lumbar_mtl` — Multi-View, Multi-Task Lumbar Spine MRI Analysis & Local LLM Reporting
 
-A data curation, auditing, and PyTorch dataset pipeline for multi-view lumbar spine MRI analysis. This workflow validates sagittal and axial segmentation masks, aligns multi-sequence MRI scans (T1_TSE_SAG, T2_TSE_SAG, T2_TSE_TRA) with clinical pathology labels across levels L3-L4, L4-L5, and L5-S1, and compiles a unified studies.json dataset ready for PyTorch training.
-Research software only. This pipeline and dataset representation are intended for machine learning research and are not clinically validated for diagnostic or treatment decisions.
+A modular PyTorch + MONAI deep learning package for automated lumbar spine MRI analysis across **L3-L4**, **L4-L5**, and **L5-S1**.
 
-Pipeline Overview
+The system jointly performs three clinical vision tasks from multi-sequence sagittal (`T1_TSE_SAG`, `T2_TSE_SAG`) and multi-level axial (`T2_TSE_TRA`) scans, then translates structured model outputs into plain-English reports using an in-process local `.gguf` LLM via **`llama-cpp-python`**.
 
-The current workflow executes in three stages:
-1. Sagittal Mask Inventory & Completeness Audit
-	• Recursively scans mask directories for Sagittal_<patient_id>_<T1|T2>[_<variant>]_mask.png.
-	• Normalizes parent directory names into four canonical classes: LDB (Lumbar Disc Bulge), Normal IVD, SS (Spinal Stenosis), and TDB.
-	• Separates primary annotations from suffixed variants (e.g., _v2, _1).
-	• Cross-joins discovered primary masks against the expected patient/sequence cohort to identify missing (patient_id, sequence, class) cells and exports a missing-mask audit report (sag_missing.csv).
-2. Multi-View Study Consolidation (studies.json)
-	• Merges extracted image manifests, axial mask manifests, sagittal mask inventories, and clinical ground-truth CSV labels.
-	• Normalizes disc identifiers (D3, D4, D5) to anatomical spinal levels (L3-L4, L4-L5, L5-S1) and binarizes clinical targets (herniation, lss, bulge).
-	• Enforces strict cohort completeness: retains only patients with complete axial imaging and ground-truth labels across all three target spinal levels, outputting a structured studies.json.
-3. PyTorch Dataset Representation (LumbarSpineStudyDataset)
-	• Loads studies.json into fixed-shape PyTorch tensors suitable for standard DataLoader batching.
-	• Stacks 4-channel sagittal masks (LDB, Normal IVD, SS, TDB) for both T1 and T2 sequences, alongside 3-level axial images and masks.
-	• Generates boolean availability flags (sag_t1_has_mask, sag_t2_has_mask, ax_has_mask) so training loops can safely mask out missing annotations without penalizing model predictions.
+---
 
-Data Schema (studies.json)
+## Core Capabilities
 
-Each entry in studies.json represents one complete patient study:
-json
-{
-  "patient_id": "0001",
-  "sag_img": "T2_TSE_SAG/0001_SC.png",
-  "sag_imgs": [
-    "T2_TSE_SAG/0001_SC.png",
-    "T1_TSE_SAG/0001_SC.png"
-  ],
-  "sag_masks_by_seq": {
-    "T1_TSE_SAG": {
-      "LDB": "Lumbar Disc Bulge (LDB)/Sagittal_0001_T1_mask.png",
-      "Normal IVD": "Normal IVD/Sagittal_0001_T1_mask.png",
-      "SS": "Spinal Stenosis (SS)/Sagittal_0001_T1_mask.png"
-    },
-    "T2_TSE_SAG": {
-      "LDB": "Lumbar Disc Bulge (LDB)/Sagittal_0001_T2_mask.png",
-      "Normal IVD": "Normal IVD/Sagittal_0001_T2_mask.png",
-      "SS": "Spinal Stenosis (SS)/Sagittal_0001_T2_mask.png"
-    }
-  },
-  "ax_by_level": {
-    "L3-L4": { "img": "T2_TSE_TRA/0001_D3.png", "mask": "L1_0001_D3.png" },
-    "L4-L5": { "img": "T2_TSE_TRA/0001_D4.png", "mask": "L1_0001_D4.png" },
-    "L5-S1": { "img": "T2_TSE_TRA/0001_D5.png", "mask": "L1_0001_D5.png" }
-  },
-  "labels": {
-    "L3-L4": { "herniation": 0.0, "lss": 0.0, "bulge": 0.0 },
-    "L4-L5": { "herniation": 0.0, "lss": 0.0, "bulge": 1.0 },
-    "L5-S1": { "herniation": 0.0, "lss": 0.0, "bulge": 0.0 }
-  }
-}
-Use code with caution.
+1. **Multi-Structure Anatomical & Pathology Segmentation**
+   - **Sagittal Branch (`T1 + T2`):** Segments 3 canonical sagittal classes (`LDB`, `Normal IVD`, `SS`) across both T1 and T2 sequences.
+   - **Axial Branch (`L3-L4`, `L4-L5`, `L5-S1`):** Segments 4 anatomical structures per slice (`50: IVD`, `100: Posterior Element`, `150: Thecal Sac`, `200: AAP`).
+2. **Differentiable 2D Centroid Localization (`SoftArgmax2D`)**
+   - Extracts normalized `(y, x) ∈ [0, 1]` coordinates for every sagittal class and every axial anatomical structure without non-differentiable argmax bottlenecks.
+3. **Cross-View Multi-Label Pathology Classification**
+   - Fuses structure-guided axial features, global sagittal context, spinal-level embeddings, and 4-structure axial coordinates to predict **`herniation`**, **`lss`** (Lumbar Spinal Stenosis), and **`bulge`** at each level.
+4. **9-Way Level-Calibrated Threshold Tuning & Diagnostics**
+   - Automatically calibrates 9 decision thresholds (`3 spinal levels × 3 pathologies`) on the validation split to maximize F1 under severe class imbalance, and renders Confusion Matrices, ROC curves, and Precision-Recall curves broken down by spinal level.
+5. **Local `llama-cpp-python` Audit & Production Reporting**
+   - **Pipeline Audit Mode:** Generates objective engineering critiques from held-out test metrics and per-level confusion matrices.
+   - **Production Unseen-Scan Mode:** Processes brand-new patient MRI slices without requiring `studies.json` and writes `findings.json`, `report.txt`, and color-coded `overlay.png` artifacts.
 
-PyTorch Dataset Tensor Outputs
+---
 
-LumbarSpineStudyDataset returns a dictionary per patient with the following tensor shapes (given sag_size=(H_sag, W_sag) and ax_size=(H_ax, W_ax)):
+## Package Structure
 
-Key	Shape	Dtype	Description
-patient_id
-	str	str	Zero-padded 4-digit patient identifier
-sag_t1_img
-	(1, H_sag, W_sag)	float32	Normalized grayscale mid-sagittal T1 slice [0, 1]
-sag_t2_img
-	(1, H_sag, W_sag)	float32	Normalized grayscale mid-sagittal T2 slice [0, 1]
-sag_t1_mask
-	(4, H_sag, W_sag)	float32	Binary masks ordered as (LDB, Normal IVD, SS, TDB)
-sag_t2_mask
-	(4, H_sag, W_sag)	float32	Binary masks ordered as (LDB, Normal IVD, SS, TDB)
-sag_t1_has_mask
-	(4,)	bool	Indicates whether each T1 sagittal class mask exists
-sag_t2_has_mask
-	(4,)	bool	Indicates whether each T2 sagittal class mask exists
-ax_imgs
-	(3, 1, H_ax, W_ax)	float32	Axial T2 slices ordered as (L3-L4, L4-L5, L5-S1)
-ax_masks
-	(3, 1, H_ax, W_ax)	float32	Binary axial segmentation masks per spinal level
-ax_has_mask
-	(3,)	bool	Indicates whether each axial level mask exists
-labels
-	(3, 3)	float32	Binary targets [L3-L4, L4-L5, L5-S1] × [herniation, lss, bulge]
+```text
+lumbar_mtl/
+├── __init__.py          # Public package exports
+├── config.py            # Canonical constants (LEVELS, TARGETS, AXIAL_CLASSES) & TrainConfig
+├── prepare.py           # Sagittal mask inventory/audit (incl. X1 recovery) & studies.json builder
+├── dataset.py           # LumbarSpineStudyDataset, LumbarSyncAugment & patient-disjoint splits
+├── model.py             # MONAIUNetBranch, SoftArgmax2D & LumbarSpineMONAIMTLModel
+├── losses.py            # Annotation-masked multi-task loss (BCE+Dice, Smooth L1, pos_weight BCE)
+├── metrics.py           # Per-class/structure Dice, centroid error & 9-way F1 threshold tuning
+├── train.py             # End-to-end training loop, validation calibration & checkpointing
+├── infer.py             # Color-coded 4-region overlays, 3x3 diagnostic curves & JSON/CSV export
+├── llm_reporter.py      # Stateful llama-cpp-python wrapper for pipeline audits & scan summaries
+└── production.py        # Standalone LumbarProductionPipeline for unseen patient MRI scans
+```
 
+---
 
-Usage
+## Installation
 
-python
-from torch.utils.data import DataLoader
+### 1. Core Vision & Data Dependencies
+```bash
+pip install torch torchvision monai polars numpy pillow scikit-learn matplotlib
+```
 
-# 1. Audit sagittal masks and build studies.json via the notebook pipeline
-#    -> Produces sag_missing.csv and studies.json
+### 2. Local LLM Reporting (`llama-cpp-python`)
+Install with CUDA support (recommended for fast GPU inference on Windows/Linux):
+```bash
+pip install llama-cpp-python --extra-index-url https://github.io
+```
+*(Or install the CPU-only wheel via `pip install llama-cpp-python`.)*
 
-# 2. Load compiled studies into PyTorch
-dataset = LumbarSpineStudyDataset(
-    studies_json="data/studies.json",
-    img_root="data/prepared/mri",
-    sag_mask_root="data/masks/sagittal",
-    ax_mask_root="data/masks/axial",
-    sag_size=(256, 256),
-    ax_size=(256, 256),
+---
+
+## Expected Directory Layout
+
+```text
+project_root/
+├── data/
+│   ├── data_labels/
+│   │   └── labels.csv                 # Clinical ground truth (Herniation, Bulge, LSS)
+│   ├── prepared/mri/
+│   │   ├── manifest.csv               # Extracted MRI slice manifest
+│   │   ├── T1_TSE_SAG/                # Mid-sagittal T1 PNGs
+│   │   ├── T2_TSE_SAG/                # Mid-sagittal T2 PNGs
+│   │   └── T2_TSE_TRA/                # Axial T2 PNGs (*_D3.png, *_D4.png, *_D5.png)
+│   ├── mask_manifest.csv              # Axial mask manifest
+│   └── studies.json                   # Compiled patient cohort manifest (generated by prepare.py)
+├── ax_mask/                           # 4-class axial mask PNGs (50, 100, 150, 200)
+├── sag_masks/                         # Sagittal masks (LDB/, Normal IVD/, SS/)
+├── models/                            # Local .gguf LLM weights (e.g. Llama-3.1-8B-Instruct)
+└── checkpoints/                       # Saved best model weights + 9 calibrated thresholds
+```
+
+---
+
+## End-to-End Usage
+
+### 1. Data Preparation & Mask Auditing
+```python
+from pathlib import Path
+import polars as pl
+from lumbar_mtl import (
+    audit_missing_sagittal_masks,
+    build_studies_json,
+    scan_sagittal_masks,
 )
 
-loader = DataLoader(dataset, batch_size=8, shuffle=True, num_workers=4)
-batch = next(iter(loader))
-Use code with caution.
+ROOT = Path(".")
+sag_all = scan_sagittal_masks(ROOT / "sag_masks")
+sag_primary = sag_all.filter(pl.col("variant").is_null())
 
-Next Steps
+audit_missing_sagittal_masks(
+    sag_primary=sag_primary,
+    extraction_manifest=ROOT / "data/prepared/mri/manifest.csv",
+    out_missing_csv=ROOT / "data/missing_sag_masks.csv",
+)
 
-• Patient-Disjoint Splitting: Partition studies.json into train/validation/test splits grouped strictly by patient_id.
-• Spatial Augmentations: Add synchronized transforms (flips, affine rotations, intensity jitter) applied jointly across images and segmentation masks.
-• Model & Loss Integration: Connect LumbarSpineStudyDataset to a multi-view 2D segmentation + multi-label classification model using *_has_mask tensors to mask missing segmentation targets during loss calculation.
+build_studies_json(
+    extraction_manifest=ROOT / "data/prepared/mri/manifest.csv",
+    source_labels=ROOT / "data/data_labels/labels.csv",
+    ax_mask_csv=ROOT / "data/mask_manifest.csv",
+    sag_mask_df=sag_primary,
+    out_json=ROOT / "data/studies.json",
+)
+```
+
+### 2. Training & 9-Way Per-Level Threshold Calibration
+```python
+from lumbar_mtl import TrainConfig, train_monai_mtl
+
+cfg = TrainConfig(
+    studies_json="data/studies.json",
+    img_root="data/prepared/mri",
+    sag_mask_root="sag_masks",
+    ax_mask_root="ax_mask",
+    ckpt_path="checkpoints/lumbar_monai_mtl_best.pt",
+    epochs=30,
+    batch_size=8,
+)
+model = train_monai_mtl(cfg)
+```
+`train_monai_mtl` automatically:
+- Splits patients into **patient-disjoint** train (`70%`), validation (`15%`), and test (`15%`) partitions.
+- Applies synchronized spatial and intensity augmentations (`LumbarSyncAugment`) exclusively to training batches.
+- Calibrates **9 per-`(level, pathology)` F1 thresholds** on the validation set and stores them inside `lumbar_monai_mtl_best.pt`.
+
+### 3. Held-Out Test Diagnostics & Local LLM Audit
+```python
+import torch
+from torch.utils.data import DataLoader, Subset
+from lumbar_mtl import (
+    LlamaCppReporter,
+    LumbarSpineMTLLoss,
+    LumbarSpineStudyDataset,
+    evaluate,
+    load_trained_model,
+    plot_test_diagnostics,
+    split_patients,
+)
+
+mtl_model, best_thresholds = load_trained_model("checkpoints/lumbar_monai_mtl_best.pt")
+device = next(mtl_model.parameters()).device
+
+full_ds = LumbarSpineStudyDataset("data/studies.json", "data/prepared/mri", "sag_masks", "ax_mask")
+_, _, test_idx = split_patients("data/studies.json", seed=42)
+test_ds = Subset(full_ds, test_idx)
+test_loader = DataLoader(test_ds, batch_size=8, shuffle=False)
+
+test_m, _ = evaluate(mtl_model, test_loader, LumbarSpineMTLLoss().to(device), device, thresholds=best_thresholds)
+diag_summary = plot_test_diagnostics(
+    mtl_model,
+    test_ds,
+    thresholds=best_thresholds,
+    save_fig_path="data/test_diagnostics.png",
+)
+
+reporter = LlamaCppReporter(gguf_path="models/Llama-3.1-8B-Instruct-Q4_K_M.gguf", n_gpu_layers=-1)
+audit_report = reporter.generate_pipeline_audit(test_m, diag_summary, save_report_path="data/audit_report.md")
+print(audit_report)
+```
+
+### 4. Production Inference on Unseen Patient Scans
+```python
+from lumbar_mtl import LumbarProductionPipeline
+
+pipeline = LumbarProductionPipeline(
+    mtl_ckpt_path="checkpoints/lumbar_monai_mtl_best.pt",
+    gguf_path="models/Llama-3.1-8B-Instruct-Q4_K_M.gguf",
+    n_gpu_layers=-1,
+)
+
+# Option A: Pass explicit slice paths
+result = pipeline.predict_scan(
+    patient_id="UNSEEN_1042",
+    sag_t1_path="path/to/T1_SAG.png",
+    sag_t2_path="path/to/T2_SAG.png",
+    ax_paths={
+        "L3-L4": "path/to/AX_D3.png",
+        "L4-L5": "path/to/AX_D4.png",
+        "L5-S1": "path/to/AX_D5.png",
+    },
+    out_dir="outputs/UNSEEN_1042",  # Saves findings.json, report.txt, and overlay.png
+)
+print(result["report"])
+
+# Option B: Auto-discover slices from a patient folder
+result = pipeline.predict_from_patient_dir("data/unseen/UNSEEN_1042", out_dir="outputs/UNSEEN_1042")
+```
+
+---
+
+## Disclaimer
+
+This software and its generated reports are intended strictly for **machine learning research and educational purposes**. Outputs have not been clinically validated and must not be used for primary medical diagnosis or treatment decisions without review by a qualified radiologist.

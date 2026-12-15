@@ -3,9 +3,11 @@ Multi-View Lumbar Spine Dataset, Synchronized Augmentations, and Splitting Utili
 
 Provides:
     - `LumbarSpineStudyDataset`: Loads sagittal (T1/T2) and axial (L3-L4 to L5-S1)
-      MRI slices, segmentation masks, availability flags, and pathology labels.
+      MRI slices, 3-channel sagittal masks (`LDB`, `Normal IVD`, `SS`), 4-channel
+      axial anatomical masks (`IVD=50`, `Posterior Element=100`, `Thecal Sac=150`,
+      `AAP=200`), per-channel availability flags, and pathology labels.
     - `LumbarSyncAugment`: Applies geometrically synchronized spatial and intensity
-      augmentations across paired images and masks.
+      augmentations across paired images and multi-channel masks.
     - `split_patients`: Partitions study indices into patient-disjoint train/val/test sets.
     - `build_imbalance_sampler_and_weights`: Computes class-imbalance `pos_weight`
       tensors and minority-oversampling `WeightedRandomSampler` instances.
@@ -21,15 +23,21 @@ import torch
 from torch.utils.data import Dataset, WeightedRandomSampler
 import torchvision.transforms.functional as TF
 
-from .config import CANONICAL_CLASSES, LEVELS, SAG_SEQUENCES, TARGETS
-
+from .config import (
+    AXIAL_CLASSES,
+    AXIAL_PIXEL_VALUES,
+    CANONICAL_CLASSES,
+    LEVELS,
+    SAG_SEQUENCES,
+    TARGETS,
+)
 
 class LumbarSpineStudyDataset(Dataset):
     """PyTorch Dataset for multi-view lumbar spine MRI studies.
 
-    Loads fixed-shape tensors for sagittal T1/T2 views, 4-channel sagittal masks,
-    3-level axial views, axial masks, boolean mask-availability indicators, and
-    multi-label clinical targets.
+    Loads fixed-shape tensors for sagittal T1/T2 views, 3-channel sagittal masks,
+    3-level axial views, 4-channel axial anatomical masks, per-channel availability
+    indicators, and multi-label clinical targets.
     """
 
     def __init__(
@@ -48,7 +56,7 @@ class LumbarSpineStudyDataset(Dataset):
             studies_json: Path to the JSON file containing patient study records.
             img_root: Root directory containing MRI sequence subfolders.
             sag_mask_root: Root directory containing sagittal class mask subfolders.
-            ax_mask_root: Directory containing axial segmentation mask PNGs.
+            ax_mask_root: Directory containing axial multi-class segmentation PNGs.
             sag_size: Target `(height, width)` for sagittal images and masks.
             ax_size: Target `(height, width)` for axial images and masks.
             transform: Optional callable accepting and returning a sample dictionary.
@@ -83,11 +91,11 @@ class LumbarSpineStudyDataset(Dataset):
         return torch.from_numpy(arr).unsqueeze(0)
 
     @staticmethod
-    def _load_mask(path: Path, size: tuple[int, int]) -> torch.Tensor:
-        """Load a binary segmentation mask using nearest-neighbor interpolation.
+    def _load_sag_mask(path: Path, size: tuple[int, int]) -> torch.Tensor:
+        """Load a single-class binary sagittal mask using nearest-neighbor resizing.
 
         Args:
-            path: Filesystem path to the mask PNG.
+            path: Filesystem path to the sagittal mask PNG.
             size: Target `(height, width)` tuple.
 
         Returns:
@@ -97,6 +105,38 @@ class LumbarSpineStudyDataset(Dataset):
             img = img.convert("L").resize((size[1], size[0]), Image.Resampling.NEAREST)
             arr = (np.asarray(img, dtype=np.float32) > 0).astype(np.float32)
         return torch.from_numpy(arr)
+
+    @staticmethod
+    def _load_axial_multiclass_mask(
+        path: Path, size: tuple[int, int]
+    ) -> tuple[torch.Tensor, torch.Tensor]:
+        """Load a 4-class axial anatomical mask (`50`, `100`, `150`, `200`).
+
+        Extracts binary masks for each value in `AXIAL_PIXEL_VALUES`:
+            - 50: Intervertebral Disc (IVD)
+            - 100: Posterior Element
+            - 150: Thecal Sac
+            - 200: AAP
+
+        Args:
+            path: Filesystem path to the axial label image PNG.
+            size: Target `(height, width)` tuple.
+
+        Returns:
+            Tuple of `(mask_tensor, present_flags)` with shapes `(4, H, W)` and `(4,)`.
+        """
+        with Image.open(path) as img:
+            img = img.convert("L").resize((size[1], size[0]), Image.Resampling.NEAREST)
+            arr = np.asarray(img, dtype=np.uint8)
+
+        channels: list[torch.Tensor] = []
+        present: list[bool] = []
+        for pix_val in AXIAL_PIXEL_VALUES:
+            ch = (arr == pix_val).astype(np.float32)
+            channels.append(torch.from_numpy(ch))
+            present.append(bool(ch.sum() > 0))
+
+        return torch.stack(channels, dim=0), torch.tensor(present, dtype=torch.bool)
 
     def _get_sag_seq_path(self, study: dict, seq: str) -> Path:
         """Resolve the relative image path for a specific sagittal sequence.
@@ -117,19 +157,26 @@ class LumbarSpineStudyDataset(Dataset):
         raise FileNotFoundError(f"Sequence {seq} not found for patient {study['patient_id']}")
 
     def __getitem__(self, idx: int) -> dict[str, torch.Tensor | str]:
-        """Load and assemble all views, masks, availability flags, and labels for one study.
+        """Load and assemble all views, multi-channel masks, flags, and labels for one study.
 
         Args:
             idx: Index into `self.studies`.
 
         Returns:
-            Dictionary containing tensors for sagittal/axial images, segmentation
-            masks, boolean availability masks, and clinical labels.
+            Dictionary containing:
+                - `patient_id`: `str`
+                - `sag_t1_img`, `sag_t2_img`: `(1, H_sag, W_sag)`
+                - `sag_t1_mask`, `sag_t2_mask`: `(3, H_sag, W_sag)`
+                - `sag_t1_has_mask`, `sag_t2_has_mask`: `(3,)` bool
+                - `ax_imgs`: `(3, 1, H_ax, W_ax)`
+                - `ax_masks`: `(3, 4, H_ax, W_ax)`
+                - `ax_has_mask`: `(3, 4)` bool
+                - `labels`: `(3, 3)` float32
         """
         study = self.studies[idx]
         pid = study["patient_id"]
 
-        # --- 1. Load Sagittal Images & 4-Channel Class Masks (T1 & T2) ---
+        # --- 1. Load Sagittal Images & 3-Channel Class Masks (T1 & T2) ---
         sag_imgs: dict[str, torch.Tensor] = {}
         sag_masks: dict[str, torch.Tensor] = {}
         sag_has_mask: dict[str, torch.Tensor] = {}
@@ -145,34 +192,35 @@ class LumbarSpineStudyDataset(Dataset):
                 rel_mask = seq_mask_dict.get(cls_name)
                 if rel_mask is not None:
                     class_channels.append(
-                        self._load_mask(self.sag_mask_root / rel_mask, self.sag_size)
+                        self._load_sag_mask(self.sag_mask_root / rel_mask, self.sag_size)
                     )
                     present_flags.append(True)
                 else:
-                    # Zero-pad missing class masks and flag as unavailable for loss masking
                     class_channels.append(torch.zeros(self.sag_size, dtype=torch.float32))
                     present_flags.append(False)
 
             sag_masks[seq] = torch.stack(class_channels, dim=0)
             sag_has_mask[seq] = torch.tensor(present_flags, dtype=torch.bool)
 
-        # --- 2. Load Axial Images & Masks Across L3-L4, L4-L5, L5-S1 ---
+        # --- 2. Load Axial Images & 4-Channel Anatomical Masks Across L3-L4, L4-L5, L5-S1 ---
+        n_ax_cls = len(AXIAL_CLASSES)
         ax_img_list: list[torch.Tensor] = []
         ax_mask_list: list[torch.Tensor] = []
-        ax_has_mask_list: list[bool] = []
+        ax_has_mask_list: list[torch.Tensor] = []
 
         for lvl in LEVELS:
             lvl_info = study["ax_by_level"][lvl]
             ax_img_list.append(self._load_image(self.img_root / lvl_info["img"], self.ax_size))
 
             if lvl_info["mask"] is not None:
-                ax_mask_list.append(
-                    self._load_mask(self.ax_mask_root / lvl_info["mask"], self.ax_size)
+                msk_4ch, present_4ch = self._load_axial_multiclass_mask(
+                    self.ax_mask_root / lvl_info["mask"], self.ax_size
                 )
-                ax_has_mask_list.append(True)
+                ax_mask_list.append(msk_4ch)
+                ax_has_mask_list.append(present_4ch)
             else:
-                ax_mask_list.append(torch.zeros(self.ax_size, dtype=torch.float32))
-                ax_has_mask_list.append(False)
+                ax_mask_list.append(torch.zeros((n_ax_cls, *self.ax_size), dtype=torch.float32))
+                ax_has_mask_list.append(torch.zeros(n_ax_cls, dtype=torch.bool))
 
         # --- 3. Assemble Multi-Label Targets Matrix: (3 levels, 3 targets) ---
         labels = torch.tensor(
@@ -188,10 +236,10 @@ class LumbarSpineStudyDataset(Dataset):
             "sag_t2_mask": sag_masks["T2_TSE_SAG"],
             "sag_t1_has_mask": sag_has_mask["T1_TSE_SAG"],
             "sag_t2_has_mask": sag_has_mask["T2_TSE_SAG"],
-            "ax_imgs": torch.stack(ax_img_list, dim=0),
-            "ax_masks": torch.stack(ax_mask_list, dim=0).unsqueeze(1),
-            "ax_has_mask": torch.tensor(ax_has_mask_list, dtype=torch.bool),
-            "labels": labels,
+            "ax_imgs": torch.stack(ax_img_list, dim=0),         # (3, 1, H_ax, W_ax)
+            "ax_masks": torch.stack(ax_mask_list, dim=0),       # (3, 4, H_ax, W_ax)
+            "ax_has_mask": torch.stack(ax_has_mask_list, dim=0), # (3, 4)
+            "labels": labels,                                   # (3, 3)
         }
 
         if self.transform is not None:
@@ -200,11 +248,11 @@ class LumbarSpineStudyDataset(Dataset):
 
 
 class LumbarSyncAugment:
-    """Synchronized spatial and intensity augmentations for multi-view MRI + masks.
+    """Synchronized spatial and intensity augmentations for multi-view MRI + multi-channel masks.
 
-    Ensures geometric alignment is preserved by applying identical random affine
-    parameters across sagittal T1/T2 images and masks, and shared geometric
-    transforms across all three axial slices and their masks.
+    Applies identical random affine parameters across sagittal T1/T2 images and
+    3-channel masks, and shared geometric transforms across all three axial slices
+    and their 4-channel anatomical masks.
     """
 
     def __init__(
@@ -215,15 +263,6 @@ class LumbarSyncAugment:
         p_flip_ax: float = 0.5,
         p_intensity: float = 0.6,
     ) -> None:
-        """Initialize augmentation hyperparameters.
-
-        Args:
-            max_rot_deg: Maximum absolute rotation angle in degrees.
-            max_translate: Maximum fractional translation relative to image dimensions.
-            scale_range: `(min_scale, max_scale)` isotropic zoom bounds.
-            p_flip_ax: Probability of left-right horizontal flip on axial views.
-            p_intensity: Probability of applying random gamma and Gaussian noise.
-        """
         self.max_rot_deg = max_rot_deg
         self.max_translate = max_translate
         self.scale_range = scale_range
@@ -231,15 +270,13 @@ class LumbarSyncAugment:
         self.p_intensity = p_intensity
 
     def _sample_affine_params(self, h: int, w: int) -> tuple[float, list[int], float]:
-        """Sample random rotation, pixel translation, and scale factor."""
         angle = float(torch.empty(1).uniform_(-self.max_rot_deg, self.max_rot_deg).item())
         tx = int(torch.empty(1).uniform_(-self.max_translate * w, self.max_translate * w).item())
         ty = int(torch.empty(1).uniform_(-self.max_translate * h, self.max_translate * h).item())
         scale = float(torch.empty(1).uniform_(self.scale_range[0], self.scale_range[1]).item())
         return angle, [tx, ty], scale
-    
+
     def _augment_intensity(self, img: torch.Tensor) -> torch.Tensor:
-        """Apply random gamma contrast adjustment and mild Gaussian noise."""
         if torch.rand(1).item() < self.p_intensity:
             gamma = float(torch.empty(1).uniform_(0.85, 1.15).item())
             img = torch.clamp(img, 1e-6, 1.0).pow(gamma)
@@ -273,14 +310,14 @@ class LumbarSyncAugment:
                 interpolation=TF.InterpolationMode.NEAREST,
             )
 
-        # --- B. Axial Views (All 3 levels share identical spatial transform) ---
+        # --- B. Axial Views (All 3 levels x 4 anatomical channels share spatial transform) ---
         _, _, h_ax, w_ax = sample["ax_imgs"].shape
         angle_a, trans_a, scale_a = self._sample_affine_params(h_ax, w_ax)
         do_hflip = torch.rand(1).item() < self.p_flip_ax
 
         for lvl_i in range(sample["ax_imgs"].shape[0]):
-            img = sample["ax_imgs"][lvl_i]
-            msk = sample["ax_masks"][lvl_i]
+            img = sample["ax_imgs"][lvl_i]    # (1, H_ax, W_ax)
+            msk = sample["ax_masks"][lvl_i]   # (4, H_ax, W_ax)
 
             if do_hflip:
                 img = TF.hflip(img)
@@ -315,20 +352,7 @@ def split_patients(
     val_frac: float = 0.15,
     seed: int = 42,
 ) -> tuple[list[int], list[int], list[int]]:
-    """Create reproducible, patient-disjoint train/val/test dataset indices.
-
-    Groups all records by `patient_id` prior to shuffling so no patient appears
-    in more than one split partition.
-
-    Args:
-        studies_json: Path to `studies.json`.
-        train_frac: Proportion of unique patients for training.
-        val_frac: Proportion of unique patients for validation.
-        seed: Random seed for deterministic patient shuffling.
-
-    Returns:
-        Tuple of `(train_indices, val_indices, test_indices)`.
-    """
+    """Create reproducible, patient-disjoint train/val/test dataset indices."""
     studies = json.loads(Path(studies_json).read_text())
     rng = np.random.default_rng(seed)
 
@@ -363,25 +387,11 @@ def build_imbalance_sampler_and_weights(
     train_indices: list[int],
     oversample_power: float = 0.5,
 ) -> tuple[WeightedRandomSampler, torch.Tensor]:
-    """Compute BCE `pos_weight` and a `WeightedRandomSampler` for minority oversampling.
-
-    Statistics are computed strictly from `train_indices` to prevent data leakage.
-
-    Args:
-        studies_json: Path to `studies.json`.
-        train_indices: List of study indices belonging to the training split.
-        oversample_power: Exponent applied to inverse class frequency when weighting
-            training studies (`0.0` yields uniform sampling).
-
-    Returns:
-        Tuple of `(WeightedRandomSampler, pos_weight_tensor)` where `pos_weight_tensor`
-        has shape `(len(TARGETS),)`.
-    """
+    """Compute BCE `pos_weight` and a `WeightedRandomSampler` for minority oversampling."""
     studies = json.loads(Path(studies_json).read_text())
     pos = np.zeros(len(TARGETS), dtype=np.float32)
     total_levels = 0.0
 
-    # 1. Count positive occurrences per target across all training spinal levels
     for idx in train_indices:
         for lvl in LEVELS:
             for t_i, t in enumerate(TARGETS):
@@ -389,11 +399,9 @@ def build_imbalance_sampler_and_weights(
             total_levels += 1.0
 
     neg = total_levels - pos
-    # Clamp pos_weight to [1.0, 10.0] to avoid destabilizing gradients on rare labels
     pos_weight = np.clip(neg / np.maximum(pos, 1.0), 1.0, 10.0)
     print("Training pos_weight [herniation, lss, bulge]:", np.round(pos_weight, 2).tolist())
 
-    # 2. Weight each training study by the rarest positive pathology it exhibits
     rarity = (total_levels / np.maximum(pos, 1.0)) ** oversample_power
     sample_weights: list[float] = []
     for idx in train_indices:
@@ -410,4 +418,3 @@ def build_imbalance_sampler_and_weights(
         replacement=True,
     )
     return sampler, torch.tensor(pos_weight, dtype=torch.float32)
-

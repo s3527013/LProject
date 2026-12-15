@@ -3,9 +3,10 @@ Evaluation Metrics and Per-Level Validation Threshold Calibration for Lumbar Spi
 
 Computes:
     - Mean multi-task and component losses.
-    - Non-empty axial segmentation Dice similarity coefficient.
+    - Per-region axial segmentation Dice scores (`IVD`, `Posterior Element`,
+      `Thecal Sac`, `AAP`) and macro axial Dice (`ax_dice`).
     - Per-class sagittal T1 and T2 Dice scores (`LDB`, `Normal IVD`, `SS`).
-    - Normalized Euclidean centroid localization error.
+    - Normalized Euclidean centroid localization error across valid axial regions.
     - Validation-set 9-way F1 threshold calibration across `(LEVELS x TARGETS)`
       and held-out per-pathology AUROC/F1 metrics.
 """
@@ -16,7 +17,7 @@ import torch
 import torch.nn as nn
 from torch.utils.data import DataLoader
 
-from .config import CANONICAL_CLASSES, LEVELS, TARGETS
+from .config import AXIAL_CLASSES, CANONICAL_CLASSES, LEVELS, TARGETS
 
 ThresholdMap = dict[str, dict[str, float]]
 
@@ -53,20 +54,30 @@ def _compute_channel_dice(
     targets: torch.Tensor,
     valid_mask: torch.Tensor,
 ) -> list[list[float]]:
-    """Compute per-channel Dice scores for annotated, non-empty foreground masks."""
-    b, c, _, _ = probs.shape
+    """Compute per-channel Dice scores for annotated, non-empty foreground masks.
+
+    Args:
+        probs: Predicted probability map of shape `(N, C, H, W)`.
+        targets: Binary ground-truth mask of shape `(N, C, H, W)`.
+        valid_mask: Boolean availability tensor of shape `(N, C)`.
+
+    Returns:
+        List of length `C`, where element `c` is a list of scalar Dice values
+        collected across valid, non-empty samples for channel `c`.
+    """
+    n, c, _, _ = probs.shape
     preds_bin = (probs > 0.5).float()
     per_channel: list[list[float]] = [[] for _ in range(c)]
 
-    for b_idx in range(b):
+    for n_idx in range(n):
         for c_idx in range(c):
-            if not valid_mask[b_idx, c_idx]:
+            if not valid_mask[n_idx, c_idx]:
                 continue
-            gt_sum = float(targets[b_idx, c_idx].sum().item())
+            gt_sum = float(targets[n_idx, c_idx].sum().item())
             if gt_sum == 0.0:
                 continue
-            pred_sum = float(preds_bin[b_idx, c_idx].sum().item())
-            inter = float((preds_bin[b_idx, c_idx] * targets[b_idx, c_idx]).sum().item())
+            pred_sum = float(preds_bin[n_idx, c_idx].sum().item())
+            inter = float((preds_bin[n_idx, c_idx] * targets[n_idx, c_idx]).sum().item())
             dice = (2.0 * inter + 1e-5) / (pred_sum + gt_sum + 1e-5)
             per_channel[c_idx].append(dice)
 
@@ -157,9 +168,10 @@ def evaluate(
     n_batches = 0
 
     n_sag_cls = len(CANONICAL_CLASSES)
+    n_ax_cls = len(AXIAL_CLASSES)
     sag_t1_dice_lists: list[list[float]] = [[] for _ in range(n_sag_cls)]
     sag_t2_dice_lists: list[list[float]] = [[] for _ in range(n_sag_cls)]
-    ax_dice_scores: list[float] = []
+    ax_dice_lists: list[list[float]] = [[] for _ in range(n_ax_cls)]
     coord_errors: list[float] = []
 
     all_probs: list[torch.Tensor] = []
@@ -192,29 +204,25 @@ def evaluate(
             sag_t1_dice_lists[c_idx].extend(t1_batch_dice[c_idx])
             sag_t2_dice_lists[c_idx].extend(t2_batch_dice[c_idx])
 
-        # 2. Axial Non-Empty Dice Score & Centroid Euclidean Error
-        valid_ax = batch_gpu["ax_has_mask"]
+        # 2. Per-Region Axial Dice Scores & Centroid Euclidean Error: (B, 3_levels, 4_regions, H, W)
+        b, l, c_ax, h, w = batch_gpu["ax_masks"].shape
+        ax_probs_flat = torch.sigmoid(outputs["ax_logits"]).view(b * l, c_ax, h, w)
+        ax_masks_flat = batch_gpu["ax_masks"].view(b * l, c_ax, h, w)
+        ax_valid_flat = batch_gpu["ax_has_mask"].view(b * l, c_ax)
+
+        ax_batch_dice = _compute_channel_dice(ax_probs_flat, ax_masks_flat, ax_valid_flat)
+        for c_idx in range(n_ax_cls):
+            ax_dice_lists[c_idx].extend(ax_batch_dice[c_idx])
+
+        valid_ax = batch_gpu["ax_has_mask"]  # (B, 3_levels, 4_regions)
         if valid_ax.any():
-            pred_ax = (torch.sigmoid(outputs["ax_logits"]).squeeze(2) > 0.5).float()
-            gt_ax = batch_gpu["ax_masks"].squeeze(2)
-
-            non_empty_ax = valid_ax & (gt_ax.sum(dim=(-2, -1)) > 0)
-            if non_empty_ax.any():
-                inter = (pred_ax * gt_ax).sum(dim=(-2, -1))
-                denom = pred_ax.sum(dim=(-2, -1)) + gt_ax.sum(dim=(-2, -1))
-                ax_dice_scores.append(
-                    ((2.0 * inter + 1e-5) / (denom + 1e-5))[non_empty_ax].mean().item()
-                )
-
-            b, l, _, h, w = batch_gpu["ax_masks"].shape
-            gt_flat = batch_gpu["ax_masks"].view(b * l, h, w)
-            gt_probs = gt_flat / (gt_flat.sum(dim=(-2, -1), keepdim=True) + 1e-6)
-            ys = torch.linspace(0.0, 1.0, h, device=device)
-            xs = torch.linspace(0.0, 1.0, w, device=device)
+            gt_probs = ax_masks_flat / (ax_masks_flat.sum(dim=(-2, -1), keepdim=True) + 1e-6)
+            ys = torch.linspace(0.0, 1.0, h, device=device, dtype=ax_masks_flat.dtype)
+            xs = torch.linspace(0.0, 1.0, w, device=device, dtype=ax_masks_flat.dtype)
             gy, gx = torch.meshgrid(ys, xs, indexing="ij")
             gt_coords = torch.stack(
                 [(gt_probs * gy).sum(dim=(-2, -1)), (gt_probs * gx).sum(dim=(-2, -1))], dim=-1
-            ).view(b, l, 2)
+            ).view(b, l, c_ax, 2)
 
             coord_errors.append(
                 torch.norm(outputs["ax_coords"] - gt_coords, dim=-1)[valid_ax].mean().item()
@@ -225,8 +233,17 @@ def evaluate(
         all_targets.append(batch["labels"])
 
     metrics: dict[str, float] = {k: v / max(n_batches, 1) for k, v in totals.items()}
-    metrics["ax_dice"] = float(np.mean(ax_dice_scores)) if ax_dice_scores else 0.0
     metrics["coord_dist"] = float(np.mean(coord_errors)) if coord_errors else 0.0
+
+    # Aggregate Axial Per-Region Dice Scores
+    ax_all_means: list[float] = []
+    for c_idx, cls_name in enumerate(AXIAL_CLASSES):
+        slug = cls_name.lower().replace(" ", "_")
+        reg_mean = float(np.mean(ax_dice_lists[c_idx])) if ax_dice_lists[c_idx] else float("nan")
+        metrics[f"ax_dice_{slug}"] = reg_mean
+        if not np.isnan(reg_mean):
+            ax_all_means.append(reg_mean)
+    metrics["ax_dice"] = float(np.mean(ax_all_means)) if ax_all_means else 0.0
 
     # Aggregate Sagittal Per-Class Dice Scores
     sag_all_means: list[float] = []
@@ -240,7 +257,6 @@ def evaluate(
             sag_all_means.append(t1_mean)
         if not np.isnan(t2_mean):
             sag_all_means.append(t2_mean)
-
     metrics["sag_macro_dice"] = float(np.mean(sag_all_means)) if sag_all_means else 0.0
 
     # Keep 3D shape (N_patients, 3_levels, 3_targets) to apply per-level thresholds

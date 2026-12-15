@@ -1,11 +1,22 @@
 """
-Inference, Visualization, Diagnostic Curves, and Prediction Export Utilities.
+Inference, Multi-Region Visualization, Diagnostic Curves, and Export Utilities.
+
+Provides:
+    - `load_trained_model`: Restores `LumbarSpineMONAIMTLModel` and 9-way level-calibrated
+      decision thresholds from a saved `.pt` checkpoint.
+    - `predict_and_plot_patient`: Runs single-patient inference, prints per-level
+      pathology probabilities and structure centroids, and renders sagittal + color-coded
+      4-class axial overlays (`IVD`, `Posterior Element`, `Thecal Sac`, `AAP`).
+    - `plot_test_diagnostics`: Evaluates a test dataset and plots Confusion Matrices,
+      ROC curves, and Precision-Recall curves with per-spinal-level breakdowns.
+    - `export_predictions`: Runs batch inference and writes nested JSON and flat CSV reports.
 """
 
 import csv
 import json
 from pathlib import Path
 
+import matplotlib.patches as mpatches
 import matplotlib.pyplot as plt
 import numpy as np
 from sklearn.metrics import (
@@ -22,10 +33,52 @@ from sklearn.metrics import (
 import torch
 from torch.utils.data import DataLoader, Dataset
 
-from .config import CANONICAL_CLASSES, LEVELS, TARGETS, TrainConfig
+from .config import AXIAL_CLASSES, CANONICAL_CLASSES, LEVELS, TARGETS, TrainConfig
 from .dataset import LumbarSpineStudyDataset
 from .metrics import ThresholdMap, _normalize_thresholds
 from .model import LumbarSpineMONAIMTLModel
+
+# Color palette matching your ground-truth visualization:
+# 0: IVD (Blue), 1: Posterior Element (Green), 2: Thecal Sac (Red), 3: AAP (Orange)
+AXIAL_CLASS_COLORS: tuple[tuple[float, float, float], ...] = (
+    (0.12, 0.47, 0.71),  # IVD
+    (0.20, 0.63, 0.17),  # Posterior Element
+    (0.89, 0.10, 0.11),  # Thecal Sac
+    (1.00, 0.50, 0.00),  # AAP
+)
+
+def render_axial_multiclass_overlay(
+    gray_img: np.ndarray,
+    region_probs: np.ndarray,
+    region_coords: np.ndarray | None = None,
+    prob_thresh: float = 0.50,
+    alpha: float = 0.45,
+) -> np.ndarray:
+    """Blend 4-channel axial region probabilities onto a grayscale MRI slice.
+
+    Args:
+        gray_img: 2D grayscale array of shape `(H, W)` normalized to `[0, 1]`.
+        region_probs: 3D probability array of shape `(4, H, W)` for `AXIAL_CLASSES`.
+        region_coords: Optional `(4, 2)` normalized `(y, x)` coordinates (unused in blend,
+            plotted separately on the matplotlib axes).
+        prob_thresh: Probability threshold for displaying a predicted region mask.
+        alpha: Overlay opacity in `[0, 1]`.
+
+    Returns:
+        RGB image array of shape `(H, W, 3)` clipped to `[0, 1]`.
+    """
+    rgb = np.repeat(gray_img[..., None], 3, axis=-1).astype(np.float32)
+    for c_idx in range(len(AXIAL_CLASSES)):
+        mask = region_probs[c_idx] >= prob_thresh
+        if np.any(mask):
+            color = AXIAL_CLASS_COLORS[c_idx]
+            for ch in range(3):
+                rgb[..., ch] = np.where(
+                    mask,
+                    (1.0 - alpha) * rgb[..., ch] + alpha * color[ch],
+                    rgb[..., ch],
+                )
+    return np.clip(rgb, 0.0, 1.0)
 
 def load_trained_model(
     ckpt_path: Path | str,
@@ -53,7 +106,7 @@ def predict_and_plot_patient(
     device: torch.device | None = None,
     save_fig_path: Path | str | None = None,
 ) -> dict:
-    """Run inference on a single patient study and visualize predicted masks & positions."""
+    """Run inference on a single patient study and render color-coded multi-region overlays."""
     device = device or next(model.parameters()).device
     th_map = _normalize_thresholds(thresholds)
     model.eval()
@@ -65,10 +118,10 @@ def predict_and_plot_patient(
     }
 
     out = model(batch)
-    probs = torch.sigmoid(out["pathology_logits"])[0].cpu()        # (3, 3)
-    sag_t2_masks = torch.sigmoid(out["sag_t2_logits"])[0].cpu()    # (3, H, W)
-    ax_masks = torch.sigmoid(out["ax_logits"])[0].cpu()            # (3, 1, H, W)
-    ax_coords = out["ax_coords"][0].cpu()                          # (3, 2) -> (y, x)
+    probs = torch.sigmoid(out["pathology_logits"])[0].cpu()        # (3_levels, 3_targets)
+    sag_t2_masks = torch.sigmoid(out["sag_t2_logits"])[0].cpu()    # (3_sag_cls, H, W)
+    ax_masks = torch.sigmoid(out["ax_logits"])[0].cpu()            # (3_levels, 4_ax_cls, H, W)
+    ax_coords = out["ax_coords"][0].cpu()                          # (3_levels, 4_ax_cls, 2)
 
     print(f"=== Patient {sample['patient_id']} Predictions ===")
     for l_idx, lvl in enumerate(LEVELS):
@@ -79,13 +132,19 @@ def predict_and_plot_patient(
             pred_bin = int(p >= th)
             gt_bin = int(sample["labels"][l_idx, t_i])
             pred_parts.append(f"{t}={p:.2f} (th={th:.2f}) [pred={pred_bin}, gt={gt_bin}]")
-        y_norm, x_norm = ax_coords[l_idx].tolist()
-        print(f"  {lvl} | pos=({y_norm:.2f}, {x_norm:.2f}) | {', '.join(pred_parts)}")
+
+        ivd_y, ivd_x = ax_coords[l_idx, 0].tolist()
+        sac_y, sac_x = ax_coords[l_idx, 2].tolist()
+        print(
+            f"  {lvl} | IVD=({ivd_y:.2f}, {ivd_x:.2f}), Sac=({sac_y:.2f}, {sac_x:.2f}) | "
+            f"{', '.join(pred_parts)}"
+        )
 
     n_cols = max(len(CANONICAL_CLASSES), len(LEVELS))
-    fig, axes = plt.subplots(2, n_cols, figsize=(4 * n_cols, 8))
+    fig, axes = plt.subplots(2, n_cols, figsize=(4.5 * n_cols, 8.5))
     sag_img = sample["sag_t2_img"][0].numpy()
 
+    # Top row: Sagittal T2 + 3 predicted sagittal classes
     for c_idx, cls_name in enumerate(CANONICAL_CLASSES):
         ax = axes[0, c_idx]
         ax.imshow(sag_img, cmap="gray")
@@ -93,18 +152,45 @@ def predict_and_plot_patient(
         ax.set_title(f"Sag T2: {cls_name}")
         ax.axis("off")
 
+    # Bottom row: 3 Axial levels with color-coded 4-structure overlays + centroids
     h_ax, w_ax = sample["ax_imgs"].shape[-2:]
     for l_idx, lvl in enumerate(LEVELS):
         ax = axes[1, l_idx]
-        ax.imshow(sample["ax_imgs"][l_idx, 0].numpy(), cmap="gray")
-        ax.imshow(ax_masks[l_idx, 0].numpy(), cmap="autumn", alpha=0.4, vmin=0, vmax=1)
-        cy = ax_coords[l_idx, 0].item() * h_ax
-        cx = ax_coords[l_idx, 1].item() * w_ax
-        ax.scatter([cx], [cy], c="cyan", s=60, marker="x", linewidths=2, label="Pred Pos")
-        ax.set_title(f"Axial {lvl}")
+        overlay_rgb = render_axial_multiclass_overlay(
+            gray_img=sample["ax_imgs"][l_idx, 0].numpy(),
+            region_probs=ax_masks[l_idx].numpy(),
+        )
+        ax.imshow(overlay_rgb)
+
+        for c_idx in range(len(AXIAL_CLASSES)):
+            if (ax_masks[l_idx, c_idx].numpy() >= 0.50).any():
+                cy = ax_coords[l_idx, c_idx, 0].item() * h_ax
+                cx = ax_coords[l_idx, c_idx, 1].item() * w_ax
+                ax.scatter(
+                    [cx],
+                    [cy],
+                    color=AXIAL_CLASS_COLORS[c_idx],
+                    edgecolors="white",
+                    s=55,
+                    marker="o",
+                    linewidths=1.2,
+                )
+
+        ax.set_title(f"Axial {lvl} (4 Regions)")
         ax.axis("off")
 
-    plt.tight_layout()
+    legend_patches = [
+        mpatches.Patch(color=AXIAL_CLASS_COLORS[i], label=AXIAL_CLASSES[i])
+        for i in range(len(AXIAL_CLASSES))
+    ]
+    fig.legend(
+        handles=legend_patches,
+        loc="lower center",
+        ncol=len(AXIAL_CLASSES),
+        framealpha=0.95,
+        fontsize=10,
+    )
+    plt.tight_layout(rect=[0, 0.05, 1, 1])
 
     if save_fig_path is not None:
         out_fig = Path(save_fig_path)
@@ -127,7 +213,7 @@ def plot_test_diagnostics(
     device: torch.device | None = None,
     save_fig_path: Path | str | None = None,
 ) -> dict:
-    """Plot Confusion Matrices, ROC Curves, and Precision-Recall Curves using 9-way thresholds."""
+    """Plot Confusion Matrices, ROC Curves, and Precision-Recall Curves with per-level breakdown."""
     device = device or next(model.parameters()).device
     th_map = _normalize_thresholds(thresholds)
     model.eval()
@@ -148,7 +234,6 @@ def plot_test_diagnostics(
     probs_3d = torch.cat(all_probs, dim=0).numpy()     # (N_patients, 3_levels, 3_targets)
     targets_3d = torch.cat(all_targets, dim=0).numpy()
 
-    # Apply level-specific thresholds to form binary predictions
     preds_3d = np.zeros_like(probs_3d, dtype=int)
     for l_idx, lvl in enumerate(LEVELS):
         for t_idx, target_name in enumerate(TARGETS):
@@ -220,7 +305,13 @@ def plot_test_diagnostics(
                     label=f"{lvl} (AUC={auc_l:.3f}, th={th_l:.2f})",
                 )
                 op_idx = int(np.argmin(np.abs(roc_th_l - th_l)))
-                ax_roc.scatter([fpr_l[op_idx]], [tpr_l[op_idx]], color=level_colors[lvl], s=40, zorder=5)
+                ax_roc.scatter(
+                    [fpr_l[op_idx]],
+                    [tpr_l[op_idx]],
+                    color=level_colors[lvl],
+                    s=40,
+                    zorder=5,
+                )
 
         ax_roc.plot([0, 1], [0, 1], linestyle=":", color="gray", lw=1)
         ax_roc.set_xlim([0.0, 1.0])
@@ -283,7 +374,6 @@ def plot_test_diagnostics(
             "f1": round(f1, 4),
         }
 
-        # --- Compute & Print Per-Spinal-Level Metrics Table ---
         for l_idx, lvl in enumerate(LEVELS):
             y_true_l = targets_3d[:, l_idx, t_idx].astype(int)
             y_prob_l = probs_3d[:, l_idx, t_idx]
@@ -334,6 +424,7 @@ def plot_test_diagnostics(
 
     return summary
 
+
 @torch.no_grad()
 def export_predictions(
     model: LumbarSpineMONAIMTLModel,
@@ -344,7 +435,7 @@ def export_predictions(
     batch_size: int = 8,
     device: torch.device | None = None,
 ) -> list[dict]:
-    """Run batch inference across a dataset and export probabilities + 9-way binary calls."""
+    """Run batch inference and export probabilities, 9-way calls, and 4-structure centroids."""
     device = device or next(model.parameters()).device
     th_map = _normalize_thresholds(thresholds)
     model.eval()
@@ -358,9 +449,9 @@ def export_predictions(
             for k, v in batch.items()
         }
         out = model(batch_gpu)
-        probs = torch.sigmoid(out["pathology_logits"]).cpu()
-        ax_coords = out["ax_coords"].cpu()
-        sag_coords = out["sag_region_coords"].cpu()
+        probs = torch.sigmoid(out["pathology_logits"]).cpu()   # (B, 3, 3)
+        ax_coords = out["ax_coords"].cpu()                     # (B, 3, 4, 2)
+        sag_coords = out["sag_region_coords"].cpu()            # (B, 3, 2)
 
         for b_idx, pid in enumerate(batch["patient_id"]):
             rec = {
@@ -384,9 +475,12 @@ def export_predictions(
                     for t in TARGETS
                 }
                 rec["levels"][lvl] = {
-                    "pred_pos": {
-                        "y": round(float(ax_coords[b_idx, l_idx, 0]), 4),
-                        "x": round(float(ax_coords[b_idx, l_idx, 1]), 4),
+                    "axial_region_coords": {
+                        reg_name: {
+                            "y": round(float(ax_coords[b_idx, l_idx, r_idx, 0]), 4),
+                            "x": round(float(ax_coords[b_idx, l_idx, r_idx, 1]), 4),
+                        }
+                        for r_idx, reg_name in enumerate(AXIAL_CLASSES)
                     },
                     "probs": lvl_probs,
                     "preds": lvl_preds,
@@ -401,23 +495,31 @@ def export_predictions(
     if out_csv is not None:
         csv_path = Path(out_csv)
         csv_path.parent.mkdir(parents=True, exist_ok=True)
+        coord_cols = [
+            f"{reg.lower().replace(' ', '_')}_{axis}"
+            for reg in AXIAL_CLASSES
+            for axis in ("y", "x")
+        ]
         prob_cols = [f"{t}_prob" for t in TARGETS]
         pred_cols = [f"{t}_pred" for t in TARGETS]
-        fieldnames = ["patient_id", "disc_level", "pred_y", "pred_x", *prob_cols, *pred_cols]
+        fieldnames = ["patient_id", "disc_level", *coord_cols, *prob_cols, *pred_cols]
 
         with csv_path.open("w", newline="") as f:
             writer = csv.DictWriter(f, fieldnames=fieldnames)
             writer.writeheader()
             for rec in records:
                 for lvl, info in rec["levels"].items():
-                    writer.writerow({
+                    row = {
                         "patient_id": rec["patient_id"],
                         "disc_level": lvl,
-                        "pred_y": info["pred_pos"]["y"],
-                        "pred_x": info["pred_pos"]["x"],
                         **{f"{t}_prob": info["probs"][t] for t in TARGETS},
                         **{f"{t}_pred": info["preds"][t] for t in TARGETS},
-                    })
+                    }
+                    for reg in AXIAL_CLASSES:
+                        slug = reg.lower().replace(" ", "_")
+                        row[f"{slug}_y"] = info["axial_region_coords"][reg]["y"]
+                        row[f"{slug}_x"] = info["axial_region_coords"][reg]["x"]
+                    writer.writerow(row)
         print(f"Wrote flattened CSV predictions to {csv_path.as_posix()}")
 
     return records

@@ -6,7 +6,7 @@ from pathlib import Path
 import torch
 from torch.utils.data import DataLoader, Subset
 
-from .config import CANONICAL_CLASSES, LEVELS, TARGETS, TrainConfig
+from .config import AXIAL_CLASSES, CANONICAL_CLASSES, LEVELS, TARGETS, TrainConfig
 from .dataset import (
     LumbarSpineStudyDataset,
     LumbarSyncAugment,
@@ -18,7 +18,14 @@ from .metrics import evaluate
 from .model import LumbarSpineMONAIMTLModel
 
 def train_monai_mtl(cfg: TrainConfig | None = None) -> LumbarSpineMONAIMTLModel:
-    """Train, validate, tune 9 per-level thresholds, checkpoint, and evaluate the model."""
+    """Train, validate, tune 9 per-level thresholds, checkpoint, and evaluate the model.
+
+    Args:
+        cfg: Optional `TrainConfig` instance; defaults to `TrainConfig()`.
+
+    Returns:
+        The best-performing `LumbarSpineMONAIMTLModel` loaded from checkpoint.
+    """
     cfg = cfg or TrainConfig()
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     print(f"Training MONAI MTL model on: {device}")
@@ -154,7 +161,12 @@ def train_monai_mtl(cfg: TrainConfig | None = None) -> LumbarSpineMONAIMTLModel:
             f"    {cls_name:<12} -> T1 Dice: {test_m[f'sag_t1_dice_{slug}']:.4f} | "
             f"T2 Dice: {test_m[f'sag_t2_dice_{slug}']:.4f}"
         )
-    print(f"  Axial Segmentation Dice:   {test_m['ax_dice']:.4f}")
+
+    print(f"  Axial Macro Dice:          {test_m['ax_dice']:.4f}")
+    for reg_name in AXIAL_CLASSES:
+        slug = reg_name.lower().replace(" ", "_")
+        print(f"    {reg_name:<18} -> Dice: {test_m[f'ax_dice_{slug}']:.4f}")
+
     print(f"  Centroid Error (Norm L2):  {test_m['coord_dist']:.4f}")
     print(f"  Calibrated Accuracy:       {test_m['cls_acc']:.4f}")
     print(f"  Macro AUROC / Macro F1:    {test_m['macro_auroc']:.4f} / {test_m['macro_f1']:.4f}")

@@ -2,8 +2,11 @@
 In-Process `llama-cpp-python` Reporting Bridge for Pipeline Audits & Unseen MRI Scans.
 
 Uses `llama_cpp.Llama` to load a local `.gguf` model once into memory and generate:
-    1. Human-readable engineering & clinical-research audits of training/test metrics.
-    2. Plain-English structured findings reports for unseen patient lumbar MRI scans.
+    1. Objective engineering & clinical-research audits of training/test metrics
+       (including per-class sagittal Dice and per-structure axial Dice).
+    2. Plain-English structured findings reports for unseen patient lumbar MRI scans
+       using 4-structure axial localization (`IVD`, `Posterior Element`, `Thecal Sac`, `AAP`)
+       and 9-way level-calibrated thresholds.
 """
 
 import json
@@ -12,47 +15,55 @@ from pathlib import Path
 from llama_cpp import Llama
 import torch
 
-from .config import CANONICAL_CLASSES, LEVELS, TARGETS, TrainConfig
+from .config import AXIAL_CLASSES, CANONICAL_CLASSES, LEVELS, TARGETS, TrainConfig
 from .dataset import LumbarSpineStudyDataset
+from .metrics import ThresholdMap, _normalize_thresholds
 from .model import LumbarSpineMONAIMTLModel
 
 SYSTEM_PROMPT = (
     "You are a precise medical imaging ML assistant. You only state facts explicitly "
-    "present in the provided JSON payload. Never invent metrics, clinical diagnoses, "
-    "or treatment recommendations."
+    "present in the provided JSON payload. Never invent metrics, extra anatomical "
+    "classes, clinical diagnoses, or treatment recommendations."
 )
 
-PIPELINE_AUDIT_PROMPT = """Analyze the JSON evaluation metrics below from our lumbar spine MRI pipeline.
+PIPELINE_AUDIT_PROMPT = """Analyze the JSON evaluation metrics below from our multi-view, multi-task lumbar spine MRI pipeline (MONAI 2D U-Net predicting sagittal region masks, 4-structure axial masks, normalized centroids, and binary probabilities for herniation, lumbar spinal stenosis [LSS], and disc bulge across L3-L4, L4-L5, and L5-S1).
 
-Produce a concise, objective engineering report with these 4 sections:
+Produce a concise, objective engineering report with these exact 4 sections:
 1. Executive Summary: State the strongest and weakest parts of the model objectively.
-2. Segmentation & Localization Quality: Report ONLY the exact keys in `segmentation_and_localization` (sagittal classes are strictly LDB, Normal IVD, and SS—do not include bulge here). Note that Dice > 0.70 is good, 0.50–0.70 is moderate, and < 0.50 is weak.
-3. Pathology Classification Performance: Compare `overall` AUROC, PR-AUC, and F1 across `herniation`, `lss`, and `bulge`. Explicitly flag any F1 < 0.50 as a weakness caused by false positives or class imbalance.
-4. Spinal-Level Error Analysis: Compare `by_level` (L3-L4, L4-L5, L5-S1) using `positives`, `auroc`, `f1`, `tp`, `fp`, and `fn`. Highlight whichever level has the highest false positives (`fp`) or false negatives (`fn`).
+2. Segmentation & Localization Quality:
+   - Report ONLY the exact keys in `segmentation_and_localization`.
+   - Sagittal classes are strictly `LDB`, `Normal IVD`, and `SS` (do NOT include `bulge`, `herniation`, or `lss` here).
+   - Axial structures are strictly `IVD`, `Posterior Element`, `Thecal Sac`, and `AAP`.
+   - Note that Dice > 0.70 is strong, 0.50–0.70 is moderate, and < 0.50 is weak.
+3. Pathology Classification Performance:
+   - Compare `overall` AUROC, PR-AUC, and calibrated F1 across `herniation`, `lss`, and `bulge`.
+   - Explicitly flag any F1 < 0.50 as a weakness caused by false positives or class imbalance (never describe F1 < 0.40 as "high").
+4. Spinal-Level Error Analysis:
+   - Compare `by_level` (L3-L4, L4-L5, L5-S1) using exact integer counts (`positives`, `tp`, `fp`, `fn`, `tn`) alongside `auroc` and `f1`.
+   - Identify which lumbar level has the highest false positives (`fp`) or false negatives (`fn`) and recommend concrete next steps.
 
 Strict Rules:
-- Copy numbers verbatim from EVALUATION_JSON. Never invent metrics or extra classes.
-- Be analytical and critical—do not describe low scores (like F1 < 0.40) as "high".
+- Copy every number verbatim from EVALUATION_JSON. Never invent metrics or extra classes.
+- Use concise headings and bullet points.
 
 EVALUATION_JSON:
 {payload}
 """
 
-
 PATIENT_FINDINGS_PROMPT = """Translate the structured JSON findings for an unseen lumbar spine MRI into a clear, plain-English summary.
 
-Structure your response as follows:
-1. Study Overview: Patient ID and overall screening status (whether any pathology was flagged).
+Structure your response with these exact 4 sections:
+1. Study Overview: Patient ID and overall screening status (`overall_screening_status`).
 2. Level-by-Level Findings (L3-L4, L4-L5, L5-S1):
-   - State whether Disc Herniation, Lumbar Spinal Stenosis (LSS), and Disc Bulge are POSITIVE or NEGATIVE, citing the probability and threshold.
-   - Mention the localized region position on the axial slice using the anatomical_zone label and normalized (y, x) coordinates.
-3. Sagittal Region Context: Note the detected sagittal region locations.
-4. Research Notice: Conclude with a one-sentence notice that this output is from a research model and requires radiologist review.
+   - State whether Disc Herniation (`herniation`), Lumbar Spinal Stenosis (`lss`), and Disc Bulge (`bulge`) are POSITIVE or NEGATIVE, citing the exact `probability`, level-calibrated `threshold`, and `confidence`.
+   - Report the localized axial positions of the 4 anatomical structures (`IVD`, `Posterior Element`, `Thecal Sac`, `AAP`) using `anatomical_zone` and `(y, x)` coordinates.
+3. Sagittal Region Context: Note the detected sagittal region locations (`LDB`, `Normal IVD`, `SS`).
+4. Research Notice: Conclude with a one-sentence notice that this output is from an unvalidated research model and requires radiologist review.
 
 Strict Rules:
 - Rely ONLY on the facts in PATIENT_PREDICTION_JSON.
 - Do NOT recommend treatments or speculate beyond the provided values.
-- Explicitly note any finding marked with `"confidence": "borderline"`.
+- Explicitly highlight any finding marked with `"confidence": "borderline"`.
 
 PATIENT_PREDICTION_JSON:
 {payload}
@@ -68,25 +79,41 @@ def _describe_axial_position(y: float, x: float) -> str:
 
 def enrich_patient_prediction(
     patient_record: dict,
-    thresholds: dict[str, float],
+    thresholds: ThresholdMap | dict[str, float] | None = None,
 ) -> dict:
     """Add human-readable anatomical zone descriptions and confidence tiers for LLM grounding."""
-    enriched = {
+    th_map = _normalize_thresholds(thresholds)
+    any_flagged = False
+
+    enriched: dict = {
         "patient_id": patient_record["patient_id"],
-        "calibrated_thresholds": thresholds,
         "sagittal_regions": patient_record.get("sag_region_coords", {}),
         "spinal_levels": {},
     }
 
     for lvl in LEVELS:
         lvl_data = patient_record["levels"][lvl]
-        y, x = lvl_data["pred_pos"]["y"], lvl_data["pred_pos"]["x"]
-        findings = {}
+        raw_ax_coords = lvl_data.get("axial_region_coords", {})
 
+        axial_structures = {}
+        for reg_name in AXIAL_CLASSES:
+            reg_info = raw_ax_coords.get(reg_name, {})
+            y = float(reg_info.get("y", 0.5))
+            x = float(reg_info.get("x", 0.5))
+            axial_structures[reg_name] = {
+                "y": round(y, 4),
+                "x": round(x, 4),
+                "anatomical_zone": _describe_axial_position(y, x),
+            }
+
+        findings = {}
         for t in TARGETS:
-            prob = lvl_data["probs"][t]
-            th = thresholds.get(t, 0.50)
+            prob = float(lvl_data["probs"][t])
+            th = float(th_map[lvl][t])
             is_pos = prob >= th
+            if is_pos:
+                any_flagged = True
+
             margin = abs(prob - th)
             confidence = (
                 "borderline" if margin <= 0.05 else ("high" if margin >= 0.20 else "moderate")
@@ -94,20 +121,19 @@ def enrich_patient_prediction(
 
             findings[t] = {
                 "status": "POSITIVE" if is_pos else "NEGATIVE",
-                "probability": prob,
-                "threshold": th,
+                "probability": round(prob, 4),
+                "threshold": round(th, 4),
                 "confidence": confidence,
             }
 
         enriched["spinal_levels"][lvl] = {
-            "localized_position": {
-                "y": y,
-                "x": x,
-                "anatomical_zone": _describe_axial_position(y, x),
-            },
+            "axial_structures": axial_structures,
             "pathologies": findings,
         }
 
+    enriched["overall_screening_status"] = (
+        "ABNORMALITIES_DETECTED" if any_flagged else "NO_ABNORMALITIES_FLAGGED"
+    )
     return enriched
 
 
@@ -168,6 +194,7 @@ class LlamaCppReporter:
         self,
         test_metrics: dict,
         diag_summary: dict,
+        save_report_path: Path | str | None = None,
     ) -> str:
         """Generate a human-readable engineering & evaluation audit from test metrics."""
         combined = {
@@ -186,23 +213,45 @@ class LlamaCppReporter:
                     }
                     for cls in CANONICAL_CLASSES
                 },
-                "axial_dice": round(test_metrics.get("ax_dice", 0.0), 4),
+                "axial_macro_dice": round(test_metrics.get("ax_dice", 0.0), 4),
+                "axial_per_structure_dice": {
+                    reg: round(
+                        test_metrics.get(f"ax_dice_{reg.lower().replace(' ', '_')}", 0.0),
+                        4,
+                    )
+                    for reg in AXIAL_CLASSES
+                },
                 "centroid_l2_error": round(test_metrics.get("coord_dist", 0.0), 4),
             },
             "classification_summary": diag_summary,
         }
         prompt = PIPELINE_AUDIT_PROMPT.format(payload=json.dumps(combined, indent=2))
-        return self._chat(prompt)
+        report = self._chat(prompt)
+
+        if save_report_path is not None:
+            out_path = Path(save_report_path)
+            out_path.parent.mkdir(parents=True, exist_ok=True)
+            out_path.write_text(report, encoding="utf-8")
+
+        return report
 
     def generate_unseen_scan_report(
         self,
         patient_record: dict,
-        thresholds: dict[str, float],
+        thresholds: ThresholdMap | dict[str, float] | None = None,
+        save_report_path: Path | str | None = None,
     ) -> str:
         """Generate a plain-English findings summary for a single patient prediction record."""
         enriched = enrich_patient_prediction(patient_record, thresholds)
         prompt = PATIENT_FINDINGS_PROMPT.format(payload=json.dumps(enriched, indent=2))
-        return self._chat(prompt)
+        report = self._chat(prompt)
+
+        if save_report_path is not None:
+            out_path = Path(save_report_path)
+            out_path.parent.mkdir(parents=True, exist_ok=True)
+            out_path.write_text(report, encoding="utf-8")
+
+        return report
 
 
 @torch.no_grad()
@@ -213,11 +262,11 @@ def predict_and_explain_unseen_scan(
     sag_t1_path: Path | str,
     sag_t2_path: Path | str,
     ax_paths: dict[str, Path | str],
-    thresholds: dict[str, float] | None = None,
+    thresholds: ThresholdMap | dict[str, float] | None = None,
     cfg: TrainConfig | None = None,
     device: torch.device | None = None,
 ) -> tuple[dict, str]:
-    """Production end-to-end inference on raw unseen MRI slices + `llama-cpp-python` report.
+    """End-to-end inference on raw unseen MRI slices + `llama-cpp-python` report.
 
     Args:
         mtl_model: Trained `LumbarSpineMONAIMTLModel` in `.eval()` mode.
@@ -226,7 +275,7 @@ def predict_and_explain_unseen_scan(
         sag_t1_path: Path to the patient's mid-sagittal T1 PNG slice.
         sag_t2_path: Path to the patient's mid-sagittal T2 PNG slice.
         ax_paths: Dict mapping `{"L3-L4": path, "L4-L5": path, "L5-S1": path}`.
-        thresholds: Validation-calibrated decision thresholds per target.
+        thresholds: 9-way level-calibrated decision thresholds.
         cfg: Optional `TrainConfig` specifying `sag_size` and `ax_size`.
         device: Compute device; inferred from `mtl_model` if `None`.
 
@@ -235,10 +284,9 @@ def predict_and_explain_unseen_scan(
     """
     cfg = cfg or TrainConfig()
     device = device or next(mtl_model.parameters()).device
-    thresholds = thresholds or {t: 0.50 for t in TARGETS}
+    th_map = _normalize_thresholds(thresholds)
     mtl_model.eval()
 
-    # Load and resize raw grayscale MRI slices using the dataset's exact preprocessing
     sag_t1 = (
         LumbarSpineStudyDataset._load_image(Path(sag_t1_path), cfg.sag_size)
         .unsqueeze(0)
@@ -249,6 +297,7 @@ def predict_and_explain_unseen_scan(
         .unsqueeze(0)
         .to(device)
     )
+
     ax_tensors = [
         LumbarSpineStudyDataset._load_image(Path(ax_paths[lvl]), cfg.ax_size)
         for lvl in LEVELS
@@ -261,9 +310,9 @@ def predict_and_explain_unseen_scan(
         "ax_imgs": ax_imgs,
     })
 
-    probs = torch.sigmoid(out["pathology_logits"])[0].cpu()
-    ax_coords = out["ax_coords"][0].cpu()
-    sag_coords = out["sag_region_coords"][0].cpu()
+    probs = torch.sigmoid(out["pathology_logits"])[0].cpu()        # (3_levels, 3_targets)
+    ax_coords = out["ax_coords"][0].cpu()                          # (3_levels, 4_regions, 2)
+    sag_coords = out["sag_region_coords"][0].cpu()                 # (3_sag_cls, 2)
 
     patient_record = {
         "patient_id": patient_id,
@@ -283,18 +332,20 @@ def predict_and_explain_unseen_scan(
             for t_idx, t in enumerate(TARGETS)
         }
         lvl_preds = {
-            t: int(lvl_probs[t] >= thresholds.get(t, 0.50))
+            t: int(lvl_probs[t] >= th_map[lvl][t])
             for t in TARGETS
         }
         patient_record["levels"][lvl] = {
-            "pred_pos": {
-                "y": round(float(ax_coords[l_idx, 0]), 4),
-                "x": round(float(ax_coords[l_idx, 1]), 4),
+            "axial_region_coords": {
+                reg_name: {
+                    "y": round(float(ax_coords[l_idx, r_idx, 0]), 4),
+                    "x": round(float(ax_coords[l_idx, r_idx, 1]), 4),
+                }
+                for r_idx, reg_name in enumerate(AXIAL_CLASSES)
             },
             "probs": lvl_probs,
             "preds": lvl_preds,
         }
 
-    report_text = reporter.generate_unseen_scan_report(patient_record, thresholds)
+    report_text = reporter.generate_unseen_scan_report(patient_record, th_map)
     return patient_record, report_text
-
