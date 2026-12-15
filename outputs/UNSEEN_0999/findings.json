@@ -1,0 +1,164 @@
+{
+  "patient_id": "UNSEEN_0999",
+  "sagittal_regions": {
+    "LDB": {
+      "y": 0.7301,
+      "x": 0.4519
+    },
+    "Normal IVD": {
+      "y": 0.2942,
+      "x": 0.4849
+    },
+    "SS": {
+      "y": 0.7018,
+      "x": 0.4935
+    }
+  },
+  "spinal_levels": {
+    "L3-L4": {
+      "axial_structures": {
+        "IVD": {
+          "detected": true,
+          "y": 0.4955,
+          "x": 0.5172,
+          "anatomical_zone": "central-AP, midline"
+        },
+        "Posterior Element": {
+          "detected": true,
+          "y": 0.631,
+          "x": 0.4843,
+          "anatomical_zone": "posterior, midline"
+        },
+        "Thecal Sac": {
+          "detected": true,
+          "y": 0.5469,
+          "x": 0.507,
+          "anatomical_zone": "central-AP, midline"
+        },
+        "AAP": {
+          "detected": true,
+          "y": 0.5747,
+          "x": 0.5111,
+          "anatomical_zone": "posterior, midline"
+        }
+      },
+      "pathologies": {
+        "herniation": {
+          "status": "NEGATIVE",
+          "probability": 0.0881,
+          "threshold": 0.71,
+          "confidence": "high"
+        },
+        "lss": {
+          "status": "NEGATIVE",
+          "probability": 0.0211,
+          "threshold": 0.49,
+          "confidence": "high"
+        },
+        "bulge": {
+          "status": "NEGATIVE",
+          "probability": 0.2612,
+          "threshold": 0.43,
+          "confidence": "moderate"
+        }
+      }
+    },
+    "L4-L5": {
+      "axial_structures": {
+        "IVD": {
+          "detected": true,
+          "y": 0.5058,
+          "x": 0.5212,
+          "anatomical_zone": "central-AP, midline"
+        },
+        "Posterior Element": {
+          "detected": true,
+          "y": 0.6491,
+          "x": 0.4848,
+          "anatomical_zone": "posterior, midline"
+        },
+        "Thecal Sac": {
+          "detected": true,
+          "y": 0.5457,
+          "x": 0.5072,
+          "anatomical_zone": "central-AP, midline"
+        },
+        "AAP": {
+          "detected": true,
+          "y": 0.5635,
+          "x": 0.5007,
+          "anatomical_zone": "posterior, midline"
+        }
+      },
+      "pathologies": {
+        "herniation": {
+          "status": "NEGATIVE",
+          "probability": 0.6369,
+          "threshold": 0.79,
+          "confidence": "moderate"
+        },
+        "lss": {
+          "status": "NEGATIVE",
+          "probability": 0.1609,
+          "threshold": 0.75,
+          "confidence": "high"
+        },
+        "bulge": {
+          "status": "POSITIVE",
+          "probability": 0.7496,
+          "threshold": 0.52,
+          "confidence": "high"
+        }
+      }
+    },
+    "L5-S1": {
+      "axial_structures": {
+        "IVD": {
+          "detected": true,
+          "y": 0.5138,
+          "x": 0.514,
+          "anatomical_zone": "central-AP, midline"
+        },
+        "Posterior Element": {
+          "detected": true,
+          "y": 0.6444,
+          "x": 0.4947,
+          "anatomical_zone": "posterior, midline"
+        },
+        "Thecal Sac": {
+          "detected": true,
+          "y": 0.5536,
+          "x": 0.5037,
+          "anatomical_zone": "posterior, midline"
+        },
+        "AAP": {
+          "detected": true,
+          "y": 0.5804,
+          "x": 0.5027,
+          "anatomical_zone": "posterior, midline"
+        }
+      },
+      "pathologies": {
+        "herniation": {
+          "status": "NEGATIVE",
+          "probability": 0.3555,
+          "threshold": 0.68,
+          "confidence": "high"
+        },
+        "lss": {
+          "status": "NEGATIVE",
+          "probability": 0.0028,
+          "threshold": 0.75,
+          "confidence": "high"
+        },
+        "bulge": {
+          "status": "NEGATIVE",
+          "probability": 0.2456,
+          "threshold": 0.37,
+          "confidence": "moderate"
+        }
+      }
+    }
+  },
+  "overall_screening_status": "ABNORMALITIES_DETECTED"
+}
