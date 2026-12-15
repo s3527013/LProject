@@ -22,21 +22,22 @@ SYSTEM_PROMPT = (
     "or treatment recommendations."
 )
 
-PIPELINE_AUDIT_PROMPT = """Analyze the JSON evaluation metrics below from our multi-view, multi-task lumbar spine MRI pipeline (MONAI 2D U-Net predicting region segmentation, normalized disc centroids, and binary probabilities for herniation, lumbar spinal stenosis [LSS], and disc bulge across L3-L4, L4-L5, and L5-S1).
+PIPELINE_AUDIT_PROMPT = """Analyze the JSON evaluation metrics below from our lumbar spine MRI pipeline.
 
-Produce a clear, human-readable engineering and evaluation report covering:
-1. Executive Summary: Overall model readiness and key strengths/weaknesses.
-2. Segmentation & Localization Quality: Interpret sagittal per-class Dice, axial Dice, and normalized centroid L2 error.
-3. Pathology Classification Performance: Compare AUROC, PR-AUC, and calibrated F1 across herniation, LSS, and bulge, noting precision/recall trade-offs.
-4. Spinal-Level Error Analysis: Identify which lumbar level (L3-L4, L4-L5, or L5-S1) has the highest false positives or false negatives and suggest concrete next steps.
+Produce a concise, objective engineering report with these 4 sections:
+1. Executive Summary: State the strongest and weakest parts of the model objectively.
+2. Segmentation & Localization Quality: Report ONLY the exact keys in `segmentation_and_localization` (sagittal classes are strictly LDB, Normal IVD, and SS—do not include bulge here). Note that Dice > 0.70 is good, 0.50–0.70 is moderate, and < 0.50 is weak.
+3. Pathology Classification Performance: Compare `overall` AUROC, PR-AUC, and F1 across `herniation`, `lss`, and `bulge`. Explicitly flag any F1 < 0.50 as a weakness caused by false positives or class imbalance.
+4. Spinal-Level Error Analysis: Compare `by_level` (L3-L4, L4-L5, L5-S1) using `positives`, `auroc`, `f1`, `tp`, `fp`, and `fn`. Highlight whichever level has the highest false positives (`fp`) or false negatives (`fn`).
 
-Constraints:
-- Base every claim strictly on the numbers in EVALUATION_JSON. Do not invent metrics.
-- Use concise headings and bullet points.
+Strict Rules:
+- Copy numbers verbatim from EVALUATION_JSON. Never invent metrics or extra classes.
+- Be analytical and critical—do not describe low scores (like F1 < 0.40) as "high".
 
 EVALUATION_JSON:
 {payload}
 """
+
 
 PATIENT_FINDINGS_PROMPT = """Translate the structured JSON findings for an unseen lumbar spine MRI into a clear, plain-English summary.
 
