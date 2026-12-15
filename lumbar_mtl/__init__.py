@@ -20,6 +20,7 @@ from .model import LumbarSpineMONAIMTLModel, MONAIUNetBranch, SoftArgmax2D
 from .prepare import audit_missing_sagittal_masks, build_studies_json, scan_sagittal_masks
 from .train import train_monai_mtl
 from .llm_reporter import LlamaCppReporter, predict_and_explain_unseen_scan
+from .production import LumbarProductionPipeline
 
 __all__ = [
     "CANONICAL_CLASSES",
@@ -45,5 +46,6 @@ __all__ = [
     "export_predictions",
     "plot_test_diagnostics",
     "LlamaCppReporter",
-    "predict_and_explain_unseen_scan"
+    "predict_and_explain_unseen_scan",
+    "LumbarProductionPipeline"
 ]

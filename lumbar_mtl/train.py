@@ -1,12 +1,12 @@
 """
-End-to-End Training, Validation Threshold Calibration, Checkpointing, and Test Runner.
+End-to-End Training, 9-Way Per-Level Threshold Calibration, Checkpointing, and Test Runner.
 """
 
 from pathlib import Path
 import torch
 from torch.utils.data import DataLoader, Subset
 
-from .config import CANONICAL_CLASSES, TARGETS, TrainConfig
+from .config import CANONICAL_CLASSES, LEVELS, TARGETS, TrainConfig
 from .dataset import (
     LumbarSpineStudyDataset,
     LumbarSyncAugment,
@@ -17,16 +17,8 @@ from .losses import LumbarSpineMTLLoss
 from .metrics import evaluate
 from .model import LumbarSpineMONAIMTLModel
 
-
 def train_monai_mtl(cfg: TrainConfig | None = None) -> LumbarSpineMONAIMTLModel:
-    """Train, validate, tune thresholds, checkpoint, and evaluate the MONAI MTL model.
-
-    Args:
-        cfg: Optional `TrainConfig` instance; defaults to `TrainConfig()`.
-
-    Returns:
-        The best-performing `LumbarSpineMONAIMTLModel` loaded from checkpoint.
-    """
+    """Train, validate, tune 9 per-level thresholds, checkpoint, and evaluate the model."""
     cfg = cfg or TrainConfig()
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     print(f"Training MONAI MTL model on: {device}")
@@ -114,7 +106,7 @@ def train_monai_mtl(cfg: TrainConfig | None = None) -> LumbarSpineMONAIMTLModel:
 
         scheduler.step()
         train_loss /= max(len(train_loader), 1)
-        m = evaluate(model, val_loader, criterion, device, tune_thresholds=False)
+        m, _ = evaluate(model, val_loader, criterion, device, tune_thresholds=False)
 
         print(
             f"Epoch {epoch:02d}/{cfg.epochs:02d} | "
@@ -130,24 +122,29 @@ def train_monai_mtl(cfg: TrainConfig | None = None) -> LumbarSpineMONAIMTLModel:
                 ckpt_file,
             )
 
-    # 1. Reload best checkpoint and calibrate F1 decision thresholds on the validation set
+    # 1. Reload best checkpoint and calibrate 9 per-(level, pathology) thresholds on val_loader
     best_ckpt = torch.load(ckpt_file, map_location=device, weights_only=False)
     model.load_state_dict(best_ckpt["model_state_dict"])
 
-    val_tuned_m = evaluate(model, val_loader, criterion, device, tune_thresholds=True)
-    tuned_thresholds = {t: val_tuned_m[f"thresh_{t}"] for t in TARGETS}
+    val_tuned_m, tuned_thresholds = evaluate(
+        model, val_loader, criterion, device, tune_thresholds=True
+    )
 
-    # Persist calibrated thresholds inside the checkpoint for downstream inference
     best_ckpt["best_thresholds"] = tuned_thresholds
     best_ckpt["val_tuned_metrics"] = val_tuned_m
     torch.save(best_ckpt, ckpt_file)
 
-    print("\n=== Validation-Calibrated F1 Thresholds ===")
-    for t, th in tuned_thresholds.items():
-        print(f"  {t:<12} -> optimal threshold = {th:.2f} (Val F1 = {val_tuned_m[f'f1_{t}']:.4f})")
+    print("\n=== Validation-Calibrated Per-Level F1 Thresholds (9 Cutoffs) ===")
+    header = f"{'Level':<8} | " + " | ".join(f"{t:<12}" for t in TARGETS)
+    print(header)
+    print("-" * len(header))
+    for lvl in LEVELS:
+        row_str = " | ".join(f"{tuned_thresholds[lvl][t]:<12.2f}" for t in TARGETS)
+        print(f"{lvl:<8} | {row_str}")
+    print(f"Validation Macro F1 (post-calibration): {val_tuned_m['macro_f1']:.4f}")
 
-    # 2. Evaluate on held-out test set using validation-calibrated thresholds
-    test_m = evaluate(model, test_loader, criterion, device, thresholds=tuned_thresholds)
+    # 2. Evaluate on held-out test set using the 9 validation-calibrated thresholds
+    test_m, _ = evaluate(model, test_loader, criterion, device, thresholds=tuned_thresholds)
 
     print("\n=== Held-Out Test Results (MONAI 2D U-Net MTL) ===")
     print(f"  Sagittal Macro Dice:       {test_m['sag_macro_dice']:.4f}")
@@ -161,15 +158,15 @@ def train_monai_mtl(cfg: TrainConfig | None = None) -> LumbarSpineMONAIMTLModel:
     print(f"  Centroid Error (Norm L2):  {test_m['coord_dist']:.4f}")
     print(f"  Calibrated Accuracy:       {test_m['cls_acc']:.4f}")
     print(f"  Macro AUROC / Macro F1:    {test_m['macro_auroc']:.4f} / {test_m['macro_f1']:.4f}")
-    print("\n  Per-Pathology Breakdown (Calibrated Thresholds):")
+    print("\n  Per-Pathology Breakdown (Using 9 Level-Specific Thresholds):")
     for t in TARGETS:
+        lvl_ths = ", ".join(f"{lvl}={tuned_thresholds[lvl][t]:.2f}" for lvl in LEVELS)
         print(
-            f"    {t:<12} (th={test_m[f'thresh_{t}']:.2f}) -> "
-            f"AUROC: {test_m[f'auroc_{t}']:.4f} | F1: {test_m[f'f1_{t}']:.4f}"
+            f"    {t:<12} -> AUROC: {test_m[f'auroc_{t}']:.4f} | "
+            f"F1: {test_m[f'f1_{t}']:.4f}  [{lvl_ths}]"
         )
 
     return model
-
 
 if __name__ == "__main__":
     train_monai_mtl()

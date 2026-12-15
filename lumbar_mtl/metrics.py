@@ -1,12 +1,13 @@
 """
-Evaluation Metrics and Validation Threshold Calibration for Lumbar Spine MTL.
+Evaluation Metrics and Per-Level Validation Threshold Calibration for Lumbar Spine MTL.
 
 Computes:
     - Mean multi-task and component losses.
     - Non-empty axial segmentation Dice similarity coefficient.
     - Per-class sagittal T1 and T2 Dice scores (`LDB`, `Normal IVD`, `SS`).
     - Normalized Euclidean centroid localization error.
-    - Validation-set F1 threshold calibration and held-out per-pathology AUROC/F1.
+    - Validation-set 9-way F1 threshold calibration across `(LEVELS x TARGETS)`
+      and held-out per-pathology AUROC/F1 metrics.
 """
 
 import numpy as np
@@ -15,25 +16,44 @@ import torch
 import torch.nn as nn
 from torch.utils.data import DataLoader
 
-from .config import CANONICAL_CLASSES, TARGETS
+from .config import CANONICAL_CLASSES, LEVELS, TARGETS
 
+ThresholdMap = dict[str, dict[str, float]]
+
+def _default_thresholds(default_val: float = 0.50) -> ThresholdMap:
+    """Return a `{level: {target: default_val}}` dictionary for all 9 combinations."""
+    return {lvl: {t: default_val for t in TARGETS} for lvl in LEVELS}
+
+def _normalize_thresholds(
+    thresholds: ThresholdMap | dict[str, float] | None,
+) -> ThresholdMap:
+    """Normalize either a nested `{level: {target: float}}` or flat `{target: float}` dict."""
+    resolved = _default_thresholds(0.50)
+    if thresholds is None:
+        return resolved
+
+    # Support legacy flat dict `{target: float}` by broadcasting across all levels
+    if any(k in TARGETS for k in thresholds):
+        for lvl in LEVELS:
+            for t in TARGETS:
+                if t in thresholds and isinstance(thresholds[t], (int, float)):
+                    resolved[lvl][t] = float(thresholds[t])
+        return resolved
+
+    for lvl in LEVELS:
+        lvl_dict = thresholds.get(lvl)
+        if isinstance(lvl_dict, dict):
+            for t in TARGETS:
+                if t in lvl_dict:
+                    resolved[lvl][t] = float(lvl_dict[t])
+    return resolved
 
 def _compute_channel_dice(
     probs: torch.Tensor,
     targets: torch.Tensor,
     valid_mask: torch.Tensor,
 ) -> list[list[float]]:
-    """Compute per-channel Dice scores for annotated, non-empty foreground masks.
-
-    Args:
-        probs: Predicted probability map of shape `(B, C, H, W)`.
-        targets: Binary ground-truth mask of shape `(B, C, H, W)`.
-        valid_mask: Boolean availability tensor of shape `(B, C)`.
-
-    Returns:
-        List of length `C`, where element `c` is a list of scalar Dice values
-        collected across valid, non-empty batch samples for channel `c`.
-    """
+    """Compute per-channel Dice scores for annotated, non-empty foreground masks."""
     b, c, _, _ = probs.shape
     preds_bin = (probs > 0.5).float()
     per_channel: list[list[float]] = [[] for _ in range(c)]
@@ -43,7 +63,6 @@ def _compute_channel_dice(
             if not valid_mask[b_idx, c_idx]:
                 continue
             gt_sum = float(targets[b_idx, c_idx].sum().item())
-            # Skip completely empty masks so background-only slices don't skew Dice
             if gt_sum == 0.0:
                 continue
             pred_sum = float(preds_bin[b_idx, c_idx].sum().item())
@@ -53,41 +72,61 @@ def _compute_channel_dice(
 
     return per_channel
 
+def _best_threshold_1d(y_true: np.ndarray, y_prob: np.ndarray, grid: np.ndarray) -> float:
+    """Find the threshold on `grid` maximizing F1 for a 1D binary label vector."""
+    best_t = 0.50
+    best_f1 = -1.0
+    for th in grid:
+        score = float(f1_score(y_true, (y_prob >= th).astype(np.float32), zero_division=0))
+        if score > best_f1:
+            best_f1 = score
+            best_t = float(th)
+    return round(best_t, 4)
 
 def find_optimal_f1_thresholds(
-    targets_np: np.ndarray,
-    probs_np: np.ndarray,
+    targets_3d: np.ndarray,
+    probs_3d: np.ndarray,
     grid: np.ndarray | None = None,
-) -> dict[str, float]:
-    """Find per-pathology probability thresholds maximizing F1 on validation predictions.
+) -> ThresholdMap:
+    """Find optimal F1 thresholds for each `(spinal_level, pathology)` pair (9 total).
+
+    Falls back to the pathology's pooled threshold across all spinal levels if a
+    specific `(level, pathology)` validation slice has zero positive examples.
 
     Args:
-        targets_np: Ground-truth binary array of shape `(N, num_targets)`.
-        probs_np: Predicted probability array of shape `(N, num_targets)`.
+        targets_3d: Ground-truth binary array of shape `(N_patients, 3_levels, 3_targets)`.
+        probs_3d: Predicted probability array of shape `(N_patients, 3_levels, 3_targets)`.
         grid: Optional 1D array of candidate thresholds to evaluate.
 
     Returns:
-        Dictionary mapping each target name in `TARGETS` to its optimal threshold.
+        Nested dictionary `{level: {target: optimal_threshold}}`.
     """
     grid = grid if grid is not None else np.linspace(0.10, 0.95, 86)
-    best_thresholds: dict[str, float] = {}
 
+    # 1. Compute pooled fallback threshold per pathology across all levels
+    pooled_fallback: dict[str, float] = {}
     for t_idx, target_name in enumerate(TARGETS):
-        y_true = targets_np[:, t_idx]
-        y_prob = probs_np[:, t_idx]
+        y_true_all = targets_3d[:, :, t_idx].reshape(-1)
+        y_prob_all = probs_3d[:, :, t_idx].reshape(-1)
+        pooled_fallback[target_name] = (
+            _best_threshold_1d(y_true_all, y_prob_all, grid)
+            if y_true_all.sum() > 0
+            else 0.50
+        )
 
-        best_t = 0.50
-        best_f1 = -1.0
-        for th in grid:
-            score = float(f1_score(y_true, (y_prob >= th).astype(np.float32), zero_division=0))
-            if score > best_f1:
-                best_f1 = score
-                best_t = float(th)
+    # 2. Tune level-specific thresholds for each (level, target) cell
+    best_thresholds: ThresholdMap = {lvl: {} for lvl in LEVELS}
+    for l_idx, lvl in enumerate(LEVELS):
+        for t_idx, target_name in enumerate(TARGETS):
+            y_true_l = targets_3d[:, l_idx, t_idx]
+            y_prob_l = probs_3d[:, l_idx, t_idx]
 
-        best_thresholds[target_name] = round(best_t, 4)
+            if y_true_l.sum() > 0:
+                best_thresholds[lvl][target_name] = _best_threshold_1d(y_true_l, y_prob_l, grid)
+            else:
+                best_thresholds[lvl][target_name] = pooled_fallback[target_name]
 
     return best_thresholds
-
 
 @torch.no_grad()
 def evaluate(
@@ -95,9 +134,9 @@ def evaluate(
     loader: DataLoader,
     criterion: nn.Module,
     device: torch.device,
-    thresholds: dict[str, float] | None = None,
+    thresholds: ThresholdMap | dict[str, float] | None = None,
     tune_thresholds: bool = False,
-) -> dict[str, float]:
+) -> tuple[dict[str, float], ThresholdMap]:
     """Run deterministic evaluation across a DataLoader.
 
     Args:
@@ -105,14 +144,13 @@ def evaluate(
         loader: Validation or test `DataLoader`.
         criterion: Multi-task loss module (`LumbarSpineMTLLoss`).
         device: Torch compute device.
-        thresholds: Optional dict of `{target_name: threshold}` applied when computing
-            binary F1 and accuracy. Defaults to `0.50` per target unless `tune_thresholds=True`.
-        tune_thresholds: When `True`, sweeps thresholds on this split to maximize F1 per
-            pathology and records `thresh_<target>` in the returned metrics dictionary.
+        thresholds: Optional nested `{level: {target: float}}` (or flat `{target: float}`)
+            probability cutoffs. Ignored when `tune_thresholds=True`.
+        tune_thresholds: When `True`, calibrates 9 per-`(level, target)` thresholds on this
+            split to maximize F1.
 
     Returns:
-        Dictionary of scalar evaluation metrics, per-class sagittal Dice scores,
-        calibrated thresholds, and per-pathology AUROC/F1 values.
+        Tuple of `(metrics_dict, active_threshold_map)`.
     """
     model.eval()
     totals = {"loss_total": 0.0, "loss_seg": 0.0, "loss_coord": 0.0, "loss_cls": 0.0}
@@ -160,7 +198,6 @@ def evaluate(
             pred_ax = (torch.sigmoid(outputs["ax_logits"]).squeeze(2) > 0.5).float()
             gt_ax = batch_gpu["ax_masks"].squeeze(2)
 
-            # Filter for annotated levels with actual foreground pixels
             non_empty_ax = valid_ax & (gt_ax.sum(dim=(-2, -1)) > 0)
             if non_empty_ax.any():
                 inter = (pred_ax * gt_ax).sum(dim=(-2, -1))
@@ -183,7 +220,7 @@ def evaluate(
                 torch.norm(outputs["ax_coords"] - gt_coords, dim=-1)[valid_ax].mean().item()
             )
 
-        # 3. Collect Pathology Probabilities & Ground-Truth Labels
+        # 3. Collect Pathology Probabilities & Ground-Truth Labels: (B, 3, 3)
         all_probs.append(torch.sigmoid(outputs["pathology_logits"]).cpu())
         all_targets.append(batch["labels"])
 
@@ -206,33 +243,36 @@ def evaluate(
 
     metrics["sag_macro_dice"] = float(np.mean(sag_all_means)) if sag_all_means else 0.0
 
-    # Flatten across patients and spinal levels -> shape: (N * 3, 3)
-    probs_np = torch.cat(all_probs, dim=0).reshape(-1, len(TARGETS)).numpy()
-    targets_np = torch.cat(all_targets, dim=0).reshape(-1, len(TARGETS)).numpy()
+    # Keep 3D shape (N_patients, 3_levels, 3_targets) to apply per-level thresholds
+    probs_3d = torch.cat(all_probs, dim=0).numpy()
+    targets_3d = torch.cat(all_targets, dim=0).numpy()
 
-    # Determine thresholds (either tune on validation or apply provided/default thresholds)
     if tune_thresholds:
-        active_thresholds = find_optimal_f1_thresholds(targets_np, probs_np)
+        active_thresholds = find_optimal_f1_thresholds(targets_3d, probs_3d)
     else:
-        active_thresholds = {t: 0.50 for t in TARGETS}
-        if thresholds is not None:
-            active_thresholds.update(thresholds)
+        active_thresholds = _normalize_thresholds(thresholds)
 
-    preds_np = np.zeros_like(probs_np, dtype=np.float32)
-    for t_idx, target_name in enumerate(TARGETS):
-        th = active_thresholds[target_name]
-        metrics[f"thresh_{target_name}"] = th
-        preds_np[:, t_idx] = (probs_np[:, t_idx] >= th).astype(np.float32)
+    # Apply the 9 level-specific thresholds
+    preds_3d = np.zeros_like(probs_3d, dtype=np.float32)
+    for l_idx, lvl in enumerate(LEVELS):
+        for t_idx, target_name in enumerate(TARGETS):
+            th = active_thresholds[lvl][target_name]
+            metrics[f"thresh_{lvl}_{target_name}"] = th
+            preds_3d[:, l_idx, t_idx] = (probs_3d[:, l_idx, t_idx] >= th).astype(np.float32)
 
-    metrics["cls_acc"] = float((preds_np == targets_np).mean())
+    probs_flat = probs_3d.reshape(-1, len(TARGETS))
+    targets_flat = targets_3d.reshape(-1, len(TARGETS))
+    preds_flat = preds_3d.reshape(-1, len(TARGETS))
 
-    # 4. Per-Pathology AUROC & F1 Breakdown
+    metrics["cls_acc"] = float((preds_flat == targets_flat).mean())
+
+    # 4. Per-Pathology AUROC & F1 Breakdown (evaluated across all levels with calibrated cutoffs)
     auroc_list: list[float] = []
     f1_list: list[float] = []
     for t_idx, target_name in enumerate(TARGETS):
-        y_true = targets_np[:, t_idx]
-        y_prob = probs_np[:, t_idx]
-        y_pred = preds_np[:, t_idx]
+        y_true = targets_flat[:, t_idx]
+        y_prob = probs_flat[:, t_idx]
+        y_pred = preds_flat[:, t_idx]
 
         if len(np.unique(y_true)) > 1:
             auroc = float(roc_auc_score(y_true, y_prob))
@@ -248,4 +288,4 @@ def evaluate(
 
     metrics["macro_auroc"] = float(np.mean(auroc_list)) if auroc_list else float("nan")
     metrics["macro_f1"] = float(np.mean(f1_list))
-    return metrics
+    return metrics, active_thresholds
