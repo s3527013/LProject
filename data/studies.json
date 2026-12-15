@@ -8661,7 +8661,11 @@
     ],
     "sag_masks_by_seq": {
       "T1_TSE_SAG": {},
-      "T2_TSE_SAG": {}
+      "T2_TSE_SAG": {
+        "LDB": "Lumbar Disc Bulge (LDB)/Sagittal_0192_X1_mask.png",
+        "Normal IVD": "Normal IVD/Sagittal_0192_X1_mask.png",
+        "SS": "Spinal Stenosis (SS)/Sagittal_0192_X1_mask.png"
+      }
     },
     "ax_by_level": {
       "L3-L4": {
@@ -11085,7 +11089,11 @@
     ],
     "sag_masks_by_seq": {
       "T1_TSE_SAG": {},
-      "T2_TSE_SAG": {}
+      "T2_TSE_SAG": {
+        "LDB": "Lumbar Disc Bulge (LDB)/Sagittal_0245_X1_mask.png",
+        "Normal IVD": "Normal IVD/Sagittal_0245_X1_mask.png",
+        "SS": "Spinal Stenosis (SS)/Sagittal_0245_X1_mask.png"
+      }
     },
     "ax_by_level": {
       "L3-L4": {
@@ -12393,7 +12401,11 @@
     ],
     "sag_masks_by_seq": {
       "T1_TSE_SAG": {},
-      "T2_TSE_SAG": {}
+      "T2_TSE_SAG": {
+        "LDB": "Lumbar Disc Bulge (LDB)/Sagittal_0272_X1_mask.png",
+        "Normal IVD": "Normal IVD/Sagittal_0272_X1_mask.png",
+        "SS": "Spinal Stenosis (SS)/Sagittal_0272_X1_mask.png"
+      }
     },
     "ax_by_level": {
       "L3-L4": {
@@ -13195,7 +13207,11 @@
     ],
     "sag_masks_by_seq": {
       "T1_TSE_SAG": {},
-      "T2_TSE_SAG": {}
+      "T2_TSE_SAG": {
+        "LDB": "Lumbar Disc Bulge (LDB)/Sagittal_0290_X1_mask.png",
+        "Normal IVD": "Normal IVD/Sagittal_0290_X1_mask.png",
+        "SS": "Spinal Stenosis (SS)/Sagittal_0290_X1_mask.png"
+      }
     },
     "ax_by_level": {
       "L3-L4": {
@@ -16660,7 +16676,11 @@
     ],
     "sag_masks_by_seq": {
       "T1_TSE_SAG": {},
-      "T2_TSE_SAG": {}
+      "T2_TSE_SAG": {
+        "LDB": "Lumbar Disc Bulge (LDB)/Sagittal_0368_X1_mask.png",
+        "Normal IVD": "Normal IVD/Sagittal_0368_X1_mask.png",
+        "SS": "Spinal Stenosis (SS)/Sagittal_0368_X1_mask.png"
+      }
     },
     "ax_by_level": {
       "L3-L4": {
@@ -21272,7 +21292,11 @@
     ],
     "sag_masks_by_seq": {
       "T1_TSE_SAG": {},
-      "T2_TSE_SAG": {}
+      "T2_TSE_SAG": {
+        "LDB": "Lumbar Disc Bulge (LDB)/Sagittal_0468_X1_mask.png",
+        "Normal IVD": "Normal IVD/Sagittal_0468_X1_mask.png",
+        "SS": "Spinal Stenosis (SS)/Sagittal_0468_X1_mask.png"
+      }
     },
     "ax_by_level": {
       "L3-L4": {
@@ -21466,7 +21490,11 @@
     ],
     "sag_masks_by_seq": {
       "T1_TSE_SAG": {},
-      "T2_TSE_SAG": {}
+      "T2_TSE_SAG": {
+        "LDB": "Lumbar Disc Bulge (LDB)/Sagittal_0472_X1_mask.png",
+        "Normal IVD": "Normal IVD/Sagittal_0472_X1_mask.png",
+        "SS": "Spinal Stenosis (SS)/Sagittal_0472_X1_mask.png"
+      }
     },
     "ax_by_level": {
       "L3-L4": {
@@ -23586,7 +23614,11 @@
     ],
     "sag_masks_by_seq": {
       "T1_TSE_SAG": {},
-      "T2_TSE_SAG": {}
+      "T2_TSE_SAG": {
+        "LDB": "Lumbar Disc Bulge (LDB)/Sagittal_0525_X1_mask.png",
+        "Normal IVD": "Normal IVD/Sagittal_0525_X1_mask.png",
+        "SS": "Spinal Stenosis (SS)/Sagittal_0525_X1_mask.png"
+      }
     },
     "ax_by_level": {
       "L3-L4": {

@@ -22,10 +22,15 @@ from .config import CANONICAL_CLASSES, LEVELS, TARGETS
 # Deterministic display ordering for canonical sagittal mask classes
 _CLASS_ORDER = {c: i for i, c in enumerate(CANONICAL_CLASSES)}
 
-# Matches 'Sagittal_0001_T1_mask.png' or 'Sagittal_0001_T2_v2_mask.png'
+# Matches 'Sagittal_0001_T1_mask.png', 'Sagittal_0192_X1_mask.png', or '..._v2_mask.png'
 _SAG_FNAME_RE = re.compile(
-    r"^Sagittal_(\d{4})_(T[12])(?:_([A-Za-z0-9]+))?_mask\.png$", re.IGNORECASE
+    r"^Sagittal_(\d{4})_(T[12]|X1)(?:_([A-Za-z0-9]+))?_mask\.png$", re.IGNORECASE
 )
+
+# Normalize X1 (unspecified sagittal sequence in source mask archive) to T2
+_RAW_SEQ_TO_CANONICAL = {"T1": "T1", "T2": "T2", "X1": "T2"}
+
+
 
 # Explicit Polars schema preventing Null/Int inference errors when early rows lack variants
 _MASK_SCHEMA = {
@@ -91,14 +96,16 @@ def scan_sagittal_masks(root: Path | str) -> pl.DataFrame:
             bad_names.append(path.relative_to(root_path).as_posix())
             continue
 
+        raw_seq = m.group(2).upper()
         rows.append({
             "class": cls,
             "patient_id": m.group(1),
-            "sequence": m.group(2).upper(),
+            "sequence": _RAW_SEQ_TO_CANONICAL[raw_seq],
             "variant": m.group(3),
             "filename": path.name,
             "rel_path": path.relative_to(root_path).as_posix(),
         })
+
 
     df = pl.from_dicts(rows, schema=_MASK_SCHEMA)
 

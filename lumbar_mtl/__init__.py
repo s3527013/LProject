@@ -13,7 +13,7 @@ from .dataset import (
     build_imbalance_sampler_and_weights,
     split_patients,
 )
-from .infer import export_predictions, load_trained_model, predict_and_plot_patient
+from .infer import export_predictions, load_trained_model, predict_and_plot_patient,plot_test_diagnostics
 from .losses import LumbarSpineMTLLoss
 from .metrics import evaluate
 from .model import LumbarSpineMONAIMTLModel, MONAIUNetBranch, SoftArgmax2D
@@ -42,4 +42,5 @@ __all__ = [
     "load_trained_model",
     "predict_and_plot_patient",
     "export_predictions",
+    "plot_test_diagnostics",
 ]
