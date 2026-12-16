@@ -17,6 +17,7 @@ from .losses import LumbarSpineMTLLoss
 from .metrics import evaluate
 from .model import LumbarSpineMONAIMTLModel
 
+
 def train_monai_mtl(cfg: TrainConfig | None = None) -> LumbarSpineMONAIMTLModel:
     """Train, validate, tune 9 per-level thresholds, checkpoint, and evaluate the model.
 
@@ -28,7 +29,10 @@ def train_monai_mtl(cfg: TrainConfig | None = None) -> LumbarSpineMONAIMTLModel:
     """
     cfg = cfg or TrainConfig()
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
-    print(f"Training MONAI MTL model on: {device}")
+    use_imbalance = getattr(cfg, "use_imbalance_handling", True)
+    print(
+        f"Training MONAI MTL model on: {device} (use_imbalance_handling={use_imbalance})"
+    )
 
     train_ds_full = LumbarSpineStudyDataset(
         studies_json=cfg.studies_json,
@@ -50,18 +54,33 @@ def train_monai_mtl(cfg: TrainConfig | None = None) -> LumbarSpineMONAIMTLModel:
     )
 
     train_idx, val_idx, test_idx = split_patients(
-        cfg.studies_json, train_frac=cfg.train_frac, val_frac=cfg.val_frac, seed=cfg.seed
-    )
-    train_sampler, pos_weight = build_imbalance_sampler_and_weights(
-        cfg.studies_json, train_idx, oversample_power=cfg.oversample_power
+        cfg.studies_json,
+        train_frac=cfg.train_frac,
+        val_frac=cfg.val_frac,
+        seed=cfg.seed,
     )
 
-    train_loader = DataLoader(
-        Subset(train_ds_full, train_idx),
-        batch_size=cfg.batch_size,
-        sampler=train_sampler,
-        num_workers=cfg.num_workers,
-    )
+    if use_imbalance:
+        train_sampler, pos_weight = build_imbalance_sampler_and_weights(
+            cfg.studies_json, train_idx, oversample_power=cfg.oversample_power
+        )
+        train_loader = DataLoader(
+            Subset(train_ds_full, train_idx),
+            batch_size=cfg.batch_size,
+            sampler=train_sampler,
+            num_workers=cfg.num_workers,
+        )
+        loss_pos_weight = pos_weight.to(device)
+    else:
+        print("Class-imbalance handling DISABLED (uniform shuffle + unweighted BCE).")
+        train_loader = DataLoader(
+            Subset(train_ds_full, train_idx),
+            batch_size=cfg.batch_size,
+            shuffle=True,
+            num_workers=cfg.num_workers,
+        )
+        loss_pos_weight = None
+
     val_loader = DataLoader(
         Subset(eval_ds_full, val_idx),
         batch_size=cfg.batch_size,
@@ -77,13 +96,15 @@ def train_monai_mtl(cfg: TrainConfig | None = None) -> LumbarSpineMONAIMTLModel:
 
     model = LumbarSpineMONAIMTLModel(channels=cfg.unet_channels).to(device)
     criterion = LumbarSpineMTLLoss(
-        pos_weight=pos_weight.to(device),
+        pos_weight=loss_pos_weight,
         seg_weight=cfg.seg_weight,
         coord_weight=cfg.coord_weight,
         cls_weight=cfg.cls_weight,
     ).to(device)
 
-    optimizer = torch.optim.AdamW(model.parameters(), lr=cfg.lr, weight_decay=cfg.weight_decay)
+    optimizer = torch.optim.AdamW(
+        model.parameters(), lr=cfg.lr, weight_decay=cfg.weight_decay
+    )
     scheduler = torch.optim.lr_scheduler.CosineAnnealingLR(optimizer, T_max=cfg.epochs)
     scaler = torch.amp.GradScaler("cuda", enabled=(device.type == "cuda"))
 
@@ -125,7 +146,12 @@ def train_monai_mtl(cfg: TrainConfig | None = None) -> LumbarSpineMONAIMTLModel:
         if m["loss_total"] < best_val_loss:
             best_val_loss = m["loss_total"]
             torch.save(
-                {"epoch": epoch, "model_state_dict": model.state_dict(), "val_metrics": m},
+                {
+                    "epoch": epoch,
+                    "model_state_dict": model.state_dict(),
+                    "val_metrics": m,
+                    "use_imbalance_handling": use_imbalance,
+                },
                 ckpt_file,
             )
 
@@ -151,7 +177,9 @@ def train_monai_mtl(cfg: TrainConfig | None = None) -> LumbarSpineMONAIMTLModel:
     print(f"Validation Macro F1 (post-calibration): {val_tuned_m['macro_f1']:.4f}")
 
     # 2. Evaluate on held-out test set using the 9 validation-calibrated thresholds
-    test_m, _ = evaluate(model, test_loader, criterion, device, thresholds=tuned_thresholds)
+    test_m, _ = evaluate(
+        model, test_loader, criterion, device, thresholds=tuned_thresholds
+    )
 
     print("\n=== Held-Out Test Results (MONAI 2D U-Net MTL) ===")
     print(f"  Sagittal Macro Dice:       {test_m['sag_macro_dice']:.4f}")
@@ -169,7 +197,9 @@ def train_monai_mtl(cfg: TrainConfig | None = None) -> LumbarSpineMONAIMTLModel:
 
     print(f"  Centroid Error (Norm L2):  {test_m['coord_dist']:.4f}")
     print(f"  Calibrated Accuracy:       {test_m['cls_acc']:.4f}")
-    print(f"  Macro AUROC / Macro F1:    {test_m['macro_auroc']:.4f} / {test_m['macro_f1']:.4f}")
+    print(
+        f"  Macro AUROC / Macro F1:    {test_m['macro_auroc']:.4f} / {test_m['macro_f1']:.4f}"
+    )
     print("\n  Per-Pathology Breakdown (Using 9 Level-Specific Thresholds):")
     for t in TARGETS:
         lvl_ths = ", ".join(f"{lvl}={tuned_thresholds[lvl][t]:.2f}" for lvl in LEVELS)
@@ -179,6 +209,3 @@ def train_monai_mtl(cfg: TrainConfig | None = None) -> LumbarSpineMONAIMTLModel:
         )
 
     return model
-
-if __name__ == "__main__":
-    train_monai_mtl()
