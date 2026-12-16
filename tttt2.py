@@ -244,7 +244,7 @@ def visualize_data_distribution(
     ax2 = axes[0, 1]
     x_sp = np.arange(len(splits))
     for t_i, t in enumerate(TARGETS):
-        rates = [100.0 * labels_3d[idxs, :, t_i].mean() if len(idxs) > 0 else 0.0 for idxs in splits.values()]
+        rates = [100.0 * labels_3d[indexes, :, t_i].mean() if len(indexes) > 0 else 0.0 for indexes in splits.values()]
         bars = ax2.bar(x_sp + (t_i - 1) * width, rates, width, label=t.upper(), color=colors_targets[t_i])
         for bar in bars:
             h = bar.get_height()
@@ -358,7 +358,7 @@ def visualize_data_distribution(
     ax6.set_title("6. Sagittal 3-Class Pixel-Area Distribution (T1 & T2)")
     ax6.grid(axis="y", alpha=0.25)
 
-    plt.tight_layout(rect=[0, 0, 1, 0.96])
+    plt.tight_layout(rect=(0, 0, 1, 0.96))
     if save_fig_path is not None:
         out_fig = Path(save_fig_path)
         out_fig.parent.mkdir(parents=True, exist_ok=True)
