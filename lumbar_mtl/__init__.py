@@ -1,10 +1,5 @@
 """
-Lumbar Spine 2D Multi-View Multi-Task Learning Package.
-
-Re-exports canonical constants, data preparation utilities, PyTorch datasets,
-MONAI 2D U-Net multi-task models, masked losses, per-structure & per-level
-evaluation metrics, training runners, visualization helpers, and `llama-cpp-python`
-production reporting pipelines.
+Lumbar Spine 2D Multi-View Multi-Task Learning Package (`lumbar_mtl`).
 """
 
 from .config import (
@@ -30,17 +25,19 @@ from .infer import (
     predict_and_plot_patient,
     render_axial_multiclass_overlay,
 )
-from .llm_reporter import (
-    LlamaCppReporter,
-    enrich_patient_prediction,
-    predict_and_explain_unseen_scan,
-)
 from .losses import LumbarSpineMTLLoss
 from .metrics import ThresholdMap, evaluate, find_optimal_f1_thresholds
 from .model import LumbarSpineMONAIMTLModel, MONAIUNetBranch, SoftArgmax2D
 from .prepare import audit_missing_sagittal_masks, build_studies_json, scan_sagittal_masks
-from .production import LumbarProductionPipeline
 from .train import train_monai_mtl
+from .visualise import (
+    plot_imbalance_ablation,
+    visualize_affected_findings,
+    visualize_augmentation_alignment,
+    visualize_augmentation_products,
+    visualize_augmented_distribution,
+    visualize_data_distribution,
+)
 
 __all__ = [
     # Constants & Config
@@ -70,16 +67,18 @@ __all__ = [
     "evaluate",
     "find_optimal_f1_thresholds",
     "train_monai_mtl",
-    # Inference & Visualization
+    # Inference & Diagnostics
     "AXIAL_CLASS_COLORS",
     "render_axial_multiclass_overlay",
     "load_trained_model",
     "predict_and_plot_patient",
     "plot_test_diagnostics",
     "export_predictions",
-    # Local LLM & Production Reporting
-    "LlamaCppReporter",
-    "enrich_patient_prediction",
-    "predict_and_explain_unseen_scan",
-    "LumbarProductionPipeline",
+    # Visualizations (`lumbar_mtl.visualise`)
+    "visualize_data_distribution",
+    "visualize_augmentation_alignment",
+    "visualize_augmentation_products",
+    "visualize_augmented_distribution",
+    "visualize_affected_findings",
+    "plot_imbalance_ablation",
 ]
