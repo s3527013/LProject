@@ -12,11 +12,13 @@ dependencies = [
     "ipykernel==7.4.0",
     "ipywidgets==8.1.9",
     "jupyterlab-widgets==3.0.17",
+    "llama-cpp-python>=0.3.37",
     "matplotlib==3.10.8",
     "monai==1.6.2",
     "numpy==2.4.1",
     "openai>=2.54.0",
     "openpyxl>=3.1.5",
+    "pandas>=3.1.2",
     "pillow==12.1.0",
     "polars==2.2.0",
     "pydantic>=2.14.4",
@@ -24,12 +26,16 @@ dependencies = [
     "pydicom==3.0.2",
     "pytest>=9.2.0",
     "scikit-learn==1.8.0",
-    "torch>=2.15.0",
-    "torchvision>=0.29.2",
+    "torch==2.14.1",
+    "torchvision==0.29.1",
+
 ]
 
 [tool.uv]
 environments = ["sys_platform == 'win32'"]
+
+[[tool.uv.index]]
+url = "https://abetlen.github.io/llama-cpp-python/whl/132"
 
 [[tool.uv.index]]
 url = "https://download.pytorch.org/whl/cu132"
@@ -38,3 +44,6 @@ url = "https://download.pytorch.org/whl/cu132"
 name = "llama-whl"
 url = "https://abetlen.github.io/llama-cpp-python/whl/cu132"
 explicit = true
+
+[tool.uv.sources]
+llama-cpp-python = { index = "llama-whl" }

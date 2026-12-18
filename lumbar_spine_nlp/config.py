@@ -7,7 +7,7 @@ from pathlib import Path
 class AppConfig:
     input_excel_path: Path
     output_json_path: Path
-    model_path: Path | None = None
+    model_path: Path = Path("llama_models\Llama-3.2-1B-Instruct-Q4_K_M.gguf")
 
     # Provider settings: "local", "gemini", or "openai"
     provider: str = "gemini"
