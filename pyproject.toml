@@ -3,7 +3,7 @@ name = "lproject"
 version = "0.1.0"
 description = "Add your description here"
 readme = "README.md"
-requires-python = ">=3.14, <3.15"
+requires-python = "==3.12.*"
 dependencies = [
     "cmake>=3.25.0",
     "fastexcel==0.22.0",
@@ -12,7 +12,6 @@ dependencies = [
     "ipykernel==7.4.0",
     "ipywidgets==8.1.9",
     "jupyterlab-widgets==3.0.17",
-    "llama-cpp-python>=0.3.37",
     "matplotlib==3.10.8",
     "monai==1.6.2",
     "numpy==2.4.1",
@@ -26,24 +25,63 @@ dependencies = [
     "pydicom==3.0.2",
     "pytest>=9.2.0",
     "scikit-learn==1.8.0",
+]
+
+# Define separate CPU and CUDA extras
+[project.optional-dependencies]
+cpu = [
     "torch==2.14.1",
     "torchvision==0.29.1",
-
+    "llama-cpp-python==0.3.38",
+]
+cuda = [
+    "torch==2.14.1",
+    "torchvision==0.29.1",
+    "llama-cpp-python==0.3.37",
 ]
 
 [tool.uv]
 environments = ["sys_platform == 'win32'"]
+# Tell uv that 'cpu' and 'cuda' cannot be installed at the same time
+conflicts = [
+    [
+        { extra = "cpu" },
+        { extra = "cuda" },
+    ],
+]
 
+# --- Indexes ---
 [[tool.uv.index]]
-url = "https://abetlen.github.io/llama-cpp-python/whl/132"
-
-[[tool.uv.index]]
-url = "https://download.pytorch.org/whl/cu132"
-
-[[tool.uv.index]]
-name = "llama-whl"
-url = "https://abetlen.github.io/llama-cpp-python/whl/cu132"
+name = "pytorch-cpu"
+url = "https://pytorch.org"
 explicit = true
 
+[[tool.uv.index]]
+name = "pytorch-cuda"
+url = "https://pytorch.org"
+explicit = true
+
+[[tool.uv.index]]
+name = "llama-cpp-cpu"
+url = "https://github.io"
+explicit = true
+
+[[tool.uv.index]]
+name = "llama-cpp-cuda"
+url = "https://github.io"
+explicit = true
+
+# --- Map each extra to its matching index ---
 [tool.uv.sources]
-llama-cpp-python = { index = "llama-whl" }
+torch = [
+    { index = "pytorch-cpu", extra = "cpu" },
+    { index = "pytorch-cuda", extra = "cuda" },
+]
+torchvision = [
+    { index = "pytorch-cpu", extra = "cpu" },
+    { index = "pytorch-cuda", extra = "cuda" },
+]
+llama-cpp-python = [
+    { index = "llama-cpp-cpu", extra = "cpu" },
+    { index = "llama-cpp-cuda", extra = "cuda" },
+]

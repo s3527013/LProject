@@ -2,7 +2,9 @@
 
 A modular PyTorch + MONAI deep learning package for automated lumbar spine MRI analysis across **L3-L4**, **L4-L5**, and **L5-S1**.
 
-The system jointly performs three clinical vision tasks from multi-sequence sagittal (`T1_TSE_SAG`, `T2_TSE_SAG`) and multi-level axial (`T2_TSE_TRA`) scans, then translates structured model outputs into plain-English reports using an in-process local `.gguf` LLM via **`llama-cpp-python`**.
+The system jointly performs three clinical vision tasks from multi-sequence sagittal (`T1_TSE_SAG`, `T2_TSE_SAG`) and multi-level axial (`T2_TSE_TRA`) scans, then translates structured model outputs into plain-English clinical and engineering reports using an in-process local `.gguf` LLM via **`llama-cpp-python`**.
+
+> For a detailed technical breakdown of every notebook, module, loss function, and artifact in the repository, see **[ARCHITECTURE_AND_PIPELINE.md](ARCHITECTURE_AND_PIPELINE.md)**.
 
 ---
 
@@ -17,44 +19,122 @@ The system jointly performs three clinical vision tasks from multi-sequence sagi
    - Fuses structure-guided axial features, global sagittal context, spinal-level embeddings, and 4-structure axial coordinates to predict **`herniation`**, **`lss`** (Lumbar Spinal Stenosis), and **`bulge`** at each level.
 4. **9-Way Level-Calibrated Threshold Tuning & Diagnostics**
    - Automatically calibrates 9 decision thresholds (`3 spinal levels × 3 pathologies`) on the validation split to maximize F1 under severe class imbalance, and renders Confusion Matrices, ROC curves, and Precision-Recall curves broken down by spinal level.
-5. **Local `llama-cpp-python` Audit & Production Reporting**
-   - **Pipeline Audit Mode:** Generates objective engineering critiques from held-out test metrics and per-level confusion matrices.
-   - **Production Unseen-Scan Mode:** Processes brand-new patient MRI slices without requiring `studies.json` and writes `findings.json`, `report.txt`, and color-coded `overlay.png` artifacts.
+5. **Visual Diagnostics, EDA & Clinical Reporting (`lumbar_mtl.visualise`)**
+   - Provides cohort pixel-area dashboards, paired image/mask augmentation checks, class-imbalance ablation comparisons, and targeted clinical report cards highlighting **only** affected spinal levels and structures.
+6. **Local `llama-cpp-python` Audit & Production Reporting (`local_llm`)**
+   - Automatically provisions a local `.gguf` LLM (`ensure_local_model()`) to generate engineering pipeline audits and plain-English patient scan summaries without external API calls.
 
 ---
 
-## Package Structure
+## Project Structure
 
 ```text
-lumbar_mtl/
-├── __init__.py          # Public package exports
-├── config.py            # Canonical constants (LEVELS, TARGETS, AXIAL_CLASSES) & TrainConfig
-├── prepare.py           # Sagittal mask inventory/audit (incl. X1 recovery) & studies.json builder
-├── dataset.py           # LumbarSpineStudyDataset, LumbarSyncAugment & patient-disjoint splits
-├── model.py             # MONAIUNetBranch, SoftArgmax2D & LumbarSpineMONAIMTLModel
-├── losses.py            # Annotation-masked multi-task loss (BCE+Dice, Smooth L1, pos_weight BCE)
-├── metrics.py           # Per-class/structure Dice, centroid error & 9-way F1 threshold tuning
-├── train.py             # End-to-end training loop, validation calibration & checkpointing
-├── infer.py             # Color-coded 4-region overlays, 3x3 diagnostic curves & JSON/CSV export
-├── llm_reporter.py      # Stateful llama-cpp-python wrapper for pipeline audits & scan summaries
-└── production.py        # Standalone LumbarProductionPipeline for unseen patient MRI scans
+project_root/
+├── data_download.ipynb                       # Step 1: Download & extract raw MRI scans and masks
+├── dataset_label_prep.ipynb                  # Step 2: Preprocess MRI slices, extract manifests & prepare labels
+├── lumbar_mri_multitask_llm_reporting.ipynb  # Step 3: Train, evaluate, audit & run production predictions
+├── ARCHITECTURE_AND_PIPELINE.md              # Detailed guide explaining every notebook & module
+├── lumbar_mtl/                               # Core PyTorch + MONAI multi-task package
+│   ├── __init__.py
+│   ├── config.py
+│   ├── prepare.py
+│   ├── dataset.py
+│   ├── model.py
+│   ├── losses.py
+│   ├── metrics.py
+│   ├── train.py
+│   ├── infer.py
+│   └── visualise/
+│       ├── eda.py
+│       ├── augmentation.py
+│       ├── ablation.py
+│       └── clinical.py
+├── local_llm/                                # GGUF downloader, LlamaCppReporter & LumbarProductionPipeline
+├── requirements-cuda.txt                     # Pinned CUDA 13.2 dependencies
+└── requirements-cpu.txt                      # Pinned CPU-only dependencies
 ```
 
 ---
 
 ## Installation
 
-### 1. Core Vision & Data Dependencies
-```bash
-pip install torch torchvision monai polars numpy pillow scikit-learn matplotlib
-```
+> **Prerequisites:** Python **3.12** (`==3.12.*`) is required to use pre-built `llama-cpp-python` CUDA wheels on Windows without needing a local C++ compiler (`nmake` / Visual Studio Build Tools). Only `torch==2.14.1` and `torchvision==0.29.1` are required (`torchaudio` is omitted).
 
-### 2. Local LLM Reporting (`llama-cpp-python`)
-Install with CUDA support (recommended for fast GPU inference on Windows/Linux):
+### Option A: Using `pip` with `requirements-*.txt` (Recommended)
+
+1. **Create and activate a Python 3.12 virtual environment:**
+   ```powershell
+   py -3.12 -m venv .venv
+   .\.venv\Scripts\Activate.ps1
+   ```
+
+2. **Install dependencies for your hardware:**
+   * **Automatic detection (Windows PowerShell):**
+     ```powershell
+     if (Get-Command nvidia-smi -ErrorAction SilentlyContinue) { pip install -r requirements-cuda.txt } else { pip install -r requirements-cpu.txt }
+     ```
+   * **Manual selection:**
+     ```bash
+     # With NVIDIA GPU (CUDA 13.2)
+     pip install -r requirements-cuda.txt
+
+     # CPU-only fallback
+     pip install -r requirements-cpu.txt
+     ```
+
+3. **Verify GPU acceleration:**
+   ```bash
+   python -c "import torch, llama_cpp; print('Torch:', torch.__version__, '| CUDA:', torch.cuda.is_available()); print('Llama GPU offload:', llama_cpp.llama_supports_gpu_offload())"
+   ```
+
+### Option B: Using `uv`
+
+* **From `requirements-*.txt`:**
+  ```powershell
+  uv venv --python 3.12
+  uv pip install --index-strategy unsafe-best-match -r requirements-cuda.txt
+  ```
+
+* **From `pyproject.toml` extras:**
+  ```powershell
+  python -m uv python install 3.12
+  python -m uv python pin 3.12
+  python -m uv sync --extra cuda   # Or: --extra cpu
+  ```
+
+---
+
+## Quickstart Workflow (3 Notebooks)
+
+Follow the three Jupyter notebooks in order. Each notebook contains inline markdown instructions and runnable cells for its stage of the pipeline:
+
+### Step 1: Download & Extract Raw Data
+Open and run **[`data_download.ipynb`](data_download.ipynb)**:
 ```bash
-pip install llama-cpp-python --extra-index-url https://github.io
+jupyter notebook data_download.ipynb
 ```
-*(Or install the CPU-only wheel via `pip install llama-cpp-python`.)*
+* Downloads and extracts the axial segmentation masks (`ax_mask/`), sagittal segmentation masks (`sag_masks/`), and the source lumbar spine MRI archive into your workspace.
+
+---
+
+### Step 2: Preprocess MRI Scans & Prepare Labels
+Open and run **[`dataset_label_prep.ipynb`](dataset_label_prep.ipynb)**:
+```bash
+jupyter notebook dataset_label_prep.ipynb
+```
+* Converts and organizes raw MRI scans into `data/prepared/mri/` (`T1_TSE_SAG/`, `T2_TSE_SAG/`, `T2_TSE_TRA/`), generates `manifest.csv` and `data/mask_manifest.csv`, and prepares `data/data_labels/labels.csv`.
+
+---
+
+### Step 3: Train, Evaluate & Run Predictions
+Open and run **[`lumbar_mri_multitask_llm_reporting.ipynb`](lumbar_mri_multitask_llm_reporting.ipynb)**:
+```bash
+jupyter notebook lumbar_mri_multitask_llm_reporting.ipynb
+```
+* Compiles `data/studies.json` and renders cohort EDA & augmentation verification plots (`lumbar_mtl.visualise`).
+* Trains the MONAI 2D U-Net multi-task model (`checkpoints/lumbar_monai_mtl_best.pt`), calibrates 9 per-`(level, pathology)` F1 thresholds, and runs the class-imbalance ablation study.
+* Evaluates the held-out test split and generates an automated LLM engineering audit (`data/pipeline_audit_report.md`).
+* Runs end-to-end production inference on unseen patient scans (`LumbarProductionPipeline`), saving `findings.json`, `overlay.png`, `affected_areas_report.png`, and `report.txt`.
 
 ---
 
@@ -62,140 +142,51 @@ pip install llama-cpp-python --extra-index-url https://github.io
 
 ```text
 project_root/
+├── data_download.ipynb
+├── dataset_label_prep.ipynb
+├── lumbar_mri_multitask_llm_reporting.ipynb
+├── ARCHITECTURE_AND_PIPELINE.md
+├── ax_mask/                           # 4-class axial mask PNGs (labels: 50, 100, 150, 200)
+├── sag_masks/                         # Sagittal masks (LDB/, Normal IVD/, SS/)
 ├── data/
 │   ├── data_labels/
 │   │   └── labels.csv                 # Clinical ground truth (Herniation, Bulge, LSS)
 │   ├── prepared/mri/
 │   │   ├── manifest.csv               # Extracted MRI slice manifest
-│   │   ├── T1_TSE_SAG/                # Mid-sagittal T1 PNGs
-│   │   ├── T2_TSE_SAG/                # Mid-sagittal T2 PNGs
+│   │   ├── T1_TSE_SAG/                # Mid-sagittal T1 PNGs (*_SC.png)
+│   │   ├── T2_TSE_SAG/                # Mid-sagittal T2 PNGs (*_SC.png)
 │   │   └── T2_TSE_TRA/                # Axial T2 PNGs (*_D3.png, *_D4.png, *_D5.png)
 │   ├── mask_manifest.csv              # Axial mask manifest
-│   └── studies.json                   # Compiled patient cohort manifest (generated by prepare.py)
-├── ax_mask/                           # 4-class axial mask PNGs (50, 100, 150, 200)
-├── sag_masks/                         # Sagittal masks (LDB/, Normal IVD/, SS/)
-├── models/                            # Local .gguf LLM weights (e.g. Llama-3.1-8B-Instruct)
-└── checkpoints/                       # Saved best model weights + 9 calibrated thresholds
+│   └── studies.json                   # Compiled patient cohort manifest
+├── models/                            # Local .gguf LLM weights (auto-provisioned)
+├── checkpoints/                       # Saved model checkpoints & calibrated thresholds
+└── outputs/                           # Per-patient production reports, overlays & JSON findings
 ```
 
 ---
 
-## End-to-End Usage
+## Dataset Citations & Acknowledgements
 
-### 1. Data Preparation & Mask Auditing
-```python
-from pathlib import Path
-import polars as pl
-from lumbar_mtl import (
-    audit_missing_sagittal_masks,
-    build_studies_json,
-    scan_sagittal_masks,
-)
+This project builds upon the following open-access datasets on Mendeley Data:
 
-ROOT = Path(".")
-sag_all = scan_sagittal_masks(ROOT / "sag_masks")
-sag_primary = sag_all.filter(pl.col("variant").is_null())
+1. **Lumbar Spine MRI Dataset:**
+   > Sudirman, Sud; Al Kafri, Ala; Natalia, Friska; Meidia, Hira; Afriliana, Nunik; Al-Rashdan, Wasfi; Bashtawi, Mohammad; Al-Jumaily, Mohammed (2019), “Lumbar Spine MRI Dataset”, Mendeley Data, V2, doi: [10.17632/k57fr854j2.2](https://doi.org/10.17632/k57fr854j2.2)
 
-audit_missing_sagittal_masks(
-    sag_primary=sag_primary,
-    extraction_manifest=ROOT / "data/prepared/mri/manifest.csv",
-    out_missing_csv=ROOT / "data/missing_sag_masks.csv",
-)
+2. **Label Image Ground Truth Data:**
+   > Sudirman, Sud; Al Kafri, Ala; Natalia, Friska; Meidia, Hira; Afriliana, Nunik; Al-Rashdan, Wasfi; Bashtawi, Mohammad; Al-Jumaily, Mohammed (2019), “Label Image Ground Truth Data for Lumbar Spine MRI Dataset”, Mendeley Data, V2, doi: [10.17632/zbf6b4pttk.2](https://doi.org/10.17632/zbf6b4pttk.2)
 
-build_studies_json(
-    extraction_manifest=ROOT / "data/prepared/mri/manifest.csv",
-    source_labels=ROOT / "data/data_labels/labels.csv",
-    ax_mask_csv=ROOT / "data/mask_manifest.csv",
-    sag_mask_df=sag_primary,
-    out_json=ROOT / "data/studies.json",
-)
-```
+3. **Radiologists Notes:**
+   > Sudirman, Sud; Al Kafri, Ala; Natalia, Friska; Meidia, Hira; Afriliana, Nunik; Al-Rashdan, Wasfi; Bashtawi, Mohammad; Al-Jumaily, Mohammed (2019), “Radiologists Notes for Lumbar Spine MRI Dataset”, Mendeley Data, V2, doi: [10.17632/s6bgczr8s2.2](https://doi.org/10.17632/s6bgczr8s2.2)
 
-### 2. Training & 9-Way Per-Level Threshold Calibration
-```python
-from lumbar_mtl import TrainConfig, train_monai_mtl
-
-cfg = TrainConfig(
-    studies_json="data/studies.json",
-    img_root="data/prepared/mri",
-    sag_mask_root="sag_masks",
-    ax_mask_root="ax_mask",
-    ckpt_path="checkpoints/lumbar_monai_mtl_best.pt",
-    epochs=30,
-    batch_size=8,
-)
-model = train_monai_mtl(cfg)
-```
-`train_monai_mtl` automatically:
-- Splits patients into **patient-disjoint** train (`70%`), validation (`15%`), and test (`15%`) partitions.
-- Applies synchronized spatial and intensity augmentations (`LumbarSyncAugment`) exclusively to training batches.
-- Calibrates **9 per-`(level, pathology)` F1 thresholds** on the validation set and stores them inside `lumbar_monai_mtl_best.pt`.
-
-### 3. Held-Out Test Diagnostics & Local LLM Audit
-```python
-import torch
-from torch.utils.data import DataLoader, Subset
-from lumbar_mtl import (
-    LlamaCppReporter,
-    LumbarSpineMTLLoss,
-    LumbarSpineStudyDataset,
-    evaluate,
-    load_trained_model,
-    plot_test_diagnostics,
-    split_patients,
-)
-
-mtl_model, best_thresholds = load_trained_model("checkpoints/lumbar_monai_mtl_best.pt")
-device = next(mtl_model.parameters()).device
-
-full_ds = LumbarSpineStudyDataset("data/studies.json", "data/prepared/mri", "sag_masks", "ax_mask")
-_, _, test_idx = split_patients("data/studies.json", seed=42)
-test_ds = Subset(full_ds, test_idx)
-test_loader = DataLoader(test_ds, batch_size=8, shuffle=False)
-
-test_m, _ = evaluate(mtl_model, test_loader, LumbarSpineMTLLoss().to(device), device, thresholds=best_thresholds)
-diag_summary = plot_test_diagnostics(
-    mtl_model,
-    test_ds,
-    thresholds=best_thresholds,
-    save_fig_path="data/test_diagnostics.png",
-)
-
-reporter = LlamaCppReporter(gguf_path="models/Llama-3.1-8B-Instruct-Q4_K_M.gguf", n_gpu_layers=-1)
-audit_report = reporter.generate_pipeline_audit(test_m, diag_summary, save_report_path="data/audit_report.md")
-print(audit_report)
-```
-
-### 4. Production Inference on Unseen Patient Scans
-```python
-from lumbar_mtl import LumbarProductionPipeline
-
-pipeline = LumbarProductionPipeline(
-    mtl_ckpt_path="checkpoints/lumbar_monai_mtl_best.pt",
-    gguf_path="models/Llama-3.1-8B-Instruct-Q4_K_M.gguf",
-    n_gpu_layers=-1,
-)
-
-# Option A: Pass explicit slice paths
-result = pipeline.predict_scan(
-    patient_id="UNSEEN_1042",
-    sag_t1_path="path/to/T1_SAG.png",
-    sag_t2_path="path/to/T2_SAG.png",
-    ax_paths={
-        "L3-L4": "path/to/AX_D3.png",
-        "L4-L5": "path/to/AX_D4.png",
-        "L5-S1": "path/to/AX_D5.png",
-    },
-    out_dir="outputs/UNSEEN_1042",  # Saves findings.json, report.txt, and overlay.png
-)
-print(result["report"])
-
-# Option B: Auto-discover slices from a patient folder
-result = pipeline.predict_from_patient_dir("data/unseen/UNSEEN_1042", out_dir="outputs/UNSEEN_1042")
-```
+4. **LSS MRI AISSLab Dataset:**
+   > Abdulmahmod, Osamah; Kwon, Hyunwook; Habib, Afnan; Raza, Mukhlis; Han, Inbo; Kaplan, Metin; Ertuğrul, Bilal; Bütün, Ertan; Gu, Yeong Hyeon; Al-antari, Mugahed A (2026), “LSS MRI AISSLab Dataset: Medical Spine Sagittal MRI Dataset for Segmentation and Foraminal Stenosis detection”, Mendeley Data, V4, doi: [10.17632/rgb77xm3jf.4](https://doi.org/10.17632/rgb77xm3jf.4)
 
 ---
 
-## Disclaimer
+## Further Documentation
 
-This software and its generated reports are intended strictly for **machine learning research and educational purposes**. Outputs have not been clinically validated and must not be used for primary medical diagnosis or treatment decisions without review by a qualified radiologist.
+See **[ARCHITECTURE_AND_PIPELINE.md](ARCHITECTURE_AND_PIPELINE.md)** for a complete explanation of what happens inside each notebook and Python module.
+
+---
+
+*This is for informational purposes only. For medical advice or diagnosis, consult a professional. AI responses may include mistakes.*

@@ -1,0 +1,29 @@
+--extra-index-url https://download.pytorch.org/whl/cpu
+--extra-index-url https://abetlen.github.io/llama-cpp-python/whl/cpu
+
+# Deep Learning & CPU Inference
+torch==2.14.1+cpu
+torchvision==0.29.1+cpu
+llama-cpp-python==0.3.38
+
+# Core Project Dependencies
+cmake>=3.25.0
+fastexcel==0.22.0
+huggingface-hub==2.7.0
+iprogress==0.4
+ipykernel==7.4.0
+ipywidgets==8.1.9
+jupyterlab-widgets==3.0.17
+matplotlib==3.10.8
+monai==1.6.2
+numpy==2.4.1
+openai>=2.54.0
+openpyxl>=3.1.5
+pandas>=3.1.2
+pillow==12.1.0
+polars==2.2.0
+pydantic>=2.14.4
+pydantic-settings>=2.16.4
+pydicom==3.0.2
+pytest>=9.2.0
+scikit-learn==1.8.0

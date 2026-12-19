@@ -2,7 +2,7 @@ import json
 import time
 import pandas as pd
 from .config import AppConfig
-from .engines import BaseLLMEngine, build_engine
+from .engine import LocalLLMEngine
 
 DEFAULT_SYSTEM_PROMPT = (
     "You are a clinical NLP assistant extracting structured lumbar spine findings "
@@ -14,14 +14,14 @@ class ClinicalExtractionPipeline:
     def __init__(
         self,
         config: AppConfig,
-        engine: BaseLLMEngine | None = None,
+        engine: LocalLLMEngine,
         system_prompt: str = DEFAULT_SYSTEM_PROMPT,
     ):
         self.config = config
-        self.engine = engine or build_engine(config)
+        self.engine = engine
         self.system_prompt = system_prompt
 
-    def _extract_single(self, report_text: str) -> dict | str:
+    def _extract_single(self, report_text: str) -> dict:
         last_error = None
         for attempt in range(self.config.max_retries + 1):
             try:
