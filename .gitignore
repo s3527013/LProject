@@ -193,3 +193,5 @@ ax_mask.zip
 MRI_Data.zip
 sag_masks.zip
 /sag_masks/
+.idea
+.vscode
