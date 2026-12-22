@@ -234,9 +234,21 @@ def predict_and_explain_unseen_scan(
         "sag_t2_img": sag_t2,
         "ax_imgs": ax_imgs,
     })
-    probs = torch.sigmoid(out["cls_logits"])[0]
+
+    logits = next(
+        (out[k] for k in ("cls_logits", "cls", "logits", "pathology_logits") if k in out),
+        None,
+    )
+    if logits is None:
+        raise KeyError(f"Expected classification logits in model output, got keys: {list(out.keys())}")
+
+    probs = torch.sigmoid(logits)[0]
     ax_coords = out["ax_coords"][0]
-    sag_t2_coords = out["sag_t2_coords"][0]
+    sag_coords_tensor = next(
+        (out[k] for k in ("sag_t2_coords", "sag_coords", "sagittal_coords", "sag_t1_coords") if k in out),
+        None,
+    )
+    sag_t2_coords = sag_coords_tensor[0] if sag_coords_tensor is not None else None
 
     structured_findings = enrich_patient_prediction(
         patient_id=patient_id,

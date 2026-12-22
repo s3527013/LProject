@@ -2,6 +2,7 @@
 End-to-End Training, 9-Way Per-Level Threshold Calibration, Checkpointing, and Test Runner.
 """
 
+import json
 from pathlib import Path
 import torch
 from torch.utils.data import DataLoader, Subset
@@ -25,7 +26,8 @@ def train_monai_mtl(cfg: TrainConfig | None = None) -> LumbarSpineMONAIMTLModel:
         cfg: Optional `TrainConfig` instance; defaults to `TrainConfig()`.
 
     Returns:
-        The best-performing `LumbarSpineMONAIMTLModel` loaded from checkpoint.
+        The best-performing `LumbarSpineMONAIMTLModel` loaded from checkpoint,
+        with `.history` populated for all training epochs.
     """
     cfg = cfg or TrainConfig()
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
@@ -111,6 +113,7 @@ def train_monai_mtl(cfg: TrainConfig | None = None) -> LumbarSpineMONAIMTLModel:
     ckpt_file = Path(cfg.ckpt_path)
     ckpt_file.parent.mkdir(parents=True, exist_ok=True)
     best_val_loss = float("inf")
+    history: list[dict] = []
 
     for epoch in range(1, cfg.epochs + 1):
         model.train()
@@ -136,6 +139,18 @@ def train_monai_mtl(cfg: TrainConfig | None = None) -> LumbarSpineMONAIMTLModel:
         train_loss /= max(len(train_loader), 1)
         m, _ = evaluate(model, val_loader, criterion, device, tune_thresholds=False)
 
+        history.append(
+            {
+                "epoch": epoch,
+                "train_loss": float(train_loss),
+                "val_loss": float(m["loss_total"]),
+                "val_sag_macro_dice": float(m["sag_macro_dice"]),
+                "val_ax_dice": float(m["ax_dice"]),
+                "val_macro_auroc": float(m["macro_auroc"]),
+                "val_macro_f1": float(m["macro_f1"]),
+            }
+        )
+
         print(
             f"Epoch {epoch:02d}/{cfg.epochs:02d} | "
             f"Train: {train_loss:.4f} | Val: {m['loss_total']:.4f} | "
@@ -155,6 +170,10 @@ def train_monai_mtl(cfg: TrainConfig | None = None) -> LumbarSpineMONAIMTLModel:
                 ckpt_file,
             )
 
+    # Save full epoch history sidecar JSON and attach to best checkpoint & model
+    history_path = ckpt_file.with_suffix(".history.json")
+    history_path.write_text(json.dumps(history, indent=2), encoding="utf-8")
+
     # 1. Reload best checkpoint and calibrate 9 per-(level, pathology) thresholds on val_loader
     best_ckpt = torch.load(ckpt_file, map_location=device, weights_only=False)
     model.load_state_dict(best_ckpt["model_state_dict"])
@@ -165,7 +184,9 @@ def train_monai_mtl(cfg: TrainConfig | None = None) -> LumbarSpineMONAIMTLModel:
 
     best_ckpt["best_thresholds"] = tuned_thresholds
     best_ckpt["val_tuned_metrics"] = val_tuned_m
+    best_ckpt["history"] = history
     torch.save(best_ckpt, ckpt_file)
+    model.history = history
 
     print("\n=== Validation-Calibrated Per-Level F1 Thresholds (9 Cutoffs) ===")
     header = f"{'Level':<8} | " + " | ".join(f"{t:<12}" for t in TARGETS)

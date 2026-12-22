@@ -728,7 +728,7 @@
         "bulge": 0.0
       },
       "L5-S1": {
-        "herniation": 0.0,
+        "herniation": 1.0,
         "lss": 0.0,
         "bulge": 1.0
       }
@@ -3159,17 +3159,17 @@
       "L3-L4": {
         "herniation": 0.0,
         "lss": 0.0,
-        "bulge": 0.0
+        "bulge": 1.0
       },
       "L4-L5": {
         "herniation": 0.0,
         "lss": 0.0,
-        "bulge": 0.0
+        "bulge": 1.0
       },
       "L5-S1": {
         "herniation": 0.0,
         "lss": 0.0,
-        "bulge": 0.0
+        "bulge": 1.0
       }
     }
   },
@@ -5960,7 +5960,7 @@
         "bulge": 0.0
       },
       "L5-S1": {
-        "herniation": 0.0,
+        "herniation": 1.0,
         "lss": 0.0,
         "bulge": 0.0
       }
@@ -7047,7 +7047,7 @@
       "L4-L5": {
         "herniation": 0.0,
         "lss": 0.0,
-        "bulge": 0.0
+        "bulge": 1.0
       },
       "L5-S1": {
         "herniation": 0.0,
@@ -7288,7 +7288,7 @@
       "L4-L5": {
         "herniation": 0.0,
         "lss": 0.0,
-        "bulge": 0.0
+        "bulge": 1.0
       },
       "L5-S1": {
         "herniation": 0.0,
@@ -8247,7 +8247,7 @@
       },
       "L5-S1": {
         "herniation": 0.0,
-        "lss": 1.0,
+        "lss": 0.0,
         "bulge": 1.0
       }
     }
@@ -8638,17 +8638,17 @@
       "L3-L4": {
         "herniation": 0.0,
         "lss": 1.0,
-        "bulge": 0.0
+        "bulge": 1.0
       },
       "L4-L5": {
         "herniation": 0.0,
         "lss": 1.0,
-        "bulge": 0.0
+        "bulge": 1.0
       },
       "L5-S1": {
         "herniation": 0.0,
         "lss": 0.0,
-        "bulge": 0.0
+        "bulge": 1.0
       }
     }
   },
@@ -8685,17 +8685,17 @@
       "L3-L4": {
         "herniation": 0.0,
         "lss": 0.0,
-        "bulge": 0.0
+        "bulge": 1.0
       },
       "L4-L5": {
         "herniation": 0.0,
         "lss": 0.0,
-        "bulge": 0.0
+        "bulge": 1.0
       },
       "L5-S1": {
         "herniation": 0.0,
         "lss": 0.0,
-        "bulge": 0.0
+        "bulge": 1.0
       }
     }
   },
@@ -9089,7 +9089,7 @@
       "L3-L4": {
         "herniation": 0.0,
         "lss": 0.0,
-        "bulge": 0.0
+        "bulge": 1.0
       },
       "L4-L5": {
         "herniation": 0.0,
@@ -9242,17 +9242,17 @@
       "L3-L4": {
         "herniation": 0.0,
         "lss": 0.0,
-        "bulge": 0.0
+        "bulge": 1.0
       },
       "L4-L5": {
         "herniation": 0.0,
         "lss": 0.0,
-        "bulge": 0.0
+        "bulge": 1.0
       },
       "L5-S1": {
         "herniation": 0.0,
         "lss": 0.0,
-        "bulge": 0.0
+        "bulge": 1.0
       }
     }
   },
@@ -9394,18 +9394,18 @@
     "labels": {
       "L3-L4": {
         "herniation": 0.0,
-        "lss": 0.0,
-        "bulge": 0.0
+        "lss": 1.0,
+        "bulge": 1.0
       },
       "L4-L5": {
         "herniation": 0.0,
-        "lss": 0.0,
-        "bulge": 0.0
+        "lss": 1.0,
+        "bulge": 1.0
       },
       "L5-S1": {
         "herniation": 0.0,
-        "lss": 0.0,
-        "bulge": 0.0
+        "lss": 1.0,
+        "bulge": 1.0
       }
     }
   },
@@ -9599,17 +9599,17 @@
       "L3-L4": {
         "herniation": 0.0,
         "lss": 0.0,
-        "bulge": 0.0
+        "bulge": 1.0
       },
       "L4-L5": {
         "herniation": 0.0,
         "lss": 0.0,
-        "bulge": 0.0
+        "bulge": 1.0
       },
       "L5-S1": {
         "herniation": 0.0,
         "lss": 0.0,
-        "bulge": 0.0
+        "bulge": 1.0
       }
     }
   },
@@ -9906,12 +9906,12 @@
       "L4-L5": {
         "herniation": 0.0,
         "lss": 0.0,
-        "bulge": 0.0
+        "bulge": 1.0
       },
       "L5-S1": {
         "herniation": 0.0,
         "lss": 0.0,
-        "bulge": 0.0
+        "bulge": 1.0
       }
     }
   },
@@ -10307,17 +10307,17 @@
       "L3-L4": {
         "herniation": 0.0,
         "lss": 0.0,
-        "bulge": 0.0
+        "bulge": 1.0
       },
       "L4-L5": {
         "herniation": 0.0,
         "lss": 0.0,
-        "bulge": 0.0
+        "bulge": 1.0
       },
       "L5-S1": {
         "herniation": 0.0,
         "lss": 0.0,
-        "bulge": 0.0
+        "bulge": 1.0
       }
     }
   },
@@ -12174,17 +12174,17 @@
       "L3-L4": {
         "herniation": 0.0,
         "lss": 0.0,
-        "bulge": 0.0
+        "bulge": 1.0
       },
       "L4-L5": {
         "herniation": 0.0,
         "lss": 0.0,
-        "bulge": 0.0
+        "bulge": 1.0
       },
       "L5-S1": {
         "herniation": 0.0,
         "lss": 0.0,
-        "bulge": 0.0
+        "bulge": 1.0
       }
     }
   },
@@ -13333,7 +13333,7 @@
       "L3-L4": {
         "herniation": 0.0,
         "lss": 0.0,
-        "bulge": 0.0
+        "bulge": 1.0
       },
       "L4-L5": {
         "herniation": 0.0,
@@ -13343,7 +13343,7 @@
       "L5-S1": {
         "herniation": 0.0,
         "lss": 0.0,
-        "bulge": 0.0
+        "bulge": 1.0
       }
     }
   },
@@ -13384,7 +13384,7 @@
       "L3-L4": {
         "herniation": 0.0,
         "lss": 0.0,
-        "bulge": 0.0
+        "bulge": 1.0
       },
       "L4-L5": {
         "herniation": 0.0,
@@ -13394,7 +13394,7 @@
       "L5-S1": {
         "herniation": 0.0,
         "lss": 0.0,
-        "bulge": 0.0
+        "bulge": 1.0
       }
     }
   },
@@ -13435,7 +13435,7 @@
       "L3-L4": {
         "herniation": 0.0,
         "lss": 0.0,
-        "bulge": 0.0
+        "bulge": 1.0
       },
       "L4-L5": {
         "herniation": 0.0,
@@ -13445,7 +13445,7 @@
       "L5-S1": {
         "herniation": 0.0,
         "lss": 0.0,
-        "bulge": 0.0
+        "bulge": 1.0
       }
     }
   },
@@ -14684,17 +14684,17 @@
       "L3-L4": {
         "herniation": 0.0,
         "lss": 0.0,
-        "bulge": 0.0
+        "bulge": 1.0
       },
       "L4-L5": {
         "herniation": 0.0,
         "lss": 0.0,
-        "bulge": 0.0
+        "bulge": 1.0
       },
       "L5-S1": {
         "herniation": 0.0,
         "lss": 0.0,
-        "bulge": 0.0
+        "bulge": 1.0
       }
     }
   },
@@ -15094,7 +15094,7 @@
       "L5-S1": {
         "herniation": 0.0,
         "lss": 0.0,
-        "bulge": 0.0
+        "bulge": 1.0
       }
     }
   },
@@ -15992,7 +15992,7 @@
       "L3-L4": {
         "herniation": 0.0,
         "lss": 0.0,
-        "bulge": 0.0
+        "bulge": 1.0
       },
       "L4-L5": {
         "herniation": 0.0,
@@ -16002,7 +16002,7 @@
       "L5-S1": {
         "herniation": 0.0,
         "lss": 0.0,
-        "bulge": 0.0
+        "bulge": 1.0
       }
     }
   },
@@ -16802,17 +16802,17 @@
       "L3-L4": {
         "herniation": 0.0,
         "lss": 0.0,
-        "bulge": 0.0
+        "bulge": 1.0
       },
       "L4-L5": {
         "herniation": 0.0,
         "lss": 0.0,
-        "bulge": 0.0
+        "bulge": 1.0
       },
       "L5-S1": {
         "herniation": 0.0,
         "lss": 0.0,
-        "bulge": 0.0
+        "bulge": 1.0
       }
     }
   },
@@ -17056,7 +17056,7 @@
       "L4-L5": {
         "herniation": 0.0,
         "lss": 0.0,
-        "bulge": 0.0
+        "bulge": 1.0
       },
       "L5-S1": {
         "herniation": 0.0,
@@ -17904,17 +17904,17 @@
       "L3-L4": {
         "herniation": 0.0,
         "lss": 0.0,
-        "bulge": 0.0
+        "bulge": 1.0
       },
       "L4-L5": {
         "herniation": 0.0,
         "lss": 0.0,
-        "bulge": 0.0
+        "bulge": 1.0
       },
       "L5-S1": {
         "herniation": 0.0,
         "lss": 0.0,
-        "bulge": 0.0
+        "bulge": 1.0
       }
     }
   },
@@ -18153,7 +18153,7 @@
       "L3-L4": {
         "herniation": 0.0,
         "lss": 0.0,
-        "bulge": 0.0
+        "bulge": 1.0
       },
       "L4-L5": {
         "herniation": 0.0,
@@ -18163,7 +18163,7 @@
       "L5-S1": {
         "herniation": 0.0,
         "lss": 0.0,
-        "bulge": 0.0
+        "bulge": 1.0
       }
     }
   },
@@ -18560,7 +18560,7 @@
         "bulge": 0.0
       },
       "L4-L5": {
-        "herniation": 0.0,
+        "herniation": 1.0,
         "lss": 0.0,
         "bulge": 0.0
       },
@@ -20321,18 +20321,18 @@
     "labels": {
       "L3-L4": {
         "herniation": 0.0,
-        "lss": 0.0,
+        "lss": 1.0,
         "bulge": 1.0
       },
       "L4-L5": {
         "herniation": 0.0,
         "lss": 0.0,
-        "bulge": 0.0
+        "bulge": 1.0
       },
       "L5-S1": {
         "herniation": 0.0,
         "lss": 0.0,
-        "bulge": 0.0
+        "bulge": 1.0
       }
     }
   },
@@ -22222,17 +22222,17 @@
       "L3-L4": {
         "herniation": 0.0,
         "lss": 0.0,
-        "bulge": 0.0
+        "bulge": 1.0
       },
       "L4-L5": {
         "herniation": 0.0,
         "lss": 0.0,
-        "bulge": 0.0
+        "bulge": 1.0
       },
       "L5-S1": {
         "herniation": 0.0,
         "lss": 0.0,
-        "bulge": 0.0
+        "bulge": 1.0
       }
     }
   },
@@ -22640,7 +22640,7 @@
       "L5-S1": {
         "herniation": 0.0,
         "lss": 0.0,
-        "bulge": 0.0
+        "bulge": 1.0
       }
     }
   },
@@ -22988,7 +22988,7 @@
       "L4-L5": {
         "herniation": 0.0,
         "lss": 0.0,
-        "bulge": 0.0
+        "bulge": 1.0
       },
       "L5-S1": {
         "herniation": 0.0,
@@ -23187,7 +23187,7 @@
       "L3-L4": {
         "herniation": 0.0,
         "lss": 0.0,
-        "bulge": 0.0
+        "bulge": 1.0
       },
       "L4-L5": {
         "herniation": 0.0,
@@ -23197,7 +23197,7 @@
       "L5-S1": {
         "herniation": 0.0,
         "lss": 0.0,
-        "bulge": 0.0
+        "bulge": 1.0
       }
     }
   },
@@ -23289,17 +23289,17 @@
       "L3-L4": {
         "herniation": 0.0,
         "lss": 0.0,
-        "bulge": 0.0
+        "bulge": 1.0
       },
       "L4-L5": {
         "herniation": 0.0,
         "lss": 0.0,
-        "bulge": 0.0
+        "bulge": 1.0
       },
       "L5-S1": {
         "herniation": 0.0,
         "lss": 0.0,
-        "bulge": 0.0
+        "bulge": 1.0
       }
     }
   },
@@ -25150,7 +25150,7 @@
         "bulge": 0.0
       },
       "L5-S1": {
-        "herniation": 0.0,
+        "herniation": 1.0,
         "lss": 0.0,
         "bulge": 0.0
       }
@@ -25546,7 +25546,7 @@
       "L3-L4": {
         "herniation": 0.0,
         "lss": 0.0,
-        "bulge": 0.0
+        "bulge": 1.0
       },
       "L4-L5": {
         "herniation": 0.0,
@@ -25556,7 +25556,7 @@
       "L5-S1": {
         "herniation": 0.0,
         "lss": 0.0,
-        "bulge": 0.0
+        "bulge": 1.0
       }
     }
   },
@@ -25646,7 +25646,7 @@
       "L3-L4": {
         "herniation": 0.0,
         "lss": 0.0,
-        "bulge": 0.0
+        "bulge": 1.0
       },
       "L4-L5": {
         "herniation": 0.0,
@@ -25656,7 +25656,7 @@
       "L5-S1": {
         "herniation": 0.0,
         "lss": 0.0,
-        "bulge": 0.0
+        "bulge": 1.0
       }
     }
   },

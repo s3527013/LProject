@@ -34,9 +34,22 @@ def _collect_split_probs(
             k: v.to(device) if isinstance(v, torch.Tensor) else v
             for k, v in batch.items()
         }
+        
         out = model(batch_gpu)
-        probs = torch.sigmoid(out["cls_logits"]).cpu().numpy()
-        trues = batch["cls_labels"].numpy()
+        logits = next(
+            (out[k] for k in ("cls_logits", "cls", "logits", "pathology_logits") if k in out),
+            None,
+        )
+        if logits is None:
+            raise KeyError(f"Classification logits not found in model output. Keys: {list(out.keys())}")
+        probs = torch.sigmoid(logits).cpu().numpy()
+        labels_tensor = next(
+            (batch[k] for k in ("cls_labels", "labels", "cls_targets", "targets") if k in batch),
+            None,
+        )
+        if labels_tensor is None:
+            raise KeyError(f"Classification labels not found in batch. Keys: {list(batch.keys())}")
+        trues = labels_tensor.cpu().numpy()
         all_probs.append(probs)
         all_trues.append(trues)
 
@@ -144,12 +157,13 @@ def plot_imbalance_ablation(
         ]
         bp = ax_box.boxplot(
             box_data,
-            labels=["Neg\n(Unbal)", "Neg\n(Bal)", "Pos\n(Unbal)", "Pos\n(Bal)"],
+            tick_labels=["Neg\n(Unbal)", "Neg\n(Bal)", "Pos\n(Unbal)", "Pos\n(Bal)"],
             widths=0.48,
             patch_artist=True,
             showfliers=False,
             medianprops={"color": "white", "linewidth": 1.6},
         )
+
         box_colors = [col_unbal, col_bal, col_unbal, col_bal]
         for patch, c in zip(bp["boxes"], box_colors):
             patch.set_facecolor(c)

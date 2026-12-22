@@ -39,8 +39,8 @@ class TrainConfig:
     unet_channels: tuple[int, ...] = (32, 64, 128, 256)
 
     # Patient-disjoint split fractions & random seed
-    train_frac: float = 0.70
-    val_frac: float = 0.15
+    train_frac: float = 0.80
+    val_frac: float = 0.10
     seed: int = 42
 
     # Optimization & batch settings

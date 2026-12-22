@@ -119,7 +119,7 @@ project_root/
 Follow the Jupyter notebooks in order. Each notebook contains inline markdown instructions and runnable cells for its stage of the pipeline:
 
 ### Step 1: Download & Extract Raw Data
-Open and run **[`data_download.ipynb`](data_download.ipynb)**:
+Open and run **[`data_download.ipynb`](01_data_download.ipynb)**:
 ```bash
 jupyter notebook data_download.ipynb
 ```
@@ -200,9 +200,9 @@ This project builds upon the following open-access datasets on Mendeley Data:
    > Abdulmahmod, Osamah; Kwon, Hyunwook; Habib, Afnan; Raza, Mukhlis; Han, Inbo; Kaplan, Metin; Ertuğrul, Bilal; Bütün, Ertan; Gu, Yeong Hyeon; Al-antari, Mugahed A (2026), “LSS MRI AISSLab Dataset: Medical Spine Sagittal MRI Dataset for Segmentation and Foraminal Stenosis detection”, Mendeley Data, V4, doi: [10.17632/rgb77xm3jf.4](https://doi.org)
 
 
-### Citations
+### Citations & Model Acknowledgements
 
-If you use `lumbar_nlp`, MedGemma, or Llama 3.2 GGUF models in your research, please cite the respective technical reports and quantized model repositories:
+This project uses quantized GGUF releases of Google's **MedGemma-4B-IT** (`bartowski/google_medgemma-4b-it-GGUF`) and Meta's **Llama 3.2 1B Instruct** (`bartowski/Llama-3.2-1B-Instruct-GGUF`) [0.1.5]:
 
 **MedGemma-4B-IT (`bartowski/google_medgemma-4b-it-GGUF`):**
 ```bibtex
@@ -212,6 +212,12 @@ If you use `lumbar_nlp`, MedGemma, or Llama 3.2 GGUF models in your research, pl
   journal={arXiv preprint arXiv:2507.05201},
   year={2025}
 }
+
+@misc{bartowski2025medgemma4b_gguf,
+  title={google\_medgemma-4b-it-GGUF},
+  author={bartowski},
+  year={2025},
+  howpublished\(={\url{https://huggingface.co}} \)}
 ```
 
 **Llama 3.2 1B Instruct (`bartowski/Llama-3.2-1B-Instruct-GGUF`):**
