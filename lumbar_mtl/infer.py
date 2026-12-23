@@ -89,13 +89,21 @@ def load_trained_model(
     cfg = cfg or TrainConfig()
     device = device or torch.device("cuda" if torch.cuda.is_available() else "cpu")
 
-    model = LumbarSpineMONAIMTLModel(channels=cfg.unet_channels).to(device)
     ckpt = torch.load(ckpt_path, map_location=device, weights_only=False)
+    arch = ckpt.get("arch_config", {})
+
+    model = LumbarSpineMONAIMTLModel(
+        channels=tuple(arch.get("unet_channels", cfg.unet_channels)),
+        sag_attention=arch.get("sag_attention", getattr(cfg, "sag_attention", False)),
+        ax_attention=arch.get("ax_attention", getattr(cfg, "ax_attention", True)),
+    ).to(device)
+
     model.load_state_dict(ckpt["model_state_dict"])
     model.eval()
 
     thresholds = _normalize_thresholds(ckpt.get("best_thresholds"))
     return model, thresholds
+
 
 @torch.no_grad()
 def predict_and_plot_patient(

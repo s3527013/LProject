@@ -26,11 +26,18 @@ from .infer import (
     render_axial_multiclass_overlay,
 )
 from .losses import LumbarSpineMTLLoss
-from .metrics import ThresholdMap, evaluate, find_optimal_f1_thresholds
+from .metrics import (
+    ThresholdMap,
+    bootstrap_test_comparison,
+    evaluate,
+    find_optimal_f1_thresholds,
+)
 from .model import LumbarSpineMONAIMTLModel, MONAIUNetBranch, SoftArgmax2D
 from .prepare import audit_missing_sagittal_masks, build_studies_json, scan_sagittal_masks
+from .production import LumbarProductionPipeline
 from .train import train_monai_mtl
 from .visualise import (
+    plot_architecture_ablation,
     plot_imbalance_ablation,
     visualize_affected_findings,
     visualize_augmentation_alignment,
@@ -66,14 +73,16 @@ __all__ = [
     "ThresholdMap",
     "evaluate",
     "find_optimal_f1_thresholds",
+    "bootstrap_test_comparison",
     "train_monai_mtl",
-    # Inference & Diagnostics
+    # Inference, Production & Diagnostics
     "AXIAL_CLASS_COLORS",
     "render_axial_multiclass_overlay",
     "load_trained_model",
     "predict_and_plot_patient",
     "plot_test_diagnostics",
     "export_predictions",
+    "LumbarProductionPipeline",
     # Visualizations (`lumbar_mtl.visualise`)
     "visualize_data_distribution",
     "visualize_augmentation_alignment",
@@ -81,4 +90,5 @@ __all__ = [
     "visualize_augmented_distribution",
     "visualize_affected_findings",
     "plot_imbalance_ablation",
+    "plot_architecture_ablation",
 ]

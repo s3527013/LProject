@@ -89,7 +89,9 @@ def enrich_patient_prediction(
 
     return {
         "patient_id": str(patient_id),
-        "overall_screening_status": "ABNORMALITIES_DETECTED" if any_positive else "NO_ABNORMALITIES_DETECTED",
+        "overall_screening_status": (
+            "ABNORMALITIES_DETECTED" if any_positive else "NO_ABNORMALITIES_DETECTED"
+        ),
         "spinal_levels": levels_payload,
         "sagittal_t2_landmarks": sag_payload,
     }
@@ -202,6 +204,53 @@ class LlamaCppReporter:
             out_p.write_text(report, encoding="utf-8")
         return report
 
+    def generate_architecture_comparison_report(
+        self,
+        ranking_records: list[dict],
+        ci_summary: dict[str, dict[str, tuple[float, float, float]]] | None = None,
+        winner_label: str | None = None,
+        save_report_path: Path | str | None = None,
+    ) -> str:
+        """Generate a comparative engineering report justifying the winning architecture variant."""
+        formatted_cis = {}
+        if ci_summary:
+            for variant, metrics in ci_summary.items():
+                formatted_cis[variant] = {
+                    m_name: f"{vals[0]:.4f} (95% CI: [{vals[1]:.4f}, {vals[2]:.4f}])"
+                    for m_name, vals in metrics.items()
+                }
+
+        payload = {
+            "selected_best_model": winner_label,
+            "architecture_ranking_table": ranking_records,
+            "patient_level_bootstrap_95_ci": formatted_cis,
+        }
+        system_prompt = (
+            "You are a senior medical imaging ML researcher writing an architecture ablation analysis. "
+            "Compare the evaluated U-Net, AttentionUnet, and Hybrid multi-view variants using ONLY "
+            "the exact metrics and 95% confidence intervals provided in the JSON. Explain clearly "
+            "why the selected best model achieves the strongest balance between anatomical segmentation "
+            "Dice, landmark localization error, and multi-label pathology AUROC/F1."
+        )
+        user_prompt = (
+            "Write a structured Markdown Architecture Comparison Report with these 4 sections:\n"
+            "1. **Selected Architecture & Executive Verdict** (state the winning variant, its composite score, "
+            "and the core architectural reason it outperforms standalone Residual UNet and full AttentionUnet)\n"
+            "2. **Segmentation & Landmark Localization Trade-Offs** (compare Sagittal Dice, Axial Dice, AAP Dice, "
+            "and Centroid Error across variants)\n"
+            "3. **Pathology Discrimination & Calibration** (compare Macro AUROC, Macro F1, and per-pathology F1 "
+            "for Herniation, LSS, and Bulge)\n"
+            "4. **Statistical Confidence & Deployment Recommendation** (reference the 95% bootstrap confidence "
+            "intervals and confirm suitability for downstream clinical reporting)\n\n"
+            f"Ablation Results JSON:\n```json\n{json.dumps(payload, indent=2)}\n```"
+        )
+        report = self._chat(system_prompt, user_prompt, max_tokens=1200)
+        if save_report_path is not None:
+            out_p = Path(save_report_path)
+            out_p.parent.mkdir(parents=True, exist_ok=True)
+            out_p.write_text(report, encoding="utf-8")
+        return report
+
 
 @torch.no_grad()
 def predict_and_explain_unseen_scan(
@@ -218,10 +267,22 @@ def predict_and_explain_unseen_scan(
 ) -> tuple[dict, str]:
     """Run vision inference on unseen MRI PNGs and generate a local LLM findings report."""
     mtl_model.eval()
-    dev = torch.device(device) if device is not None else next(mtl_model.parameters()).device
+    dev = (
+        torch.device(device)
+        if device is not None
+        else next(mtl_model.parameters()).device
+    )
 
-    sag_t1 = LumbarSpineStudyDataset._load_image(Path(sag_t1_path), sag_size).unsqueeze(0).to(dev)
-    sag_t2 = LumbarSpineStudyDataset._load_image(Path(sag_t2_path), sag_size).unsqueeze(0).to(dev)
+    sag_t1 = (
+        LumbarSpineStudyDataset._load_image(Path(sag_t1_path), sag_size)
+        .unsqueeze(0)
+        .to(dev)
+    )
+    sag_t2 = (
+        LumbarSpineStudyDataset._load_image(Path(sag_t2_path), sag_size)
+        .unsqueeze(0)
+        .to(dev)
+    )
 
     ax_tensors = [
         LumbarSpineStudyDataset._load_image(Path(ax_paths[lvl]), ax_size)
@@ -229,23 +290,35 @@ def predict_and_explain_unseen_scan(
     ]
     ax_imgs = torch.stack(ax_tensors, dim=0).unsqueeze(0).to(dev)
 
-    out = mtl_model({
-        "sag_t1_img": sag_t1,
-        "sag_t2_img": sag_t2,
-        "ax_imgs": ax_imgs,
-    })
+    out = mtl_model(
+        {
+            "sag_t1_img": sag_t1,
+            "sag_t2_img": sag_t2,
+            "ax_imgs": ax_imgs,
+        }
+    )
 
     logits = next(
-        (out[k] for k in ("cls_logits", "cls", "logits", "pathology_logits") if k in out),
+        (
+            out[k]
+            for k in ("cls_logits", "cls", "logits", "pathology_logits")
+            if k in out
+        ),
         None,
     )
     if logits is None:
-        raise KeyError(f"Expected classification logits in model output, got keys: {list(out.keys())}")
+        raise KeyError(
+            f"Expected classification logits in model output, got keys: {list(out.keys())}"
+        )
 
     probs = torch.sigmoid(logits)[0]
     ax_coords = out["ax_coords"][0]
     sag_coords_tensor = next(
-        (out[k] for k in ("sag_t2_coords", "sag_coords", "sagittal_coords", "sag_t1_coords") if k in out),
+        (
+            out[k]
+            for k in ("sag_t2_coords", "sag_coords", "sagittal_coords", "sag_t1_coords")
+            if k in out
+        ),
         None,
     )
     sag_t2_coords = sag_coords_tensor[0] if sag_coords_tensor is not None else None

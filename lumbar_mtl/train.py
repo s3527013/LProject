@@ -4,6 +4,7 @@ End-to-End Training, 9-Way Per-Level Threshold Calibration, Checkpointing, and T
 
 import json
 from pathlib import Path
+
 import torch
 from torch.utils.data import DataLoader, Subset
 
@@ -19,6 +20,13 @@ from .metrics import evaluate
 from .model import LumbarSpineMONAIMTLModel
 
 
+def _describe_architecture(sag_attention: bool, ax_attention: bool) -> str:
+    """Return a concise human-readable label for the sagittal/axial U-Net variant."""
+    sag_label = "AttentionUnet" if sag_attention else "Residual UNet"
+    ax_label = "AttentionUnet" if ax_attention else "Residual UNet"
+    return f"Sagittal={sag_label} | Axial={ax_label}"
+
+
 def train_monai_mtl(cfg: TrainConfig | None = None) -> LumbarSpineMONAIMTLModel:
     """Train, validate, tune 9 per-level thresholds, checkpoint, and evaluate the model.
 
@@ -31,9 +39,20 @@ def train_monai_mtl(cfg: TrainConfig | None = None) -> LumbarSpineMONAIMTLModel:
     """
     cfg = cfg or TrainConfig()
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+
     use_imbalance = getattr(cfg, "use_imbalance_handling", True)
+    sag_attention = getattr(cfg, "sag_attention", False)
+    ax_attention = getattr(cfg, "ax_attention", True)
+    exp_name = getattr(
+        cfg,
+        "exp_name",
+        f"sag_{'attn' if sag_attention else 'unet'}_ax_{'attn' if ax_attention else 'unet'}",
+    )
+    arch_desc = _describe_architecture(sag_attention, ax_attention)
+
     print(
-        f"Training MONAI MTL model on: {device} (use_imbalance_handling={use_imbalance})"
+        f"Training MONAI MTL [{exp_name}] ({arch_desc}) on: {device} "
+        f"(use_imbalance_handling={use_imbalance})"
     )
 
     train_ds_full = LumbarSpineStudyDataset(
@@ -96,7 +115,12 @@ def train_monai_mtl(cfg: TrainConfig | None = None) -> LumbarSpineMONAIMTLModel:
         num_workers=cfg.num_workers,
     )
 
-    model = LumbarSpineMONAIMTLModel(channels=cfg.unet_channels).to(device)
+    model = LumbarSpineMONAIMTLModel(
+        channels=cfg.unet_channels,
+        sag_attention=sag_attention,
+        ax_attention=ax_attention,
+    ).to(device)
+
     criterion = LumbarSpineMTLLoss(
         pos_weight=loss_pos_weight,
         seg_weight=cfg.seg_weight,
@@ -114,6 +138,13 @@ def train_monai_mtl(cfg: TrainConfig | None = None) -> LumbarSpineMONAIMTLModel:
     ckpt_file.parent.mkdir(parents=True, exist_ok=True)
     best_val_loss = float("inf")
     history: list[dict] = []
+
+    arch_config = {
+        "unet_channels": tuple(cfg.unet_channels),
+        "sag_attention": sag_attention,
+        "ax_attention": ax_attention,
+        "use_imbalance_handling": use_imbalance,
+    }
 
     for epoch in range(1, cfg.epochs + 1):
         model.train()
@@ -163,6 +194,8 @@ def train_monai_mtl(cfg: TrainConfig | None = None) -> LumbarSpineMONAIMTLModel:
             torch.save(
                 {
                     "epoch": epoch,
+                    "exp_name": exp_name,
+                    "arch_config": arch_config,
                     "model_state_dict": model.state_dict(),
                     "val_metrics": m,
                     "use_imbalance_handling": use_imbalance,
@@ -182,12 +215,6 @@ def train_monai_mtl(cfg: TrainConfig | None = None) -> LumbarSpineMONAIMTLModel:
         model, val_loader, criterion, device, tune_thresholds=True
     )
 
-    best_ckpt["best_thresholds"] = tuned_thresholds
-    best_ckpt["val_tuned_metrics"] = val_tuned_m
-    best_ckpt["history"] = history
-    torch.save(best_ckpt, ckpt_file)
-    model.history = history
-
     print("\n=== Validation-Calibrated Per-Level F1 Thresholds (9 Cutoffs) ===")
     header = f"{'Level':<8} | " + " | ".join(f"{t:<12}" for t in TARGETS)
     print(header)
@@ -202,7 +229,17 @@ def train_monai_mtl(cfg: TrainConfig | None = None) -> LumbarSpineMONAIMTLModel:
         model, test_loader, criterion, device, thresholds=tuned_thresholds
     )
 
-    print("\n=== Held-Out Test Results (MONAI 2D U-Net MTL) ===")
+    # Persist calibrated thresholds, validation metrics, test metrics, and history in checkpoint
+    best_ckpt["exp_name"] = exp_name
+    best_ckpt["arch_config"] = arch_config
+    best_ckpt["best_thresholds"] = tuned_thresholds
+    best_ckpt["val_tuned_metrics"] = val_tuned_m
+    best_ckpt["test_metrics"] = test_m
+    best_ckpt["history"] = history
+    torch.save(best_ckpt, ckpt_file)
+    model.history = history
+
+    print(f"\n=== Held-Out Test Results [{exp_name}] ({arch_desc}) ===")
     print(f"  Sagittal Macro Dice:       {test_m['sag_macro_dice']:.4f}")
     for cls_name in CANONICAL_CLASSES:
         slug = cls_name.lower().replace(" ", "_")

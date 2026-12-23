@@ -1,12 +1,22 @@
 """
-Ablation Visualization: Balanced (`use_imbalance_handling=True`) vs. Unbalanced Baseline.
+Ablation Visualizations:
+    1. `plot_imbalance_ablation`: Balanced (`use_imbalance_handling=True`) vs. Unbalanced Baseline.
+    2. `plot_architecture_ablation`: Multi-variant comparison across Residual UNet,
+       AttentionUnet, and Hybrid MTL checkpoints (learning curves, ROC/PR curves,
+       and held-out metrics with optional 95% bootstrap confidence intervals).
 """
 
 from pathlib import Path
 
 import matplotlib.pyplot as plt
 import numpy as np
-from sklearn.metrics import average_precision_score, precision_recall_curve, roc_auc_score, roc_curve
+from sklearn.metrics import (
+    average_precision_score,
+    f1_score,
+    precision_recall_curve,
+    roc_auc_score,
+    roc_curve,
+)
 import torch
 from torch.utils.data import DataLoader, Subset
 
@@ -34,14 +44,16 @@ def _collect_split_probs(
             k: v.to(device) if isinstance(v, torch.Tensor) else v
             for k, v in batch.items()
         }
-        
+
         out = model(batch_gpu)
         logits = next(
             (out[k] for k in ("cls_logits", "cls", "logits", "pathology_logits") if k in out),
             None,
         )
         if logits is None:
-            raise KeyError(f"Classification logits not found in model output. Keys: {list(out.keys())}")
+            raise KeyError(
+                f"Classification logits not found in model output. Keys: {list(out.keys())}"
+            )
         probs = torch.sigmoid(logits).cpu().numpy()
         labels_tensor = next(
             (batch[k] for k in ("cls_labels", "labels", "cls_targets", "targets") if k in batch),
@@ -73,7 +85,9 @@ def plot_imbalance_ablation(
     test_ds = Subset(full_ds, test_idx)
 
     y_true, p_bal, th_bal = _collect_split_probs(balanced_ckpt_path, test_ds, batch_size=batch_size)
-    _, p_unbal, th_unbal = _collect_split_probs(unbalanced_ckpt_path, test_ds, batch_size=batch_size)
+    _, p_unbal, th_unbal = _collect_split_probs(
+        unbalanced_ckpt_path, test_ds, batch_size=batch_size
+    )
 
     # Build calibrated binary predictions using each model's 9 validation-tuned thresholds
     pred_bal = np.zeros_like(p_bal, dtype=int)
@@ -120,9 +134,18 @@ def plot_imbalance_ablation(
         auc_u = roc_auc_score(yt, pu)
 
         ax_roc.plot(fpr_b, tpr_b, color=col_bal, lw=2.2, label=f"Balanced (AUROC={auc_b:.3f})")
-        ax_roc.plot(fpr_u, tpr_u, color=col_unbal, lw=2.0, linestyle="--", label=f"Unbalanced (AUROC={auc_u:.3f})")
+        ax_roc.plot(
+            fpr_u,
+            tpr_u,
+            color=col_unbal,
+            lw=2.0,
+            linestyle="--",
+            label=f"Unbalanced (AUROC={auc_u:.3f})",
+        )
         ax_roc.plot([0, 1], [0, 1], color="#888888", lw=1, linestyle=":")
-        ax_roc.set_title(f"{t.upper()} — ROC Curve (ΔAUC = {auc_b - auc_u:+.3f})", fontweight="bold")
+        ax_roc.set_title(
+            f"{t.upper()} — ROC Curve (ΔAUC = {auc_b - auc_u:+.3f})", fontweight="bold"
+        )
         ax_roc.set_xlabel("False Positive Rate")
         ax_roc.set_ylabel("True Positive Rate")
         ax_roc.legend(loc="lower right", fontsize=9)
@@ -136,10 +159,23 @@ def plot_imbalance_ablation(
         ap_u = average_precision_score(yt, pu)
         prev = float(yt.mean())
 
-        ax_pr.plot(rec_b, prec_b, color=col_bal, lw=2.2, label=f"Balanced (AP={ap_b:.3f} | F1={f1_b:.3f})")
-        ax_pr.plot(rec_u, prec_u, color=col_unbal, lw=2.0, linestyle="--", label=f"Unbalanced (AP={ap_u:.3f} | F1={f1_u:.3f})")
-        ax_pr.axhline(prev, color="#888888", lw=1, linestyle=":", label=f"Baseline Prevalence ({prev:.1%})")
-        ax_pr.set_title(f"{t.upper()} — Precision-Recall (ΔF1 = {f1_b - f1_u:+.3f})", fontweight="bold")
+        ax_pr.plot(
+            rec_b, prec_b, color=col_bal, lw=2.2, label=f"Balanced (AP={ap_b:.3f} | F1={f1_b:.3f})"
+        )
+        ax_pr.plot(
+            rec_u,
+            prec_u,
+            color=col_unbal,
+            lw=2.0,
+            linestyle="--",
+            label=f"Unbalanced (AP={ap_u:.3f} | F1={f1_u:.3f})",
+        )
+        ax_pr.axhline(
+            prev, color="#888888", lw=1, linestyle=":", label=f"Baseline Prevalence ({prev:.1%})"
+        )
+        ax_pr.set_title(
+            f"{t.upper()} — Precision-Recall (ΔF1 = {f1_b - f1_u:+.3f})", fontweight="bold"
+        )
         ax_pr.set_xlabel("Recall (Sensitivity)")
         ax_pr.set_ylabel("Precision (PPV)")
         ax_pr.set_xlim(0.0, 1.02)
@@ -180,4 +216,285 @@ def plot_imbalance_ablation(
         out_p.parent.mkdir(parents=True, exist_ok=True)
         plt.savefig(out_p, dpi=150)
         print(f"Saved Balanced vs. Unbalanced ablation plot to {out_p.as_posix()}")
+    plt.show()
+
+
+def plot_architecture_ablation(
+    ckpt_paths: dict[str, Path | str],
+    studies_json: Path | str | None = None,
+    img_root: Path | str | None = None,
+    sag_mask_root: Path | str | None = None,
+    ax_mask_root: Path | str | None = None,
+    ci_summary: dict[str, dict[str, tuple[float, float, float]]] | None = None,
+    seed: int = 42,
+    batch_size: int = 8,
+    save_fig_path: Path | str | None = None,
+) -> None:
+    """Compare architecture variants (`UNet`, `AttentionUnet`, `Hybrid`) across learning curves and test metrics.
+
+    Args:
+        ckpt_paths: Ordered mapping of `{display_label: path_to_pt_checkpoint}`.
+        studies_json: Optional path to `studies.json` (if provided with image roots, also plots
+            overlaid held-out Macro ROC & Precision-Recall curves across all variants).
+        img_root: Optional root directory for MRI slices.
+        sag_mask_root: Optional root directory for sagittal masks.
+        ax_mask_root: Optional root directory for axial masks.
+        ci_summary: Optional output from `bootstrap_test_comparison()` to plot 95% CI error bars.
+        seed: Patient split seed matching training (default: 42).
+        batch_size: Inference batch size when evaluating ROC/PR curves.
+        save_fig_path: Optional output path for saving the figure at 150 DPI.
+    """
+    loaded: dict[str, dict] = {
+        label: torch.load(path, map_location="cpu", weights_only=False)
+        for label, path in ckpt_paths.items()
+    }
+    labels = list(loaded.keys())
+    palette = ["#1f77b4", "#d62728", "#2ca02c", "#9467bd", "#ff7f0e"]
+    colors = [palette[i % len(palette)] for i in range(len(labels))]
+
+    has_dataset = all(
+        p is not None for p in (studies_json, img_root, sag_mask_root, ax_mask_root)
+    )
+    n_rows = 3 if has_dataset else 2
+    fig, axes = plt.subplots(n_rows, 2, figsize=(15.5, 5.2 * n_rows))
+    fig.suptitle(
+        "Architecture Ablation on Held-Out Test Split: Residual UNet vs. AttentionUnet vs. Hybrid MTL",
+        fontsize=14,
+        fontweight="bold",
+        y=0.992,
+    )
+
+    # --- Row 0, Col 0: Validation Axial Dice Learning Curve ---
+    ax_dice = axes[0, 0]
+    for idx, (label, ckpt) in enumerate(loaded.items()):
+        hist = ckpt.get("history", [])
+        if hist:
+            ax_dice.plot(
+                [h["epoch"] for h in hist],
+                [h["val_ax_dice"] for h in hist],
+                lw=2.1,
+                color=colors[idx],
+                label=label,
+            )
+    ax_dice.set_title("Validation Axial Macro Dice Progression", fontweight="bold")
+    ax_dice.set_xlabel("Epoch")
+    ax_dice.set_ylabel("Axial Macro Dice")
+    ax_dice.legend(loc="lower right", fontsize=9)
+    ax_dice.grid(alpha=0.25)
+
+    # --- Row 0, Col 1: Validation Macro AUROC Learning Curve ---
+    ax_auc = axes[0, 1]
+    for idx, (label, ckpt) in enumerate(loaded.items()):
+        hist = ckpt.get("history", [])
+        if hist:
+            ax_auc.plot(
+                [h["epoch"] for h in hist],
+                [h["val_macro_auroc"] for h in hist],
+                lw=2.1,
+                color=colors[idx],
+                label=label,
+            )
+    ax_auc.set_title("Validation Macro AUROC Progression", fontweight="bold")
+    ax_auc.set_xlabel("Epoch")
+    ax_auc.set_ylabel("Macro AUROC")
+    ax_auc.legend(loc="lower right", fontsize=9)
+    ax_auc.grid(alpha=0.25)
+
+    # --- Row 1, Col 0: Held-Out Multi-Task Summary Bars ---
+    ax_bar = axes[1, 0]
+    summary_specs = [
+        ("sag_macro_dice", "Sag Dice"),
+        ("ax_dice", "Ax Dice"),
+        ("ax_dice_aap", "AAP Dice"),
+        ("macro_auroc", "Macro AUROC"),
+        ("macro_f1", "Macro F1"),
+    ]
+    x = np.arange(len(summary_specs))
+    width = 0.78 / max(len(labels), 1)
+
+    for idx, label in enumerate(labels):
+        tm = loaded[label].get("test_metrics", {})
+        means, lo_errs, hi_errs = [], [], []
+        for m_key, _ in summary_specs:
+            if ci_summary and label in ci_summary and m_key in ci_summary[label]:
+                m_v, lo, hi = ci_summary[label][m_key]
+                means.append(m_v)
+                lo_errs.append(max(0.0, m_v - lo))
+                hi_errs.append(max(0.0, hi - m_v))
+            else:
+                means.append(float(tm.get(m_key, 0.0)))
+                lo_errs.append(0.0)
+                hi_errs.append(0.0)
+
+        offset = (idx - (len(labels) - 1) / 2.0) * width
+        yerr = [lo_errs, hi_errs] if ci_summary else None
+        bars = ax_bar.bar(
+            x + offset,
+            means,
+            width=width * 0.92,
+            color=colors[idx],
+            alpha=0.88,
+            label=label,
+            yerr=yerr,
+            capsize=3,
+        )
+        for bar, val in zip(bars, means):
+            ax_bar.text(
+                bar.get_x() + bar.get_width() / 2.0,
+                val + 0.015,
+                f"{val:.2f}",
+                ha="center",
+                va="bottom",
+                fontsize=7.5,
+            )
+
+    ax_bar.set_xticks(x)
+    ax_bar.set_xticklabels([s[1] for s in summary_specs])
+    ax_bar.set_ylim(0.0, 1.15)
+    ax_bar.set_ylabel("Score")
+    ax_bar.set_title(
+        "Held-Out Multi-Task Performance" + (" (95% Bootstrap CI)" if ci_summary else ""),
+        fontweight="bold",
+    )
+    ax_bar.legend(loc="lower right", fontsize=8.5)
+    ax_bar.grid(axis="y", alpha=0.25)
+
+    # --- Row 1, Col 1: Per-Pathology Calibrated F1 Breakdown ---
+    ax_f1 = axes[1, 1]
+    path_specs = [
+        ("f1_herniation", "Herniation F1"),
+        ("f1_lss", "LSS F1"),
+        ("f1_bulge", "Bulge F1"),
+    ]
+    x_p = np.arange(len(path_specs))
+    for idx, label in enumerate(labels):
+        tm = loaded[label].get("test_metrics", {})
+        means, lo_errs, hi_errs = [], [], []
+        for m_key, _ in path_specs:
+            if ci_summary and label in ci_summary and m_key in ci_summary[label]:
+                m_v, lo, hi = ci_summary[label][m_key]
+                means.append(m_v)
+                lo_errs.append(max(0.0, m_v - lo))
+                hi_errs.append(max(0.0, hi - m_v))
+            else:
+                means.append(float(tm.get(m_key, 0.0)))
+                lo_errs.append(0.0)
+                hi_errs.append(0.0)
+
+        offset = (idx - (len(labels) - 1) / 2.0) * width
+        yerr = [lo_errs, hi_errs] if ci_summary else None
+        bars = ax_f1.bar(
+            x_p + offset,
+            means,
+            width=width * 0.92,
+            color=colors[idx],
+            alpha=0.88,
+            label=label,
+            yerr=yerr,
+            capsize=3,
+        )
+        for bar, val in zip(bars, means):
+            ax_f1.text(
+                bar.get_x() + bar.get_width() / 2.0,
+                val + 0.015,
+                f"{val:.2f}",
+                ha="center",
+                va="bottom",
+                fontsize=8,
+            )
+
+    ax_f1.set_xticks(x_p)
+    ax_f1.set_xticklabels([s[1] for s in path_specs])
+    ax_f1.set_ylim(0.0, 1.10)
+    ax_f1.set_ylabel("Calibrated F1 Score")
+    ax_f1.set_title("Per-Pathology Held-Out F1 Breakdown", fontweight="bold")
+    ax_f1.legend(loc="upper left", fontsize=8.5)
+    ax_f1.grid(axis="y", alpha=0.25)
+
+    # --- Optional Row 2: Overlaid Pooled ROC & Precision-Recall Curves on Test Split ---
+    if has_dataset:
+        full_ds = LumbarSpineStudyDataset(
+            studies_json, img_root, sag_mask_root, ax_mask_root  # type: ignore[arg-type]
+        )
+        _, _, test_idx = split_patients(studies_json, seed=seed)  # type: ignore[arg-type]
+        test_ds = Subset(full_ds, test_idx)
+
+        ax_roc_all = axes[2, 0]
+        ax_pr_all = axes[2, 1]
+        y_true_ref: np.ndarray | None = None
+
+        for idx, (label, ckpt_path) in enumerate(ckpt_paths.items()):
+            yt_3d, yp_3d, th_map = _collect_split_probs(
+                ckpt_path, test_ds, batch_size=batch_size
+            )
+            y_true_ref = yt_3d
+            yt_flat = yt_3d.ravel()
+            yp_flat = yp_3d.ravel()
+
+            preds_3d = np.zeros_like(yp_3d, dtype=int)
+            for l_i, lvl in enumerate(LEVELS):
+                for t_i, t in enumerate(TARGETS):
+                    preds_3d[:, l_i, t_i] = (yp_3d[:, l_i, t_i] >= th_map[lvl][t]).astype(int)
+
+            macro_auc = float(
+                np.mean(
+                    [roc_auc_score(yt_3d[:, :, i].ravel(), yp_3d[:, :, i].ravel()) for i in range(len(TARGETS))]
+                )
+            )
+            macro_f1 = float(
+                np.mean(
+                    [
+                        f1_score(yt_3d[:, :, i].ravel(), preds_3d[:, :, i].ravel(), zero_division=0)
+                        for i in range(len(TARGETS))
+                    ]
+                )
+            )
+
+            fpr, tpr, _ = roc_curve(yt_flat, yp_flat)
+            ax_roc_all.plot(
+                fpr,
+                tpr,
+                color=colors[idx],
+                lw=2.1,
+                label=f"{label} (Macro AUC={macro_auc:.3f})",
+            )
+
+            prec, rec, _ = precision_recall_curve(yt_flat, yp_flat)
+            ap = average_precision_score(yt_flat, yp_flat)
+            ax_pr_all.plot(
+                rec,
+                prec,
+                color=colors[idx],
+                lw=2.1,
+                label=f"{label} (AP={ap:.3f} | Macro F1={macro_f1:.3f})",
+            )
+
+        ax_roc_all.plot([0, 1], [0, 1], color="#888888", lw=1, linestyle=":")
+        ax_roc_all.set_title("Pooled Held-Out ROC Curve Across All Variants", fontweight="bold")
+        ax_roc_all.set_xlabel("False Positive Rate")
+        ax_roc_all.set_ylabel("True Positive Rate")
+        ax_roc_all.legend(loc="lower right", fontsize=8.5)
+        ax_roc_all.grid(alpha=0.25)
+
+        if y_true_ref is not None:
+            prev = float(y_true_ref.mean())
+            ax_pr_all.axhline(
+                prev, color="#888888", lw=1, linestyle=":", label=f"Prevalence ({prev:.1%})"
+            )
+        ax_pr_all.set_title(
+            "Pooled Held-Out Precision-Recall Curve Across All Variants", fontweight="bold"
+        )
+        ax_pr_all.set_xlabel("Recall (Sensitivity)")
+        ax_pr_all.set_ylabel("Precision (PPV)")
+        ax_pr_all.set_xlim(0.0, 1.02)
+        ax_pr_all.set_ylim(0.0, 1.05)
+        ax_pr_all.legend(loc="upper right", fontsize=8.5)
+        ax_pr_all.grid(alpha=0.25)
+
+    plt.tight_layout(rect=[0, 0, 1, 0.96])
+    if save_fig_path is not None:
+        out_p = Path(save_fig_path)
+        out_p.parent.mkdir(parents=True, exist_ok=True)
+        plt.savefig(out_p, dpi=150)
+        print(f"Saved Architecture Ablation plot to {out_p.as_posix()}")
     plt.show()

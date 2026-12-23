@@ -1,60 +1,92 @@
 """
-Canonical Constants and Training Configuration for the Lumbar Spine MTL Pipeline.
+Package Constants, Label Definitions, and Training Configuration (`lumbar_mtl.config`).
 """
 
 from dataclasses import dataclass
 from pathlib import Path
 
-# Evaluated lumbar intervertebral disc levels
-LEVELS: tuple[str, ...] = ("L3-L4", "L4-L5", "L5-S1")
+# ---------------------------------------------------------------------------
+# Anatomical, Sequence, Spinal Level, and Pathology Constants
+# ---------------------------------------------------------------------------
 
-# Multi-label binary pathology targets predicted per spinal level
-TARGETS: tuple[str, ...] = ("herniation", "lss", "bulge")
+SAG_SEQUENCES: tuple[str, ...] = ("T1", "T2")
 
-# Sagittal sequences and canonical sagittal segmentation classes
-SAG_SEQUENCES: tuple[str, ...] = ("T1_TSE_SAG", "T2_TSE_SAG")
-CANONICAL_CLASSES: tuple[str, ...] = ("LDB", "Normal IVD", "SS")
+CANONICAL_CLASSES: tuple[str, ...] = (
+    "LDB",
+    "Normal IVD",
+    "SS",
+)
 
-# 4-class axial anatomical structures and their exact grayscale pixel values in PNG masks
-AXIAL_CLASSES: tuple[str, ...] = ("IVD", "Posterior Element", "Thecal Sac", "AAP")
-AXIAL_PIXEL_VALUES: tuple[int, ...] = (50, 100, 150, 200)
+AXIAL_CLASSES: tuple[str, ...] = (  
+    "IVD",
+    "Posterior Element",
+    "Thecal Sac",
+    "AAP",
+)
 
+# Pixel intensities stored in ground-truth axial segmentation masks
+AXIAL_PIXEL_VALUES: dict[str, int] = {
+    "IVD": 1,
+    "Posterior Element": 2,
+    "Thecal Sac": 3,
+    "AAP": 4,
+}
+
+LEVELS: tuple[str, ...] = (
+    "L3-L4",
+    "L4-L5",
+    "L5-S1",
+)
+
+TARGETS: tuple[str, ...] = (
+    "herniation",
+    "lss",
+    "bulge",
+)
+
+
+# ---------------------------------------------------------------------------
+# Training & Architecture Configuration
+# ---------------------------------------------------------------------------
 
 @dataclass
 class TrainConfig:
-    """Hyperparameters, dataset paths, and loss/imbalance settings for MONAI 2D U-Net MTL."""
+    """Configuration for dataset paths, splits, model architecture, and training loop."""
 
-    # Dataset & mask paths
+    # Dataset paths
     studies_json: Path | str = Path("data/studies.json")
-    img_root: Path | str = Path("data/prepared/mri")
-    sag_mask_root: Path | str = Path("sag_masks")
-    ax_mask_root: Path | str = Path("ax_mask")
-    ckpt_path: Path | str = Path("checkpoints/lumbar_monai_mtl_best.pt")
+    img_root: Path | str = Path("data/images")
+    sag_mask_root: Path | str = Path("data/sag_masks")
+    ax_mask_root: Path | str = Path("data/ax_masks")
+    ckpt_path: Path | str = Path("checkpoints/hybrid_ax_attn.pt")
 
-    # Input image dimensions (height, width)
+    # Experiment & Backbone Architecture Flags (Hybrid default: UNet sag + AttentionUnet ax)
+    exp_name: str = "hybrid_ax_attn"
+    sag_attention: bool = False
+    ax_attention: bool = True
+    unet_channels: tuple[int, ...] = (32, 64, 128, 256)
+
+    # Image spatial dimensions (divisible by 8 for 3-stride U-Net / AttentionUnet)
     sag_size: tuple[int, int] = (256, 256)
     ax_size: tuple[int, int] = (256, 256)
 
-    # MONAI 2D U-Net encoder/decoder channel progression
-    unet_channels: tuple[int, ...] = (32, 64, 128, 256)
-
-    # Patient-disjoint split fractions & random seed
+    # Patient-disjoint dataset split
     train_frac: float = 0.80
     val_frac: float = 0.10
     seed: int = 42
 
-    # Optimization & batch settings
+    # Optimization & DataLoader settings
     epochs: int = 30
     batch_size: int = 8
-    lr: float = 1e-3
+    lr: float = 3e-4
     weight_decay: float = 1e-4
     num_workers: int = 0
 
-    # Multi-task objective weights
-    seg_weight: float = 1.0
-    coord_weight: float = 0.5
-    cls_weight: float = 1.0
-
-    # Class-imbalance handling (set False for uniform shuffle + unweighted BCE ablation)
+    # Class-imbalance handling
     use_imbalance_handling: bool = True
     oversample_power: float = 0.5
+
+    # Multi-task loss weights
+    seg_weight: float = 1.0
+    coord_weight: float = 1.0
+    cls_weight: float = 1.0

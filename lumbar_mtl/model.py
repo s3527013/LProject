@@ -1,12 +1,16 @@
 """
-MONAI 2D U-Net Multi-View, Multi-Task Architecture.
+MONAI 2D Multi-View, Multi-Task Architecture (Residual UNet / AttentionUnet / Hybrid).
 
-Combines dual MONAI 2D residual U-Net branches:
-    1. Sagittal U-Net (`[T1, T2]` -> `2 * num_sag_classes` channels) for sagittal
+Combines dual MONAI 2D U-Net branches:
+    1. Sagittal Branch (`[T1, T2]` -> `2 * num_sag_classes` channels) for sagittal
        region segmentation (`LDB`, `Normal IVD`, `SS`) and sagittal centroid extraction.
-    2. Shared Axial U-Net (`T2` -> `num_ax_classes` channels) for 4-class axial
+       Defaults to residual `UNet` (`sag_attention=False`) to preserve subtle intensity
+       gradients for pathology classification.
+    2. Shared Axial Branch (`T2` -> `num_ax_classes` channels) for 4-class axial
        anatomical segmentation (`IVD`, `Posterior Element`, `Thecal Sac`, `AAP`)
        and per-structure normalized `(y, x)` centroid localization.
+       Defaults to `AttentionUnet` (`ax_attention=True`) with decoder skip-connection
+       attention gates for sharp anatomical masks and sub-pixel localization.
     3. Cross-View Pathology Classification Head fusing region-guided axial features,
        global sagittal context, level embeddings, and all 4 axial structure centroids
        to predict logits for `herniation`, `lss`, and `bulge` per spinal level.
@@ -15,12 +19,13 @@ Combines dual MONAI 2D residual U-Net branches:
 import torch
 import torch.nn as nn
 import torch.nn.functional as F
-from monai.networks.nets import UNet as MonaiUNet
+from monai.networks.nets import AttentionUnet, UNet as MonaiUNet
 
 from .config import AXIAL_CLASSES, CANONICAL_CLASSES, LEVELS, TARGETS
 
+
 class MONAIUNetBranch(nn.Module):
-    """Wraps MONAI's 2D `UNet` to return both segmentation logits and bottleneck features."""
+    """Wraps MONAI's 2D `UNet` or `AttentionUnet` to return segmentation logits and bottleneck features."""
 
     def __init__(
         self,
@@ -29,46 +34,60 @@ class MONAIUNetBranch(nn.Module):
         channels: tuple[int, ...] = (32, 64, 128, 256),
         strides: tuple[int, ...] = (2, 2, 2),
         num_res_units: int = 2,
+        use_attention: bool = False,
     ) -> None:
-        """Initialize the MONAI 2D U-Net branch and attach a bottleneck forward hook.
+        """Initialize a MONAI 2D U-Net or AttentionUnet branch and attach a bottleneck hook.
 
         Args:
             in_channels: Number of input image channels.
             out_channels: Number of output segmentation mask channels.
             channels: Feature channel progression across U-Net encoder/decoder stages.
             strides: Downsampling strides between U-Net stages.
-            num_res_units: Number of residual convolutional blocks per stage.
+            num_res_units: Number of residual convolutional blocks per stage (when `use_attention=False`).
+            use_attention: If True, uses MONAI `AttentionUnet` with gated skip connections;
+                if False, uses MONAI residual `UNet`.
         """
         super().__init__()
-        self.unet = MonaiUNet(
-            spatial_dims=2,
-            in_channels=in_channels,
-            out_channels=out_channels,
-            channels=channels,
-            strides=strides,
-            num_res_units=num_res_units,
-            norm="BATCH",
-        )
+        self.use_attention = use_attention
+
+        if use_attention:
+            self.unet = AttentionUnet(
+                spatial_dims=2,
+                in_channels=in_channels,
+                out_channels=out_channels,
+                channels=channels,
+                strides=strides,
+            )
+        else:
+            self.unet = MonaiUNet(
+                spatial_dims=2,
+                in_channels=in_channels,
+                out_channels=out_channels,
+                channels=channels,
+                strides=strides,
+                num_res_units=num_res_units,
+                norm="BATCH",
+            )
+
         self.bottleneck_dim = channels[-1]
         self._bottleneck_feat: torch.Tensor | None = None
 
-        # Walk down MONAI's nested Sequential(down, SkipConnection, up) blocks
-        # until reaching the innermost bottleneck ResidualUnit (channels[-1] features)
-        node = self.unet.model
-        while (
-            isinstance(node, nn.Sequential)
-            and len(node) >= 2
-            and hasattr(node[1], "submodule")
-        ):
-            node = node[1].submodule
-        node.register_forward_hook(self._save_bottleneck)
+        # Locate the final Conv2d inside the deepest bottleneck block (channels[-1] output channels)
+        bottleneck_mod = None
+        for mod in self.unet.modules():
+            if isinstance(mod, nn.Conv2d) and mod.out_channels == channels[-1]:
+                bottleneck_mod = mod
+        assert bottleneck_mod is not None, (
+            f"Could not find bottleneck Conv2d with {channels[-1]} out_channels."
+        )
+        bottleneck_mod.register_forward_hook(self._save_bottleneck)
 
     def _save_bottleneck(self, _module: nn.Module, _inp: tuple, out: torch.Tensor) -> None:
         """Forward hook capturing the deepest spatial feature map prior to upsampling."""
         self._bottleneck_feat = out
 
     def forward(self, x: torch.Tensor) -> tuple[torch.Tensor, torch.Tensor]:
-        """Run forward pass through the MONAI 2D U-Net.
+        """Run forward pass through the MONAI 2D U-Net branch.
 
         Args:
             x: Input image tensor of shape `(B, in_channels, H, W)`.
@@ -79,6 +98,7 @@ class MONAIUNetBranch(nn.Module):
         seg_logits = self.unet(x)
         assert self._bottleneck_feat is not None, "Bottleneck hook did not fire."
         return seg_logits, self._bottleneck_feat
+
 
 class SoftArgmax2D(nn.Module):
     """Differentiable 2D spatial centroid extractor returning normalized `(y, x)` in `[0, 1]`."""
@@ -103,8 +123,9 @@ class SoftArgmax2D(nn.Module):
         exp_x = (probs * grid_x).sum(dim=(-2, -1))
         return torch.stack([exp_y, exp_x], dim=-1)
 
+
 class LumbarSpineMONAIMTLModel(nn.Module):
-    """MONAI 2D U-Net Multi-Task Model for Multi-Structure Segmentation, Localization & Pathology."""
+    """MONAI 2D Multi-Task Model for Multi-Structure Segmentation, Localization & Pathology."""
 
     def __init__(
         self,
@@ -113,6 +134,8 @@ class LumbarSpineMONAIMTLModel(nn.Module):
         num_ax_classes: int = len(AXIAL_CLASSES),
         num_levels: int = len(LEVELS),
         num_targets: int = len(TARGETS),
+        sag_attention: bool = False,
+        ax_attention: bool = True,
     ) -> None:
         """Initialize sagittal/axial U-Net encoders, locators, and pathology classifier.
 
@@ -123,27 +146,33 @@ class LumbarSpineMONAIMTLModel(nn.Module):
                 Posterior Element, Thecal Sac, AAP).
             num_levels: Number of axial spinal levels per patient (default: 3).
             num_targets: Number of binary pathology predictions per level (default: 3).
+            sag_attention: Whether to use `AttentionUnet` on the sagittal branch (default: False).
+            ax_attention: Whether to use `AttentionUnet` on the axial branch (default: True).
         """
         super().__init__()
         self.num_sag_classes = num_sag_classes
         self.num_ax_classes = num_ax_classes
         self.num_levels = num_levels
+        self.sag_attention = sag_attention
+        self.ax_attention = ax_attention
         strides = tuple(2 for _ in range(len(channels) - 1))
 
-        # 1. Sagittal U-Net: [T1, T2] (2 ch) -> 2 * num_sag_classes masks (3 T1 + 3 T2 = 6 ch)
+        # 1. Sagittal Branch: [T1, T2] (2 ch) -> 2 * num_sag_classes masks (3 T1 + 3 T2 = 6 ch)
         self.sag_unet = MONAIUNetBranch(
             in_channels=2,
             out_channels=num_sag_classes * 2,
             channels=channels,
             strides=strides,
+            use_attention=sag_attention,
         )
 
-        # 2. Axial U-Net: shared across L3-L4, L4-L5, L5-S1 -> 4 anatomical region masks per slice
+        # 2. Axial Branch: shared across L3-L4, L4-L5, L5-S1 -> 4 anatomical region masks per slice
         self.ax_unet = MONAIUNetBranch(
             in_channels=1,
             out_channels=num_ax_classes,
             channels=channels,
             strides=strides,
+            use_attention=ax_attention,
         )
 
         # 3. Spatial Localization Heads

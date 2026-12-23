@@ -1,5 +1,5 @@
 """
-Local GGUF LLM Download, Audit Reporting & Production Service Package (`local_llm`).
+Local GGUF LLM Download & Audit Reporting Package (`local_llm`).
 """
 
 from .download import (
@@ -8,7 +8,6 @@ from .download import (
     DEFAULT_REPO_ID,
     ensure_local_model,
 )
-from .production import LumbarProductionPipeline
 from .reporter import (
     LlamaCppReporter,
     enrich_patient_prediction,
@@ -23,5 +22,4 @@ __all__ = [
     "LlamaCppReporter",
     "enrich_patient_prediction",
     "predict_and_explain_unseen_scan",
-    "LumbarProductionPipeline",
 ]

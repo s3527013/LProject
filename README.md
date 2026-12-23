@@ -2,30 +2,41 @@
 
 A modular PyTorch + MONAI deep learning and clinical NLP repository for automated lumbar spine MRI analysis across **L3-L4**, **L4-L5**, and **L5-S1**.
 
-The repository combines two integrated workflows:
-1. **Multi-Task MRI Vision & Local Reporting (`lumbar_mtl` + `local_llm`):** Jointly performs anatomical/pathology segmentation, 2D centroid localization, and cross-view pathology classification from sagittal (`T1_TSE_SAG`, `T2_TSE_SAG`) and axial (`T2_TSE_TRA`) scans, then generates clinical and engineering reports via `llama-cpp-python`.
-2. **Offline Radiologist Report Classification (`lumbar_nlp`):** Extracts structured binary ground-truth labels (`PRESENT` / `ABSENT`) for **Disc Herniation**, **Disc Bulge**, and **Lumbar Spinal Stenosis** across **L3-L4**, **L4-L5**, and **L5-S1** directly from clinician notes using a grammar-constrained local **MedGemma-4B-IT** GGUF model (`run_lumber_classification.ipynb`).
+The repository integrates three cohesive packages:
+1. **Multi-Task Hybrid MRI Vision & Production Service ([`lumbar_mtl`](lumbar_mtl/README.md)):** Jointly performs anatomical/pathology segmentation, differentiable 2D centroid localization, and cross-view pathology classification using a configurable **Hybrid MONAI 2D Architecture** (Residual `UNet` on sagittal T1/T2 + `AttentionUnet` with gated skip connections on axial T2), followed by 9-way threshold calibration, patient-level bootstrap confidence intervals, and end-to-end production screening (`LumbarProductionPipeline`).
+2. **Visualization & Ablation Subpackage ([`lumbar_mtl.visualise`](lumbar_mtl/visualise/README.md)):** Renders cohort pixel-area EDA dashboards, synchronized augmentation verification grids, architecture & class-imbalance ablation comparisons, and dark-mode affected-regions clinical report cards.
+3. **Offline Local LLM Reporting & Audit Engine ([`local_llm`](local_llm/README.md)):** Manages Hugging Face GGUF weight caching and offline `llama-cpp-python` generation for patient-level screening summaries, pipeline validation audits, and multi-architecture comparative reports.
+4. **Offline Radiologist Report NLP Extraction ([`lumbar_nlp`](lumbar_nlp/README.md)):** Extracts structured binary ground-truth labels (`PRESENT` / `ABSENT`) for **Disc Herniation**, **Disc Bulge**, and **Lumbar Spinal Stenosis** across **L3-L4**, **L4-L5**, and **L5-S1** directly from clinician notes using grammar-constrained local **MedGemma-4B-IT** (`run_lumber_classification.ipynb`).
 
-> * See **[`ARCHITECTURE_AND_PIPELINE.md`](ARCHITECTURE_AND_PIPELINE.md)** for a technical breakdown of the vision modules, loss functions, and artifacts.
-> * See **[`lumbar_nlp/README.md`](lumbar_nlp/README.md)** for full documentation on the offline radiology report classification package.
+---
+
+## Package Documentation Index
+
+| Package | Path | README | Primary Role |
+| :--- | :--- | :--- | :--- |
+| **`lumbar_mtl`** | `lumbar_mtl/` | **[`lumbar_mtl/README.md`](lumbar_mtl/README.md)** | Hybrid MONAI 2D U-Net / AttentionUnet MTL model, masked losses, 9-way calibration, bootstrap CIs & production pipeline |
+| **`lumbar_mtl.visualise`** | `lumbar_mtl/visualise/` | **[`lumbar_mtl/visualise/README.md`](lumbar_mtl/visualise/README.md)** | Cohort EDA, augmentation verification, architecture/imbalance ablations & clinical report cards |
+| **`local_llm`** | `local_llm/` | **[`local_llm/README.md`](local_llm/README.md)** | GGUF model downloader & offline `LlamaCppReporter` for patient findings, pipeline audits & architecture comparisons |
+| **`lumbar_nlp`** | `lumbar_nlp/` | **[`lumbar_nlp/README.md`](lumbar_nlp/README.md)** | Grammar-constrained MedGemma-4B-IT extraction of binary labels from `RadiologistsReport.xlsx` |
+
+> See **[`ARCHITECTURE_AND_PIPELINE.md`](ARCHITECTURE_AND_PIPELINE.md)** for an end-to-end architectural walkthrough of all notebooks and modules.
 
 ---
 
 ## Core Capabilities
 
-1. **Multi-Structure Anatomical & Pathology Segmentation (`lumbar_mtl`)**
-   - **Sagittal Branch (`T1 + T2`):** Segments 3 canonical sagittal classes (`LDB`, `Normal IVD`, `SS`) across both T1 and T2 sequences.
-   - **Axial Branch (`L3-L4`, `L4-L5`, `L5-S1`):** Segments 4 anatomical structures per slice (`50: IVD`, `100: Posterior Element`, `150: Thecal Sac`, `200: AAP`).
+1. **Configurable Multi-View Hybrid Architecture (`lumbar_mtl.model`)**
+   - **Sagittal Branch (`T1 + T2`):** Uses a residual 2D `UNet` (`sag_attention=False`) to preserve subtle disc-desiccation and canal-narrowing intensity textures across 3 sagittal classes (`LDB`, `Normal IVD`, `SS`).
+   - **Axial Branch (`L3-L4`, `L4-L5`, `L5-S1`):** Uses a 2D `AttentionUnet` (`ax_attention=True`) with decoder skip-connection attention gates to segment 4 structures (`IVD`, `Posterior Element`, `Thecal Sac`, `AAP`) with sharp boundaries and sub-pixel centroid accuracy.
+   - **Controlled 2×2 Ablation Support:** Toggle `sag_attention` and `ax_attention` in `TrainConfig` to compare `1_baseline_unet`, `2_full_attention`, `3_hybrid_ax_attn`, and `4_hybrid_sag_attn` on identical patient-disjoint splits.
 2. **Differentiable 2D Centroid Localization (`SoftArgmax2D`)**
    - Extracts normalized `(y, x) ∈ [0, 1]` coordinates for every sagittal class and every axial anatomical structure without non-differentiable argmax bottlenecks.
 3. **Cross-View Multi-Label Pathology Classification**
-   - Fuses structure-guided axial features, global sagittal context, spinal-level embeddings, and 4-structure axial coordinates to predict **`herniation`**, **`lss`** (Lumbar Spinal Stenosis), and **`bulge`** at each level.
-4. **Offline Radiologist Report NLP Extraction ([`lumbar_nlp`](lumbar_nlp/README.md))**
-   - Uses `google_medgemma-4b-it-Q4_K_M.gguf` with JSON Schema grammar-constrained decoding and `LlamaRAMCache` prefix caching in [`run_lumber_classification.ipynb`](run_lumber_classification.ipynb) to convert raw `RadiologistsReport.xlsx` narratives into clean binary labels keyed by `Patient ID`.
-5. **9-Way Level-Calibrated Threshold Tuning & Diagnostics**
-   - Automatically calibrates 9 decision thresholds (`3 spinal levels × 3 pathologies`) on the validation split to maximize F1 under severe class imbalance, and renders Confusion Matrices, ROC curves, and Precision-Recall curves broken down by spinal level.
-6. **Visual Diagnostics, EDA & Clinical Reporting (`lumbar_mtl.visualise` & `local_llm`)**
-   - Provides cohort pixel-area dashboards, paired image/mask augmentation checks, class-imbalance ablation comparisons, targeted clinical report cards, and automated `llama-cpp-python` audit/patient summaries.
+   - Fuses structure-guided axial features, global sagittal context, spinal-level embeddings, and 4-structure axial coordinates to predict **`herniation`**, **`lss`** (Lumbar Spinal Stenosis), and **`bulge`** at each spinal level.
+4. **9-Way Level-Calibrated Threshold Tuning & Patient-Level Bootstrap CIs**
+   - Calibrates 9 F1-optimal decision thresholds (`3 spinal levels × 3 pathologies`) on the validation split and computes 1,000-resample patient-level **95% bootstrap confidence intervals** (`bootstrap_test_comparison`) on held-out test patients.
+5. **Unified Production Inference & Grounded Local LLM Reporting**
+   - `LumbarProductionPipeline` (`lumbar_mtl.production`) auto-detects checkpoint architecture metadata (`arch_config`), screens unseen patient scans, pairs predictions with ground-truth clinician notes, and generates grounded Markdown reports via `LlamaCppReporter` (`local_llm`).
 
 ---
 
@@ -36,16 +47,11 @@ project_root/
 ├── data_download.ipynb                       # Step 1: Download & extract raw MRI scans, masks & notes
 ├── dataset_label_prep.ipynb                  # Step 2: Preprocess MRI slices, extract manifests & prepare labels
 ├── run_lumber_classification.ipynb           # Step 2b (Optional): Classify radiologists' notes via lumbar_nlp
-├── lumbar_mri_multitask_llm_reporting.ipynb  # Step 3: Train, evaluate, audit & run production predictions
-├── ARCHITECTURE_AND_PIPELINE.md              # Detailed guide explaining every notebook & module
-├── lumbar_nlp/                               # Offline MedGemma-4B-IT GGUF clinical text classification package
-│   ├── README.md                             # Dedicated lumbar_nlp package documentation
-│   ├── __init__.py
-│   ├── config.py
-│   ├── schemas.py
-│   ├── engine.py
-│   └── pipeline.py
-├── lumbar_mtl/                               # Core PyTorch + MONAI multi-task vision package
+├── lumbar_mri_multitask_llm_reporting.ipynb  # Step 3: Architecture ablation, evaluation, audit & production run
+├── lumbar_inference_comparison.ipynb         # Step 4: Standalone multi-architecture inference & comparison
+├── ARCHITECTURE_AND_PIPELINE.md              # Detailed technical guide explaining every notebook & module
+├── lumbar_mtl/                               # Core PyTorch + MONAI multi-task vision & production package
+│   ├── README.md                             # Dedicated lumbar_mtl documentation
 │   ├── __init__.py
 │   ├── config.py
 │   ├── prepare.py
@@ -55,15 +61,30 @@ project_root/
 │   ├── metrics.py
 │   ├── train.py
 │   ├── infer.py
-│   └── visualise/
+│   ├── production.py
+│   └── visualise/                            # Visualization & ablation subpackage
+│       ├── README.md                         # Dedicated lumbar_mtl.visualise documentation
+│       ├── __init__.py
+│       ├── common.py
 │       ├── eda.py
 │       ├── augmentation.py
 │       ├── ablation.py
 │       └── clinical.py
-├── local_llm/                                # GGUF downloader, LlamaCppReporter & LumbarProductionPipeline
+├── local_llm/                                # GGUF downloader & LlamaCppReporter audit/reporting package
+│   ├── README.md                             # Dedicated local_llm documentation
+│   ├── __init__.py
+│   ├── download.py
+│   └── reporter.py
+├── lumbar_nlp/                               # Offline MedGemma-4B-IT GGUF clinical text classification package
+│   ├── README.md                             # Dedicated lumbar_nlp documentation
+│   ├── __init__.py
+│   ├── config.py
+│   ├── schemas.py
+│   ├── engine.py
+│   └── pipeline.py
 ├── requirements-cuda.txt                     # Pinned CUDA dependencies
 └── requirements-cpu.txt                      # Pinned CPU-only dependencies
-```
+
 
 ---
 
