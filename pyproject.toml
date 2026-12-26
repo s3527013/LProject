@@ -12,6 +12,7 @@ dependencies = [
     "ipykernel==7.4.0",
     "ipywidgets==8.1.9",
     "jupyterlab-widgets==3.0.17",
+    "llama-cpp-python==0.3.37",
     "matplotlib==3.10.8",
     "monai==1.6.2",
     "numpy==2.4.1",
@@ -24,64 +25,28 @@ dependencies = [
     "pydantic-settings>=2.16.4",
     "pydicom==3.0.2",
     "pytest>=9.2.0",
+    "requests>=2.34.2",
     "scikit-learn==1.8.0",
-]
-
-# Define separate CPU and CUDA extras
-[project.optional-dependencies]
-cpu = [
     "torch==2.14.1",
     "torchvision==0.29.1",
-    "llama-cpp-python==0.3.38",
-]
-cuda = [
-    "torch==2.14.1",
-    "torchvision==0.29.1",
-    "llama-cpp-python==0.3.37",
 ]
 
 [tool.uv]
 environments = ["sys_platform == 'win32'"]
-# Tell uv that 'cpu' and 'cuda' cannot be installed at the same time
-conflicts = [
-    [
-        { extra = "cpu" },
-        { extra = "cuda" },
-    ],
-]
 
 # --- Indexes ---
 [[tool.uv.index]]
-name = "pytorch-cpu"
-url = "https://pytorch.org"
-explicit = true
-
-[[tool.uv.index]]
 name = "pytorch-cuda"
-url = "https://pytorch.org"
-explicit = true
-
-[[tool.uv.index]]
-name = "llama-cpp-cpu"
-url = "https://github.io"
+url = "https://download.pytorch.org/whl/cu132"
 explicit = true
 
 [[tool.uv.index]]
 name = "llama-cpp-cuda"
-url = "https://github.io"
+url = "https://abetlen.github.io/llama-cpp-python/whl/cu132"
 explicit = true
 
-# --- Map each extra to its matching index ---
+# --- Map packages to their matching index ---
 [tool.uv.sources]
-torch = [
-    { index = "pytorch-cpu", extra = "cpu" },
-    { index = "pytorch-cuda", extra = "cuda" },
-]
-torchvision = [
-    { index = "pytorch-cpu", extra = "cpu" },
-    { index = "pytorch-cuda", extra = "cuda" },
-]
-llama-cpp-python = [
-    { index = "llama-cpp-cpu", extra = "cpu" },
-    { index = "llama-cpp-cuda", extra = "cuda" },
-]
+torch = { index = "pytorch-cuda" }
+torchvision = { index = "pytorch-cuda" }
+llama-cpp-python = { index = "llama-cpp-cuda" }

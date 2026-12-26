@@ -31,7 +31,6 @@ _SAG_FNAME_RE = re.compile(
 _RAW_SEQ_TO_CANONICAL = {"T1": "T1", "T2": "T2", "X1": "T2"}
 
 
-
 # Explicit Polars schema preventing Null/Int inference errors when early rows lack variants
 _MASK_SCHEMA = {
     "class": pl.String,
@@ -97,15 +96,16 @@ def scan_sagittal_masks(root: Path | str) -> pl.DataFrame:
             continue
 
         raw_seq = m.group(2).upper()
-        rows.append({
-            "class": cls,
-            "patient_id": m.group(1),
-            "sequence": _RAW_SEQ_TO_CANONICAL[raw_seq],
-            "variant": m.group(3),
-            "filename": path.name,
-            "rel_path": path.relative_to(root_path).as_posix(),
-        })
-
+        rows.append(
+            {
+                "class": cls,
+                "patient_id": m.group(1),
+                "sequence": _RAW_SEQ_TO_CANONICAL[raw_seq],
+                "variant": m.group(3),
+                "filename": path.name,
+                "rel_path": path.relative_to(root_path).as_posix(),
+            }
+        )
 
     df = pl.from_dicts(rows, schema=_MASK_SCHEMA)
 
@@ -175,7 +175,9 @@ def audit_missing_sagittal_masks(
     ).with_columns(pl.col("_present").fill_null(False))
     missing = joined.filter(~pl.col("_present")).drop("_present")
 
-    print(f"\n=== Missing (patient, sequence, class) cells: {missing.height}/{expected.height} ===")
+    print(
+        f"\n=== Missing (patient, sequence, class) cells: {missing.height}/{expected.height} ==="
+    )
     print(
         missing.group_by("class")
         .agg(
@@ -183,7 +185,9 @@ def audit_missing_sagittal_masks(
             pl.col("patient_id").n_unique().alias("n_patients"),
         )
         .with_columns(
-            pl.col("class").replace_strict(_CLASS_ORDER, return_dtype=pl.Int8).alias("_o")
+            pl.col("class")
+            .replace_strict(_CLASS_ORDER, return_dtype=pl.Int8)
+            .alias("_o")
         )
         .sort("_o")
         .drop("_o")
@@ -196,7 +200,9 @@ def audit_missing_sagittal_masks(
     return missing
 
 
-def _load_sag_masks_by_ps(mask_df: pl.DataFrame) -> dict[tuple[str, str], dict[str, str]]:
+def _load_sag_masks_by_ps(
+    mask_df: pl.DataFrame,
+) -> dict[tuple[str, str], dict[str, str]]:
     """Index primary sagittal mask relative paths by `(patient_id, sequence)` and class."""
     out: dict[tuple[str, str], dict[str, str]] = {}
     for r in mask_df.iter_rows(named=True):
@@ -249,7 +255,10 @@ def build_studies_json(
         .with_columns(
             pl.col("patient_id").cast(pl.String).str.strip_chars().str.zfill(4),
             pl.col("disc_id").cast(pl.String).str.strip_chars(),
-            pl.col("canonical_series").cast(pl.String).str.strip_chars().str.to_uppercase(),
+            pl.col("canonical_series")
+            .cast(pl.String)
+            .str.strip_chars()
+            .str.to_uppercase(),
             pl.col("filename").cast(pl.String).str.strip_chars(),
         )
         .with_columns(
@@ -270,29 +279,37 @@ def build_studies_json(
         )
     )
     if manifest.filter(pl.col("view").is_null()).height:
-                raise ValueError("Some manifest rows could not be classified.")
+        raise ValueError("Some manifest rows could not be classified.")
 
     raw = pl.read_csv(lbl_path, infer_schema=False)
-    required = {"Patient ID", "Spinal_Level", "Herniation", "Bulge", "LSS"}
+    required = {
+        "patient_id",
+        "disc_level",
+        "herniation",
+        "disc_bulge",
+        "lumbar_spinal_stenosis",
+    }
     if required - set(raw.columns):
-        raise ValueError(f"Source labels missing: {sorted(required - set(raw.columns))}")
+        raise ValueError(
+            f"Source labels missing: {sorted(required - set(raw.columns))}"
+        )
 
     labels = raw.select(
-        pl.col("Patient ID").cast(pl.String).str.strip_chars().str.zfill(4).alias("patient_id"),
-        pl.col("Spinal_Level").cast(pl.String).str.strip_chars().str.to_uppercase().alias("disc_level"),
-        pl.col("Herniation")
+        pl.col("patient_id").cast(pl.String).str.strip_chars().str.zfill(4),
+        pl.col("disc_level").cast(pl.String).str.strip_chars().str.to_uppercase(),
+        pl.col("herniation")
         .cast(pl.String)
         .str.strip_chars()
         .str.to_lowercase()
         .replace_strict(_YESNO, default=None, return_dtype=pl.Float32)
         .alias("herniation"),
-        pl.col("Bulge")
+        pl.col("disc_bulge")
         .cast(pl.String)
         .str.strip_chars()
         .str.to_lowercase()
         .replace_strict(_YESNO, default=None, return_dtype=pl.Float32)
         .alias("bulge"),
-        pl.col("LSS")
+        pl.col("lumbar_spinal_stenosis")
         .cast(pl.String)
         .str.strip_chars()
         .str.to_lowercase()
@@ -301,16 +318,29 @@ def build_studies_json(
     )
 
     axial_wide = (
-        manifest.filter((pl.col("view") == "axial") & pl.col("disc_level").is_not_null())
-        .sort(["patient_id", "disc_level", "canonical_series"], descending=[False, False, True])
+        manifest.filter(
+            (pl.col("view") == "axial") & pl.col("disc_level").is_not_null()
+        )
+        .sort(
+            ["patient_id", "disc_level", "canonical_series"],
+            descending=[False, False, True],
+        )
         .group_by("patient_id", "disc_level", maintain_order=True)
         .agg(pl.col("image_path").first())
-        .pivot(values="image_path", index="patient_id", on="disc_level", aggregate_function="first")
+        .pivot(
+            values="image_path",
+            index="patient_id",
+            on="disc_level",
+            aggregate_function="first",
+        )
         .rename({lvl: f"ax_{_SLUG[lvl]}" for lvl in LEVELS})
     )
 
     labels_wide = labels.pivot(
-        values=list(TARGETS), index="patient_id", on="disc_level", aggregate_function="first"
+        values=list(TARGETS),
+        index="patient_id",
+        on="disc_level",
+        aggregate_function="first",
     )
 
     sag_agg = (
@@ -324,13 +354,14 @@ def build_studies_json(
         )
     )
 
-    joined = (
-        axial_wide.join(labels_wide, on="patient_id", how="inner")
-        .join(sag_agg, on="patient_id", how="inner")
+    joined = axial_wide.join(labels_wide, on="patient_id", how="inner").join(
+        sag_agg, on="patient_id", how="inner"
     )
     keep = joined.filter(
         pl.all_horizontal(*[pl.col(f"ax_{_SLUG[l]}").is_not_null() for l in LEVELS])
-        & pl.all_horizontal(*[pl.col(f"{t}_{l}").is_not_null() for t in TARGETS for l in LEVELS])
+        & pl.all_horizontal(
+            *[pl.col(f"{t}_{l}").is_not_null() for t in TARGETS for l in LEVELS]
+        )
     ).sort("patient_id")
 
     ax_masks = _load_ax_masks(ax_csv_path) if ax_csv_path.is_file() else {}
@@ -339,38 +370,45 @@ def build_studies_json(
     studies = []
     for r in keep.iter_rows(named=True):
         pid = r["patient_id"]
-        studies.append({
-            "patient_id": pid,
-            "sag_img": r["sag_img"],
-            "sag_imgs": list(r["sag_imgs"]),
-            "sag_masks_by_seq": {
-                _SEQ_MAP[seq]: sag_masks_lu.get((pid, seq), {}) for seq in ("T1", "T2")
-            },
-            "ax_by_level": {
-                lvl: {
-                    "img": r[f"ax_{_SLUG[lvl]}"],
-                    "mask": ax_masks.get((pid, lvl)),
-                }
-                for lvl in LEVELS
-            },
-            "labels": {
-                lvl: {
-                    "herniation": r[f"herniation_{lvl}"],
-                    "lss": r[f"lss_{lvl}"],
-                    "bulge": r[f"bulge_{lvl}"],
-                }
-                for lvl in LEVELS
-            },
-        })
+        studies.append(
+            {
+                "patient_id": pid,
+                "sag_img": r["sag_img"],
+                "sag_imgs": list(r["sag_imgs"]),
+                "sag_masks_by_seq": {
+                    _SEQ_MAP[seq]: sag_masks_lu.get((pid, seq), {})
+                    for seq in ("T1", "T2")
+                },
+                "ax_by_level": {
+                    lvl: {
+                        "img": r[f"ax_{_SLUG[lvl]}"],
+                        "mask": ax_masks.get((pid, lvl)),
+                    }
+                    for lvl in LEVELS
+                },
+                "labels": {
+                    lvl: {
+                        "herniation": r[f"herniation_{lvl}"],
+                        "lss": r[f"lss_{lvl}"],
+                        "bulge": r[f"bulge_{lvl}"],
+                    }
+                    for lvl in LEVELS
+                },
+            }
+        )
 
     json_path.parent.mkdir(parents=True, exist_ok=True)
     json_path.write_text(json.dumps(studies, indent=2))
 
     n_ax_any = sum(
-        1 for s in studies if any(s["ax_by_level"][lvl]["mask"] is not None for lvl in LEVELS)
+        1
+        for s in studies
+        if any(s["ax_by_level"][lvl]["mask"] is not None for lvl in LEVELS)
     )
     n_ax_full = sum(
-        1 for s in studies if all(s["ax_by_level"][lvl]["mask"] is not None for lvl in LEVELS)
+        1
+        for s in studies
+        if all(s["ax_by_level"][lvl]["mask"] is not None for lvl in LEVELS)
     )
     n_sag_any = sum(
         1

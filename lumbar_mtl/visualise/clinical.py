@@ -17,7 +17,6 @@ from ..config import AXIAL_CLASSES, CANONICAL_CLASSES, LEVELS
 from ..dataset import LumbarSpineStudyDataset
 from .common import AFFECTED_STRUCTURE_COLORS, PATHOLOGY_TO_STRUCTURES
 
-
 @torch.no_grad()
 def visualize_affected_findings(
     prod_pipeline,
@@ -30,6 +29,7 @@ def visualize_affected_findings(
     """Visualize ONLY the affected spinal levels, affected structures, and flagged sagittal regions."""
     findings = prod_result["findings"]
     pid = prod_result["patient_id"]
+    variant_tag = findings.get("model_variant", getattr(prod_pipeline, "exp_name", "MONAI MTL"))
     cfg = prod_pipeline.cfg
     device = prod_pipeline.device
 
@@ -73,7 +73,7 @@ def visualize_affected_findings(
 
     status_color = "#ff5252" if affected_levels else "#4caf50"
     fig.suptitle(
-        f"Affected Regions Report — Patient {pid} | Status: {findings['overall_screening_status']}",
+        f"Affected Regions Report — Patient {pid} [{variant_tag}] | Status: {findings['overall_screening_status']}",
         fontsize=14,
         fontweight="bold",
         color=status_color,
@@ -115,7 +115,11 @@ def visualize_affected_findings(
     for spine in ax_txt.spines.values():
         spine.set_edgecolor("#30363d")
 
-    lines = ["DETECTED ABNORMALITIES (CALIBRATED POSITIVE CALLS)", "=" * 54, ""]
+    lines = [
+        f"DETECTED ABNORMALITIES ({variant_tag.upper()} — CALIBRATED POSITIVE CALLS)",
+        "=" * 64,
+        "",
+    ]
     if not affected_levels:
         lines.append("No spinal levels exceeded calibrated pathology thresholds.")
     else:

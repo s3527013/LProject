@@ -17,6 +17,10 @@ import torch
 import torch.nn as nn
 from torch.utils.data import DataLoader
 
+from pathlib import Path
+from typing import Sequence
+
+
 from .config import AXIAL_CLASSES, CANONICAL_CLASSES, LEVELS, TARGETS
 
 ThresholdMap = dict[str, dict[str, float]]
@@ -305,3 +309,202 @@ def evaluate(
     metrics["macro_auroc"] = float(np.mean(auroc_list)) if auroc_list else float("nan")
     metrics["macro_f1"] = float(np.mean(f1_list))
     return metrics, active_thresholds
+
+@torch.no_grad()
+def bootstrap_test_comparison(
+    ckpt_paths: dict[str, Path | str],
+    test_loader: DataLoader,
+    device: torch.device | None = None,
+    n_boot: int = 1000,
+    seed: int = 42,
+) -> dict[str, dict[str, tuple[float, float, float]]]:
+    """Compute patient-level 95% bootstrap confidence intervals across saved model checkpoints.
+
+    Args:
+        ckpt_paths: Mapping of `{variant_label: path_to_pt_checkpoint}`.
+        test_loader: Held-out patient `DataLoader` (must have `shuffle=False`).
+        device: Compute device (`cuda` or `cpu`).
+        n_boot: Number of patient-level bootstrap resamples (default: 1000).
+        seed: Random seed for reproducible resampling.
+
+    Returns:
+        Nested dictionary `{variant_label: {metric_name: (mean, ci_low, ci_high)}}`.
+    """
+    from .infer import load_trained_model
+
+    device = device or torch.device("cuda" if torch.cuda.is_available() else "cpu")
+    rng = np.random.default_rng(seed)
+
+    # Pre-extract ground-truth arrays once in patient order
+    gt_sag_t1, gt_sag_t1_valid = [], []
+    gt_sag_t2, gt_sag_t2_valid = [], []
+    gt_ax_masks, gt_ax_valid = [], []
+    gt_labels = []
+
+    for batch in test_loader:
+        gt_sag_t1.append(batch["sag_t1_mask"])
+        gt_sag_t1_valid.append(batch["sag_t1_has_mask"])
+        gt_sag_t2.append(batch["sag_t2_mask"])
+        gt_sag_t2_valid.append(batch["sag_t2_has_mask"])
+        gt_ax_masks.append(batch["ax_masks"])
+        gt_ax_valid.append(batch["ax_has_mask"])
+        gt_labels.append(batch["labels"])
+
+    sag_t1_gt = torch.cat(gt_sag_t1, dim=0)
+    sag_t1_val = torch.cat(gt_sag_t1_valid, dim=0)
+    sag_t2_gt = torch.cat(gt_sag_t2, dim=0)
+    sag_t2_val = torch.cat(gt_sag_t2_valid, dim=0)
+    ax_gt = torch.cat(gt_ax_masks, dim=0)
+    ax_val = torch.cat(gt_ax_valid, dim=0)
+    labels_3d = torch.cat(gt_labels, dim=0).numpy()
+
+    n_patients, n_levels, n_ax_cls, h_ax, w_ax = ax_gt.shape
+    n_sag_cls = len(CANONICAL_CLASSES)
+    n_targets = len(TARGETS)
+
+    ys = torch.linspace(0.0, 1.0, h_ax, dtype=ax_gt.dtype)
+    xs = torch.linspace(0.0, 1.0, w_ax, dtype=ax_gt.dtype)
+    gy, gx = torch.meshgrid(ys, xs, indexing="ij")
+    gt_ax_probs = ax_gt / (ax_gt.sum(dim=(-2, -1), keepdim=True) + 1e-6)
+    gt_coords = torch.stack(
+        [(gt_ax_probs * gy).sum(dim=(-2, -1)), (gt_ax_probs * gx).sum(dim=(-2, -1))],
+        dim=-1,
+    )
+
+    boot_indices = rng.integers(0, n_patients, size=(n_boot, n_patients))
+    summary: dict[str, dict[str, tuple[float, float, float]]] = {}
+
+    for label, ckpt_path in ckpt_paths.items():
+        model, th_map = load_trained_model(ckpt_path=ckpt_path, device=device)
+        p_sag_t1, p_sag_t2, p_ax, p_coords, p_cls = [], [], [], [], []
+        for batch in test_loader:
+            batch_gpu = {
+                k: v.to(device) if isinstance(v, torch.Tensor) else v
+                for k, v in batch.items()
+            }
+            out = model(batch_gpu)
+            p_sag_t1.append((torch.sigmoid(out["sag_t1_logits"]) > 0.5).float().cpu())
+            p_sag_t2.append((torch.sigmoid(out["sag_t2_logits"]) > 0.5).float().cpu())
+            p_ax.append((torch.sigmoid(out["ax_logits"]) > 0.5).float().cpu())
+            p_coords.append(out["ax_coords"].cpu())
+            p_cls.append(torch.sigmoid(out["pathology_logits"]).cpu())
+
+        pred_t1 = torch.cat(p_sag_t1, dim=0)
+        pred_t2 = torch.cat(p_sag_t2, dim=0)
+        pred_ax = torch.cat(p_ax, dim=0)
+        pred_coords = torch.cat(p_coords, dim=0)
+        probs_3d = torch.cat(p_cls, dim=0).numpy()
+
+        # Per-patient segmentation & localization scores: (N_patients,)
+        pat_sag_dice = np.full(n_patients, np.nan)
+        pat_ax_dice = np.full(n_patients, np.nan)
+        pat_aap_dice = np.full(n_patients, np.nan)
+        pat_coord_err = np.full(n_patients, np.nan)
+        aap_idx = AXIAL_CLASSES.index("AAP")
+
+        for i in range(n_patients):
+            s_vals = []
+            for c_idx in range(n_sag_cls):
+                if sag_t1_val[i, c_idx] and sag_t1_gt[i, c_idx].sum() > 0:
+                    inter = (pred_t1[i, c_idx] * sag_t1_gt[i, c_idx]).sum().item()
+                    denom = pred_t1[i, c_idx].sum().item() + sag_t1_gt[i, c_idx].sum().item()
+                    s_vals.append((2.0 * inter + 1e-5) / (denom + 1e-5))
+                if sag_t2_val[i, c_idx] and sag_t2_gt[i, c_idx].sum() > 0:
+                    inter = (pred_t2[i, c_idx] * sag_t2_gt[i, c_idx]).sum().item()
+                    denom = pred_t2[i, c_idx].sum().item() + sag_t2_gt[i, c_idx].sum().item()
+                    s_vals.append((2.0 * inter + 1e-5) / (denom + 1e-5))
+            if s_vals:
+                pat_sag_dice[i] = float(np.mean(s_vals))
+
+            a_vals, aap_vals = [], []
+            for l_idx in range(n_levels):
+                for c_idx in range(n_ax_cls):
+                    if ax_val[i, l_idx, c_idx] and ax_gt[i, l_idx, c_idx].sum() > 0:
+                        inter = (pred_ax[i, l_idx, c_idx] * ax_gt[i, l_idx, c_idx]).sum().item()
+                        denom = (
+                            pred_ax[i, l_idx, c_idx].sum().item()
+                            + ax_gt[i, l_idx, c_idx].sum().item()
+                        )
+                        d_val = (2.0 * inter + 1e-5) / (denom + 1e-5)
+                        a_vals.append(d_val)
+                        if c_idx == aap_idx:
+                            aap_vals.append(d_val)
+            if a_vals:
+                pat_ax_dice[i] = float(np.mean(a_vals))
+            if aap_vals:
+                pat_aap_dice[i] = float(np.mean(aap_vals))
+
+            if ax_val[i].any():
+                pat_coord_err[i] = float(
+                    torch.norm(pred_coords[i] - gt_coords[i], dim=-1)[ax_val[i]].mean().item()
+                )
+
+        # Pre-threshold binary predictions using saved 9-way cutoffs
+        preds_3d = np.zeros_like(probs_3d, dtype=np.float32)
+        for l_idx, lvl in enumerate(LEVELS):
+            for t_idx, target_name in enumerate(TARGETS):
+                preds_3d[:, l_idx, t_idx] = (
+                    probs_3d[:, l_idx, t_idx] >= th_map[lvl][target_name]
+                ).astype(np.float32)
+
+        metric_samples: dict[str, list[float]] = {
+            "sag_macro_dice": [],
+            "ax_dice": [],
+            "ax_dice_aap": [],
+            "coord_dist": [],
+            "macro_auroc": [],
+            "macro_f1": [],
+            **{f"f1_{t}": [] for t in TARGETS},
+            **{f"auroc_{t}": [] for t in TARGETS},
+        }
+
+        for b_idx in boot_indices:
+            metric_samples["sag_macro_dice"].append(float(np.nanmean(pat_sag_dice[b_idx])))
+            metric_samples["ax_dice"].append(float(np.nanmean(pat_ax_dice[b_idx])))
+            metric_samples["ax_dice_aap"].append(float(np.nanmean(pat_aap_dice[b_idx])))
+            metric_samples["coord_dist"].append(float(np.nanmean(pat_coord_err[b_idx])))
+
+            y_true_b = labels_3d[b_idx].reshape(-1, n_targets)
+            y_prob_b = probs_3d[b_idx].reshape(-1, n_targets)
+            y_pred_b = preds_3d[b_idx].reshape(-1, n_targets)
+
+            aurocs, f1s = [], []
+            for t_idx, t_name in enumerate(TARGETS):
+                yt, yp, yd = y_true_b[:, t_idx], y_prob_b[:, t_idx], y_pred_b[:, t_idx]
+                f1_val = float(f1_score(yt, yd, zero_division=0))
+                f1s.append(f1_val)
+                metric_samples[f"f1_{t_name}"].append(f1_val)
+
+                if len(np.unique(yt)) > 1:
+                    auc_val = float(roc_auc_score(yt, yp))
+                    aurocs.append(auc_val)
+                    metric_samples[f"auroc_{t_name}"].append(auc_val)
+
+            metric_samples["macro_auroc"].append(float(np.mean(aurocs)) if aurocs else float("nan"))
+            metric_samples["macro_f1"].append(float(np.mean(f1s)))
+
+        summary[label] = {}
+        for m_name, vals in metric_samples.items():
+            arr = np.asarray(vals, dtype=float)
+            valid = arr[~np.isnan(arr)]
+            if len(valid) > 0:
+                mean_v = float(np.mean(valid))
+                lo, hi = np.percentile(valid, [2.5, 97.5])
+                summary[label][m_name] = (round(mean_v, 4), round(float(lo), 4), round(float(hi), 4))
+            else:
+                summary[label][m_name] = (float("nan"), float("nan"), float("nan"))
+
+    # Pretty-print paper-ready table with 95% CIs
+    key_cols = ["sag_macro_dice", "ax_dice", "ax_dice_aap", "coord_dist", "macro_auroc", "macro_f1"]
+    header = f"{'Variant':<22} | " + " | ".join(f"{c:<22}" for c in key_cols)
+    print(f"\n=== Patient-Level Bootstrap 95% Confidence Intervals (n_boot={n_boot}, N={n_patients}) ===")
+    print(header)
+    print("-" * len(header))
+    for label, stats in summary.items():
+        row_cells = []
+        for c in key_cols:
+            m_v, lo, hi = stats[c]
+            row_cells.append(f"{m_v:.3f} [{lo:.3f}, {hi:.3f}]")
+        print(f"{label:<22} | " + " | ".join(f"{cell:<22}" for cell in row_cells))
+
+    return summary

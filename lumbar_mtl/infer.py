@@ -2,8 +2,8 @@
 Inference, Multi-Region Visualization, Diagnostic Curves, and Export Utilities.
 
 Provides:
-    - `load_trained_model`: Restores `LumbarSpineMONAIMTLModel` and 9-way level-calibrated
-      decision thresholds from a saved `.pt` checkpoint.
+    - `load_trained_model`: Restores the saved `BaseLumbarMTLModel` subclass and
+      9-way level-calibrated decision thresholds from a saved `.pt` checkpoint.
     - `predict_and_plot_patient`: Runs single-patient inference, prints per-level
       pathology probabilities and structure centroids, and renders sagittal + color-coded
       4-class axial overlays (`IVD`, `Posterior Element`, `Thecal Sac`, `AAP`).
@@ -36,7 +36,7 @@ from torch.utils.data import DataLoader, Dataset
 from .config import AXIAL_CLASSES, CANONICAL_CLASSES, LEVELS, TARGETS, TrainConfig
 from .dataset import LumbarSpineStudyDataset
 from .metrics import ThresholdMap, _normalize_thresholds
-from .model import LumbarSpineMONAIMTLModel
+from .models import BaseLumbarMTLModel, build_model
 
 # Color palette matching your ground-truth visualization:
 # 0: IVD (Blue), 1: Posterior Element (Green), 2: Thecal Sac (Red), 3: AAP (Orange)
@@ -46,6 +46,7 @@ AXIAL_CLASS_COLORS: tuple[tuple[float, float, float], ...] = (
     (0.89, 0.10, 0.11),  # Thecal Sac
     (1.00, 0.50, 0.00),  # AAP
 )
+
 
 def render_axial_multiclass_overlay(
     gray_img: np.ndarray,
@@ -80,26 +81,35 @@ def render_axial_multiclass_overlay(
                 )
     return np.clip(rgb, 0.0, 1.0)
 
+
 def load_trained_model(
     ckpt_path: Path | str,
     cfg: TrainConfig | None = None,
     device: torch.device | None = None,
-) -> tuple[LumbarSpineMONAIMTLModel, ThresholdMap]:
-    """Instantiate `LumbarSpineMONAIMTLModel` and load checkpoint weights + 9-way thresholds."""
+) -> tuple[BaseLumbarMTLModel, ThresholdMap]:
+    """Instantiate the saved `BaseLumbarMTLModel` subclass and load weights + 9-way thresholds."""
     cfg = cfg or TrainConfig()
     device = device or torch.device("cuda" if torch.cuda.is_available() else "cpu")
 
-    model = LumbarSpineMONAIMTLModel(channels=cfg.unet_channels).to(device)
     ckpt = torch.load(ckpt_path, map_location=device, weights_only=False)
+    arch = ckpt["arch_config"]
+
+    model = build_model(
+        backend=arch["backend"],
+        channels=tuple(arch["channels"]),
+    ).to(device)
+
     model.load_state_dict(ckpt["model_state_dict"])
     model.eval()
 
     thresholds = _normalize_thresholds(ckpt.get("best_thresholds"))
     return model, thresholds
 
+
+
 @torch.no_grad()
 def predict_and_plot_patient(
-    model: LumbarSpineMONAIMTLModel,
+    model: BaseLumbarMTLModel,
     dataset: LumbarSpineStudyDataset,
     idx: int = 0,
     thresholds: ThresholdMap | dict[str, float] | None = None,
@@ -204,9 +214,10 @@ def predict_and_plot_patient(
         "ax_coords": ax_coords.numpy(),
     }
 
+
 @torch.no_grad()
 def plot_test_diagnostics(
-    model: LumbarSpineMONAIMTLModel,
+    model: BaseLumbarMTLModel,
     dataset: Dataset,
     thresholds: ThresholdMap | dict[str, float] | None = None,
     batch_size: int = 8,
@@ -427,7 +438,7 @@ def plot_test_diagnostics(
 
 @torch.no_grad()
 def export_predictions(
-    model: LumbarSpineMONAIMTLModel,
+    model: BaseLumbarMTLModel,
     dataset: Dataset,
     out_json: Path | str,
     out_csv: Path | str | None = None,

@@ -1,0 +1,5670 @@
+[
+  {
+    "patient_id": "0438",
+    "sag_region_coords": {
+      "LDB": {
+        "y": 0.7856,
+        "x": 0.6031
+      },
+      "Normal IVD": {
+        "y": 0.5433,
+        "x": 0.6083
+      },
+      "SS": {
+        "y": 0.705,
+        "x": 0.6134
+      }
+    },
+    "levels": {
+      "L3-L4": {
+        "axial_region_coords": {
+          "IVD": {
+            "y": 0.4779,
+            "x": 0.5337
+          },
+          "Posterior Element": {
+            "y": 0.6251,
+            "x": 0.5333
+          },
+          "Thecal Sac": {
+            "y": 0.57,
+            "x": 0.5229
+          },
+          "AAP": {
+            "y": 0.5477,
+            "x": 0.5191
+          }
+        },
+        "probs": {
+          "herniation": 0.0553,
+          "lss": 0.2865,
+          "bulge": 0.4727
+        },
+        "preds": {
+          "herniation": 0,
+          "lss": 1,
+          "bulge": 1
+        }
+      },
+      "L4-L5": {
+        "axial_region_coords": {
+          "IVD": {
+            "y": 0.4713,
+            "x": 0.5354
+          },
+          "Posterior Element": {
+            "y": 0.6004,
+            "x": 0.5399
+          },
+          "Thecal Sac": {
+            "y": 0.566,
+            "x": 0.5255
+          },
+          "AAP": {
+            "y": 0.5408,
+            "x": 0.5238
+          }
+        },
+        "probs": {
+          "herniation": 0.2365,
+          "lss": 0.8833,
+          "bulge": 0.8748
+        },
+        "preds": {
+          "herniation": 0,
+          "lss": 1,
+          "bulge": 1
+        }
+      },
+      "L5-S1": {
+        "axial_region_coords": {
+          "IVD": {
+            "y": 0.4757,
+            "x": 0.5179
+          },
+          "Posterior Element": {
+            "y": 0.6079,
+            "x": 0.5476
+          },
+          "Thecal Sac": {
+            "y": 0.5693,
+            "x": 0.5163
+          },
+          "AAP": {
+            "y": 0.5426,
+            "x": 0.5169
+          }
+        },
+        "probs": {
+          "herniation": 0.4076,
+          "lss": 0.0941,
+          "bulge": 0.4136
+        },
+        "preds": {
+          "herniation": 0,
+          "lss": 0,
+          "bulge": 1
+        }
+      }
+    }
+  },
+  {
+    "patient_id": "0233",
+    "sag_region_coords": {
+      "LDB": {
+        "y": 0.6963,
+        "x": 0.6543
+      },
+      "Normal IVD": {
+        "y": 0.3996,
+        "x": 0.6748
+      },
+      "SS": {
+        "y": 0.5621,
+        "x": 0.6519
+      }
+    },
+    "levels": {
+      "L3-L4": {
+        "axial_region_coords": {
+          "IVD": {
+            "y": 0.519,
+            "x": 0.5066
+          },
+          "Posterior Element": {
+            "y": 0.6592,
+            "x": 0.5013
+          },
+          "Thecal Sac": {
+            "y": 0.6053,
+            "x": 0.5041
+          },
+          "AAP": {
+            "y": 0.5805,
+            "x": 0.5018
+          }
+        },
+        "probs": {
+          "herniation": 0.1206,
+          "lss": 0.143,
+          "bulge": 0.4558
+        },
+        "preds": {
+          "herniation": 0,
+          "lss": 0,
+          "bulge": 1
+        }
+      },
+      "L4-L5": {
+        "axial_region_coords": {
+          "IVD": {
+            "y": 0.5132,
+            "x": 0.5099
+          },
+          "Posterior Element": {
+            "y": 0.658,
+            "x": 0.5035
+          },
+          "Thecal Sac": {
+            "y": 0.6083,
+            "x": 0.5047
+          },
+          "AAP": {
+            "y": 0.585,
+            "x": 0.4975
+          }
+        },
+        "probs": {
+          "herniation": 0.4088,
+          "lss": 0.5043,
+          "bulge": 0.8408
+        },
+        "preds": {
+          "herniation": 0,
+          "lss": 1,
+          "bulge": 1
+        }
+      },
+      "L5-S1": {
+        "axial_region_coords": {
+          "IVD": {
+            "y": 0.4581,
+            "x": 0.5251
+          },
+          "Posterior Element": {
+            "y": 0.6487,
+            "x": 0.4848
+          },
+          "Thecal Sac": {
+            "y": 0.5309,
+            "x": 0.5113
+          },
+          "AAP": {
+            "y": 0.5204,
+            "x": 0.5169
+          }
+        },
+        "probs": {
+          "herniation": 0.7687,
+          "lss": 0.0335,
+          "bulge": 0.5633
+        },
+        "preds": {
+          "herniation": 0,
+          "lss": 0,
+          "bulge": 1
+        }
+      }
+    }
+  },
+  {
+    "patient_id": "0047",
+    "sag_region_coords": {
+      "LDB": {
+        "y": 0.5106,
+        "x": 0.5887
+      },
+      "Normal IVD": {
+        "y": 0.7527,
+        "x": 0.5802
+      },
+      "SS": {
+        "y": 0.4769,
+        "x": 0.6157
+      }
+    },
+    "levels": {
+      "L3-L4": {
+        "axial_region_coords": {
+          "IVD": {
+            "y": 0.4441,
+            "x": 0.5096
+          },
+          "Posterior Element": {
+            "y": 0.5991,
+            "x": 0.5181
+          },
+          "Thecal Sac": {
+            "y": 0.5557,
+            "x": 0.4998
+          },
+          "AAP": {
+            "y": 0.547,
+            "x": 0.4984
+          }
+        },
+        "probs": {
+          "herniation": 0.1519,
+          "lss": 0.5035,
+          "bulge": 0.7519
+        },
+        "preds": {
+          "herniation": 0,
+          "lss": 1,
+          "bulge": 1
+        }
+      },
+      "L4-L5": {
+        "axial_region_coords": {
+          "IVD": {
+            "y": 0.4417,
+            "x": 0.509
+          },
+          "Posterior Element": {
+            "y": 0.5822,
+            "x": 0.5214
+          },
+          "Thecal Sac": {
+            "y": 0.5455,
+            "x": 0.5056
+          },
+          "AAP": {
+            "y": 0.5346,
+            "x": 0.5006
+          }
+        },
+        "probs": {
+          "herniation": 0.5805,
+          "lss": 0.7868,
+          "bulge": 0.921
+        },
+        "preds": {
+          "herniation": 0,
+          "lss": 1,
+          "bulge": 1
+        }
+      },
+      "L5-S1": {
+        "axial_region_coords": {
+          "IVD": {
+            "y": 0.4492,
+            "x": 0.5082
+          },
+          "Posterior Element": {
+            "y": 0.5922,
+            "x": 0.4886
+          },
+          "Thecal Sac": {
+            "y": 0.5524,
+            "x": 0.4987
+          },
+          "AAP": {
+            "y": 0.5314,
+            "x": 0.4942
+          }
+        },
+        "probs": {
+          "herniation": 0.3183,
+          "lss": 0.0336,
+          "bulge": 0.3527
+        },
+        "preds": {
+          "herniation": 0,
+          "lss": 0,
+          "bulge": 0
+        }
+      }
+    }
+  },
+  {
+    "patient_id": "0546",
+    "sag_region_coords": {
+      "LDB": {
+        "y": 0.7298,
+        "x": 0.6416
+      },
+      "Normal IVD": {
+        "y": 0.2192,
+        "x": 0.6334
+      },
+      "SS": {
+        "y": 0.582,
+        "x": 0.6349
+      }
+    },
+    "levels": {
+      "L3-L4": {
+        "axial_region_coords": {
+          "IVD": {
+            "y": 0.4577,
+            "x": 0.4845
+          },
+          "Posterior Element": {
+            "y": 0.5953,
+            "x": 0.5004
+          },
+          "Thecal Sac": {
+            "y": 0.5451,
+            "x": 0.4904
+          },
+          "AAP": {
+            "y": 0.5308,
+            "x": 0.492
+          }
+        },
+        "probs": {
+          "herniation": 0.0204,
+          "lss": 0.0001,
+          "bulge": 0.0885
+        },
+        "preds": {
+          "herniation": 0,
+          "lss": 0,
+          "bulge": 0
+        }
+      },
+      "L4-L5": {
+        "axial_region_coords": {
+          "IVD": {
+            "y": 0.4678,
+            "x": 0.4883
+          },
+          "Posterior Element": {
+            "y": 0.5939,
+            "x": 0.4947
+          },
+          "Thecal Sac": {
+            "y": 0.5631,
+            "x": 0.4929
+          },
+          "AAP": {
+            "y": 0.5456,
+            "x": 0.4943
+          }
+        },
+        "probs": {
+          "herniation": 0.3841,
+          "lss": 0.0002,
+          "bulge": 0.4374
+        },
+        "preds": {
+          "herniation": 0,
+          "lss": 0,
+          "bulge": 1
+        }
+      },
+      "L5-S1": {
+        "axial_region_coords": {
+          "IVD": {
+            "y": 0.4833,
+            "x": 0.4907
+          },
+          "Posterior Element": {
+            "y": 0.6123,
+            "x": 0.4989
+          },
+          "Thecal Sac": {
+            "y": 0.5761,
+            "x": 0.4958
+          },
+          "AAP": {
+            "y": 0.5567,
+            "x": 0.4897
+          }
+        },
+        "probs": {
+          "herniation": 0.3504,
+          "lss": 0.0,
+          "bulge": 0.2166
+        },
+        "preds": {
+          "herniation": 0,
+          "lss": 0,
+          "bulge": 0
+        }
+      }
+    }
+  },
+  {
+    "patient_id": "0176",
+    "sag_region_coords": {
+      "LDB": {
+        "y": 0.7075,
+        "x": 0.6189
+      },
+      "Normal IVD": {
+        "y": 0.3365,
+        "x": 0.6301
+      },
+      "SS": {
+        "y": 0.6495,
+        "x": 0.6397
+      }
+    },
+    "levels": {
+      "L3-L4": {
+        "axial_region_coords": {
+          "IVD": {
+            "y": 0.519,
+            "x": 0.509
+          },
+          "Posterior Element": {
+            "y": 0.6522,
+            "x": 0.498
+          },
+          "Thecal Sac": {
+            "y": 0.5787,
+            "x": 0.5008
+          },
+          "AAP": {
+            "y": 0.5693,
+            "x": 0.4985
+          }
+        },
+        "probs": {
+          "herniation": 0.1016,
+          "lss": 0.0022,
+          "bulge": 0.204
+        },
+        "preds": {
+          "herniation": 0,
+          "lss": 0,
+          "bulge": 0
+        }
+      },
+      "L4-L5": {
+        "axial_region_coords": {
+          "IVD": {
+            "y": 0.48,
+            "x": 0.5066
+          },
+          "Posterior Element": {
+            "y": 0.6046,
+            "x": 0.4843
+          },
+          "Thecal Sac": {
+            "y": 0.5683,
+            "x": 0.4939
+          },
+          "AAP": {
+            "y": 0.5493,
+            "x": 0.4786
+          }
+        },
+        "probs": {
+          "herniation": 0.8052,
+          "lss": 0.0043,
+          "bulge": 0.6634
+        },
+        "preds": {
+          "herniation": 1,
+          "lss": 0,
+          "bulge": 1
+        }
+      },
+      "L5-S1": {
+        "axial_region_coords": {
+          "IVD": {
+            "y": 0.4434,
+            "x": 0.4968
+          },
+          "Posterior Element": {
+            "y": 0.565,
+            "x": 0.4839
+          },
+          "Thecal Sac": {
+            "y": 0.5385,
+            "x": 0.4863
+          },
+          "AAP": {
+            "y": 0.5222,
+            "x": 0.4807
+          }
+        },
+        "probs": {
+          "herniation": 0.8767,
+          "lss": 0.0009,
+          "bulge": 0.5036
+        },
+        "preds": {
+          "herniation": 0,
+          "lss": 0,
+          "bulge": 1
+        }
+      }
+    }
+  },
+  {
+    "patient_id": "0350",
+    "sag_region_coords": {
+      "LDB": {
+        "y": 0.6961,
+        "x": 0.5929
+      },
+      "Normal IVD": {
+        "y": 0.1464,
+        "x": 0.6287
+      },
+      "SS": {
+        "y": 0.6287,
+        "x": 0.6133
+      }
+    },
+    "levels": {
+      "L3-L4": {
+        "axial_region_coords": {
+          "IVD": {
+            "y": 0.5238,
+            "x": 0.5348
+          },
+          "Posterior Element": {
+            "y": 0.6698,
+            "x": 0.5219
+          },
+          "Thecal Sac": {
+            "y": 0.5869,
+            "x": 0.52
+          },
+          "AAP": {
+            "y": 0.5787,
+            "x": 0.522
+          }
+        },
+        "probs": {
+          "herniation": 0.1678,
+          "lss": 0.0034,
+          "bulge": 0.255
+        },
+        "preds": {
+          "herniation": 0,
+          "lss": 0,
+          "bulge": 0
+        }
+      },
+      "L4-L5": {
+        "axial_region_coords": {
+          "IVD": {
+            "y": 0.4615,
+            "x": 0.5292
+          },
+          "Posterior Element": {
+            "y": 0.6083,
+            "x": 0.5259
+          },
+          "Thecal Sac": {
+            "y": 0.5633,
+            "x": 0.5233
+          },
+          "AAP": {
+            "y": 0.5428,
+            "x": 0.5081
+          }
+        },
+        "probs": {
+          "herniation": 0.7418,
+          "lss": 0.0063,
+          "bulge": 0.6433
+        },
+        "preds": {
+          "herniation": 1,
+          "lss": 0,
+          "bulge": 1
+        }
+      },
+      "L5-S1": {
+        "axial_region_coords": {
+          "IVD": {
+            "y": 0.4418,
+            "x": 0.5338
+          },
+          "Posterior Element": {
+            "y": 0.5974,
+            "x": 0.5422
+          },
+          "Thecal Sac": {
+            "y": 0.5639,
+            "x": 0.5189
+          },
+          "AAP": {
+            "y": 0.5334,
+            "x": 0.5155
+          }
+        },
+        "probs": {
+          "herniation": 0.8733,
+          "lss": 0.0013,
+          "bulge": 0.5071
+        },
+        "preds": {
+          "herniation": 0,
+          "lss": 0,
+          "bulge": 1
+        }
+      }
+    }
+  },
+  {
+    "patient_id": "0064",
+    "sag_region_coords": {
+      "LDB": {
+        "y": 0.7434,
+        "x": 0.5558
+      },
+      "Normal IVD": {
+        "y": 0.2895,
+        "x": 0.5791
+      },
+      "SS": {
+        "y": 0.6895,
+        "x": 0.5874
+      }
+    },
+    "levels": {
+      "L3-L4": {
+        "axial_region_coords": {
+          "IVD": {
+            "y": 0.4905,
+            "x": 0.5101
+          },
+          "Posterior Element": {
+            "y": 0.6376,
+            "x": 0.5002
+          },
+          "Thecal Sac": {
+            "y": 0.5799,
+            "x": 0.5041
+          },
+          "AAP": {
+            "y": 0.5661,
+            "x": 0.5016
+          }
+        },
+        "probs": {
+          "herniation": 0.0207,
+          "lss": 0.0033,
+          "bulge": 0.1233
+        },
+        "preds": {
+          "herniation": 0,
+          "lss": 0,
+          "bulge": 0
+        }
+      },
+      "L4-L5": {
+        "axial_region_coords": {
+          "IVD": {
+            "y": 0.4668,
+            "x": 0.5104
+          },
+          "Posterior Element": {
+            "y": 0.6107,
+            "x": 0.5066
+          },
+          "Thecal Sac": {
+            "y": 0.568,
+            "x": 0.5079
+          },
+          "AAP": {
+            "y": 0.5565,
+            "x": 0.508
+          }
+        },
+        "probs": {
+          "herniation": 0.1249,
+          "lss": 0.0048,
+          "bulge": 0.3112
+        },
+        "preds": {
+          "herniation": 0,
+          "lss": 0,
+          "bulge": 0
+        }
+      },
+      "L5-S1": {
+        "axial_region_coords": {
+          "IVD": {
+            "y": 0.4664,
+            "x": 0.5159
+          },
+          "Posterior Element": {
+            "y": 0.5999,
+            "x": 0.5171
+          },
+          "Thecal Sac": {
+            "y": 0.5664,
+            "x": 0.5098
+          },
+          "AAP": {
+            "y": 0.5484,
+            "x": 0.5047
+          }
+        },
+        "probs": {
+          "herniation": 0.3153,
+          "lss": 0.0013,
+          "bulge": 0.2552
+        },
+        "preds": {
+          "herniation": 0,
+          "lss": 0,
+          "bulge": 0
+        }
+      }
+    }
+  },
+  {
+    "patient_id": "0306",
+    "sag_region_coords": {
+      "LDB": {
+        "y": 0.6367,
+        "x": 0.5482
+      },
+      "Normal IVD": {
+        "y": 0.218,
+        "x": 0.6009
+      },
+      "SS": {
+        "y": 0.566,
+        "x": 0.5793
+      }
+    },
+    "levels": {
+      "L3-L4": {
+        "axial_region_coords": {
+          "IVD": {
+            "y": 0.4801,
+            "x": 0.5065
+          },
+          "Posterior Element": {
+            "y": 0.6162,
+            "x": 0.5226
+          },
+          "Thecal Sac": {
+            "y": 0.5543,
+            "x": 0.5169
+          },
+          "AAP": {
+            "y": 0.5382,
+            "x": 0.5196
+          }
+        },
+        "probs": {
+          "herniation": 0.2675,
+          "lss": 0.5972,
+          "bulge": 0.7996
+        },
+        "preds": {
+          "herniation": 0,
+          "lss": 1,
+          "bulge": 1
+        }
+      },
+      "L4-L5": {
+        "axial_region_coords": {
+          "IVD": {
+            "y": 0.5034,
+            "x": 0.5222
+          },
+          "Posterior Element": {
+            "y": 0.6087,
+            "x": 0.5166
+          },
+          "Thecal Sac": {
+            "y": 0.5615,
+            "x": 0.5106
+          },
+          "AAP": {
+            "y": 0.5448,
+            "x": 0.5077
+          }
+        },
+        "probs": {
+          "herniation": 0.6384,
+          "lss": 0.8108,
+          "bulge": 0.928
+        },
+        "preds": {
+          "herniation": 0,
+          "lss": 1,
+          "bulge": 1
+        }
+      },
+      "L5-S1": {
+        "axial_region_coords": {
+          "IVD": {
+            "y": 0.481,
+            "x": 0.5309
+          },
+          "Posterior Element": {
+            "y": 0.5966,
+            "x": 0.5331
+          },
+          "Thecal Sac": {
+            "y": 0.5717,
+            "x": 0.5188
+          },
+          "AAP": {
+            "y": 0.5417,
+            "x": 0.5135
+          }
+        },
+        "probs": {
+          "herniation": 0.7936,
+          "lss": 0.0442,
+          "bulge": 0.5419
+        },
+        "preds": {
+          "herniation": 0,
+          "lss": 0,
+          "bulge": 1
+        }
+      }
+    }
+  },
+  {
+    "patient_id": "0025",
+    "sag_region_coords": {
+      "LDB": {
+        "y": 0.7675,
+        "x": 0.6713
+      },
+      "Normal IVD": {
+        "y": 0.3136,
+        "x": 0.6343
+      },
+      "SS": {
+        "y": 0.667,
+        "x": 0.667
+      }
+    },
+    "levels": {
+      "L3-L4": {
+        "axial_region_coords": {
+          "IVD": {
+            "y": 0.4688,
+            "x": 0.4903
+          },
+          "Posterior Element": {
+            "y": 0.619,
+            "x": 0.5027
+          },
+          "Thecal Sac": {
+            "y": 0.5643,
+            "x": 0.4973
+          },
+          "AAP": {
+            "y": 0.5387,
+            "x": 0.4993
+          }
+        },
+        "probs": {
+          "herniation": 0.0399,
+          "lss": 0.0001,
+          "bulge": 0.1065
+        },
+        "preds": {
+          "herniation": 0,
+          "lss": 0,
+          "bulge": 0
+        }
+      },
+      "L4-L5": {
+        "axial_region_coords": {
+          "IVD": {
+            "y": 0.4824,
+            "x": 0.4895
+          },
+          "Posterior Element": {
+            "y": 0.6273,
+            "x": 0.5055
+          },
+          "Thecal Sac": {
+            "y": 0.5781,
+            "x": 0.5002
+          },
+          "AAP": {
+            "y": 0.5465,
+            "x": 0.4947
+          }
+        },
+        "probs": {
+          "herniation": 0.3318,
+          "lss": 0.0001,
+          "bulge": 0.3882
+        },
+        "preds": {
+          "herniation": 0,
+          "lss": 0,
+          "bulge": 1
+        }
+      },
+      "L5-S1": {
+        "axial_region_coords": {
+          "IVD": {
+            "y": 0.496,
+            "x": 0.4961
+          },
+          "Posterior Element": {
+            "y": 0.6367,
+            "x": 0.5091
+          },
+          "Thecal Sac": {
+            "y": 0.5928,
+            "x": 0.5014
+          },
+          "AAP": {
+            "y": 0.5568,
+            "x": 0.497
+          }
+        },
+        "probs": {
+          "herniation": 0.5092,
+          "lss": 0.0,
+          "bulge": 0.2482
+        },
+        "preds": {
+          "herniation": 0,
+          "lss": 0,
+          "bulge": 0
+        }
+      }
+    }
+  },
+  {
+    "patient_id": "0461",
+    "sag_region_coords": {
+      "LDB": {
+        "y": 0.6461,
+        "x": 0.5203
+      },
+      "Normal IVD": {
+        "y": 0.3703,
+        "x": 0.5327
+      },
+      "SS": {
+        "y": 0.3874,
+        "x": 0.6047
+      }
+    },
+    "levels": {
+      "L3-L4": {
+        "axial_region_coords": {
+          "IVD": {
+            "y": 0.4972,
+            "x": 0.5154
+          },
+          "Posterior Element": {
+            "y": 0.6301,
+            "x": 0.5163
+          },
+          "Thecal Sac": {
+            "y": 0.5806,
+            "x": 0.5157
+          },
+          "AAP": {
+            "y": 0.5658,
+            "x": 0.5124
+          }
+        },
+        "probs": {
+          "herniation": 0.2446,
+          "lss": 0.0055,
+          "bulge": 0.2937
+        },
+        "preds": {
+          "herniation": 0,
+          "lss": 0,
+          "bulge": 0
+        }
+      },
+      "L4-L5": {
+        "axial_region_coords": {
+          "IVD": {
+            "y": 0.4967,
+            "x": 0.5206
+          },
+          "Posterior Element": {
+            "y": 0.6259,
+            "x": 0.5203
+          },
+          "Thecal Sac": {
+            "y": 0.5861,
+            "x": 0.5185
+          },
+          "AAP": {
+            "y": 0.5704,
+            "x": 0.5123
+          }
+        },
+        "probs": {
+          "herniation": 0.8647,
+          "lss": 0.0144,
+          "bulge": 0.7275
+        },
+        "preds": {
+          "herniation": 1,
+          "lss": 0,
+          "bulge": 1
+        }
+      },
+      "L5-S1": {
+        "axial_region_coords": {
+          "IVD": {
+            "y": 0.4943,
+            "x": 0.5202
+          },
+          "Posterior Element": {
+            "y": 0.6326,
+            "x": 0.5239
+          },
+          "Thecal Sac": {
+            "y": 0.585,
+            "x": 0.5185
+          },
+          "AAP": {
+            "y": 0.5573,
+            "x": 0.5054
+          }
+        },
+        "probs": {
+          "herniation": 0.7826,
+          "lss": 0.002,
+          "bulge": 0.4623
+        },
+        "preds": {
+          "herniation": 0,
+          "lss": 0,
+          "bulge": 1
+        }
+      }
+    }
+  },
+  {
+    "patient_id": "0298",
+    "sag_region_coords": {
+      "LDB": {
+        "y": 0.7215,
+        "x": 0.5706
+      },
+      "Normal IVD": {
+        "y": 0.2956,
+        "x": 0.5431
+      },
+      "SS": {
+        "y": 0.6717,
+        "x": 0.5889
+      }
+    },
+    "levels": {
+      "L3-L4": {
+        "axial_region_coords": {
+          "IVD": {
+            "y": 0.47,
+            "x": 0.5016
+          },
+          "Posterior Element": {
+            "y": 0.6158,
+            "x": 0.5074
+          },
+          "Thecal Sac": {
+            "y": 0.5602,
+            "x": 0.5062
+          },
+          "AAP": {
+            "y": 0.543,
+            "x": 0.5034
+          }
+        },
+        "probs": {
+          "herniation": 0.0803,
+          "lss": 0.001,
+          "bulge": 0.1825
+        },
+        "preds": {
+          "herniation": 0,
+          "lss": 0,
+          "bulge": 0
+        }
+      },
+      "L4-L5": {
+        "axial_region_coords": {
+          "IVD": {
+            "y": 0.5074,
+            "x": 0.5099
+          },
+          "Posterior Element": {
+            "y": 0.6448,
+            "x": 0.5091
+          },
+          "Thecal Sac": {
+            "y": 0.5935,
+            "x": 0.5064
+          },
+          "AAP": {
+            "y": 0.5639,
+            "x": 0.5032
+          }
+        },
+        "probs": {
+          "herniation": 0.1429,
+          "lss": 0.0012,
+          "bulge": 0.3193
+        },
+        "preds": {
+          "herniation": 0,
+          "lss": 0,
+          "bulge": 0
+        }
+      },
+      "L5-S1": {
+        "axial_region_coords": {
+          "IVD": {
+            "y": 0.4641,
+            "x": 0.5176
+          },
+          "Posterior Element": {
+            "y": 0.6017,
+            "x": 0.5209
+          },
+          "Thecal Sac": {
+            "y": 0.5613,
+            "x": 0.5042
+          },
+          "AAP": {
+            "y": 0.5387,
+            "x": 0.5064
+          }
+        },
+        "probs": {
+          "herniation": 0.3993,
+          "lss": 0.0004,
+          "bulge": 0.2691
+        },
+        "preds": {
+          "herniation": 0,
+          "lss": 0,
+          "bulge": 0
+        }
+      }
+    }
+  },
+  {
+    "patient_id": "0016",
+    "sag_region_coords": {
+      "LDB": {
+        "y": 0.6412,
+        "x": 0.641
+      },
+      "Normal IVD": {
+        "y": 0.2846,
+        "x": 0.6392
+      },
+      "SS": {
+        "y": 0.5885,
+        "x": 0.6548
+      }
+    },
+    "levels": {
+      "L3-L4": {
+        "axial_region_coords": {
+          "IVD": {
+            "y": 0.5003,
+            "x": 0.523
+          },
+          "Posterior Element": {
+            "y": 0.6367,
+            "x": 0.5211
+          },
+          "Thecal Sac": {
+            "y": 0.5779,
+            "x": 0.5174
+          },
+          "AAP": {
+            "y": 0.5565,
+            "x": 0.5126
+          }
+        },
+        "probs": {
+          "herniation": 0.0285,
+          "lss": 0.007,
+          "bulge": 0.1497
+        },
+        "preds": {
+          "herniation": 0,
+          "lss": 0,
+          "bulge": 0
+        }
+      },
+      "L4-L5": {
+        "axial_region_coords": {
+          "IVD": {
+            "y": 0.504,
+            "x": 0.5308
+          },
+          "Posterior Element": {
+            "y": 0.6356,
+            "x": 0.5367
+          },
+          "Thecal Sac": {
+            "y": 0.5883,
+            "x": 0.5261
+          },
+          "AAP": {
+            "y": 0.5599,
+            "x": 0.5265
+          }
+        },
+        "probs": {
+          "herniation": 0.5178,
+          "lss": 0.0148,
+          "bulge": 0.5576
+        },
+        "preds": {
+          "herniation": 0,
+          "lss": 0,
+          "bulge": 1
+        }
+      },
+      "L5-S1": {
+        "axial_region_coords": {
+          "IVD": {
+            "y": 0.4994,
+            "x": 0.5297
+          },
+          "Posterior Element": {
+            "y": 0.6383,
+            "x": 0.5392
+          },
+          "Thecal Sac": {
+            "y": 0.5859,
+            "x": 0.5251
+          },
+          "AAP": {
+            "y": 0.5543,
+            "x": 0.5176
+          }
+        },
+        "probs": {
+          "herniation": 0.7249,
+          "lss": 0.0032,
+          "bulge": 0.4391
+        },
+        "preds": {
+          "herniation": 0,
+          "lss": 0,
+          "bulge": 1
+        }
+      }
+    }
+  },
+  {
+    "patient_id": "0475",
+    "sag_region_coords": {
+      "LDB": {
+        "y": 0.6822,
+        "x": 0.4191
+      },
+      "Normal IVD": {
+        "y": 0.1841,
+        "x": 0.5513
+      },
+      "SS": {
+        "y": 0.7149,
+        "x": 0.4831
+      }
+    },
+    "levels": {
+      "L3-L4": {
+        "axial_region_coords": {
+          "IVD": {
+            "y": 0.5071,
+            "x": 0.4785
+          },
+          "Posterior Element": {
+            "y": 0.6547,
+            "x": 0.4703
+          },
+          "Thecal Sac": {
+            "y": 0.5978,
+            "x": 0.4792
+          },
+          "AAP": {
+            "y": 0.5731,
+            "x": 0.4811
+          }
+        },
+        "probs": {
+          "herniation": 0.0476,
+          "lss": 0.0025,
+          "bulge": 0.1827
+        },
+        "preds": {
+          "herniation": 0,
+          "lss": 0,
+          "bulge": 0
+        }
+      },
+      "L4-L5": {
+        "axial_region_coords": {
+          "IVD": {
+            "y": 0.4615,
+            "x": 0.4787
+          },
+          "Posterior Element": {
+            "y": 0.6026,
+            "x": 0.474
+          },
+          "Thecal Sac": {
+            "y": 0.563,
+            "x": 0.4797
+          },
+          "AAP": {
+            "y": 0.5469,
+            "x": 0.4826
+          }
+        },
+        "probs": {
+          "herniation": 0.1711,
+          "lss": 0.0046,
+          "bulge": 0.4986
+        },
+        "preds": {
+          "herniation": 0,
+          "lss": 0,
+          "bulge": 1
+        }
+      },
+      "L5-S1": {
+        "axial_region_coords": {
+          "IVD": {
+            "y": 0.5071,
+            "x": 0.4843
+          },
+          "Posterior Element": {
+            "y": 0.6377,
+            "x": 0.4867
+          },
+          "Thecal Sac": {
+            "y": 0.5987,
+            "x": 0.4824
+          },
+          "AAP": {
+            "y": 0.5704,
+            "x": 0.4841
+          }
+        },
+        "probs": {
+          "herniation": 0.4052,
+          "lss": 0.001,
+          "bulge": 0.3238
+        },
+        "preds": {
+          "herniation": 0,
+          "lss": 0,
+          "bulge": 0
+        }
+      }
+    }
+  },
+  {
+    "patient_id": "0349",
+    "sag_region_coords": {
+      "LDB": {
+        "y": 0.6658,
+        "x": 0.5065
+      },
+      "Normal IVD": {
+        "y": 0.2642,
+        "x": 0.5511
+      },
+      "SS": {
+        "y": 0.6261,
+        "x": 0.5477
+      }
+    },
+    "levels": {
+      "L3-L4": {
+        "axial_region_coords": {
+          "IVD": {
+            "y": 0.4818,
+            "x": 0.4987
+          },
+          "Posterior Element": {
+            "y": 0.6562,
+            "x": 0.4981
+          },
+          "Thecal Sac": {
+            "y": 0.5749,
+            "x": 0.4977
+          },
+          "AAP": {
+            "y": 0.5528,
+            "x": 0.4998
+          }
+        },
+        "probs": {
+          "herniation": 0.0632,
+          "lss": 0.0014,
+          "bulge": 0.1859
+        },
+        "preds": {
+          "herniation": 0,
+          "lss": 0,
+          "bulge": 0
+        }
+      },
+      "L4-L5": {
+        "axial_region_coords": {
+          "IVD": {
+            "y": 0.4808,
+            "x": 0.5056
+          },
+          "Posterior Element": {
+            "y": 0.6432,
+            "x": 0.4939
+          },
+          "Thecal Sac": {
+            "y": 0.5813,
+            "x": 0.4956
+          },
+          "AAP": {
+            "y": 0.5594,
+            "x": 0.4914
+          }
+        },
+        "probs": {
+          "herniation": 0.5075,
+          "lss": 0.0022,
+          "bulge": 0.5618
+        },
+        "preds": {
+          "herniation": 0,
+          "lss": 0,
+          "bulge": 1
+        }
+      },
+      "L5-S1": {
+        "axial_region_coords": {
+          "IVD": {
+            "y": 0.4969,
+            "x": 0.5051
+          },
+          "Posterior Element": {
+            "y": 0.6384,
+            "x": 0.5042
+          },
+          "Thecal Sac": {
+            "y": 0.5923,
+            "x": 0.5004
+          },
+          "AAP": {
+            "y": 0.5632,
+            "x": 0.5038
+          }
+        },
+        "probs": {
+          "herniation": 0.6833,
+          "lss": 0.0005,
+          "bulge": 0.3954
+        },
+        "preds": {
+          "herniation": 0,
+          "lss": 0,
+          "bulge": 1
+        }
+      }
+    }
+  },
+  {
+    "patient_id": "0122",
+    "sag_region_coords": {
+      "LDB": {
+        "y": 0.6712,
+        "x": 0.6187
+      },
+      "Normal IVD": {
+        "y": 0.2647,
+        "x": 0.6629
+      },
+      "SS": {
+        "y": 0.6279,
+        "x": 0.6424
+      }
+    },
+    "levels": {
+      "L3-L4": {
+        "axial_region_coords": {
+          "IVD": {
+            "y": 0.4725,
+            "x": 0.4182
+          },
+          "Posterior Element": {
+            "y": 0.6166,
+            "x": 0.3964
+          },
+          "Thecal Sac": {
+            "y": 0.5634,
+            "x": 0.4201
+          },
+          "AAP": {
+            "y": 0.5362,
+            "x": 0.4397
+          }
+        },
+        "probs": {
+          "herniation": 0.0694,
+          "lss": 0.0044,
+          "bulge": 0.182
+        },
+        "preds": {
+          "herniation": 0,
+          "lss": 0,
+          "bulge": 0
+        }
+      },
+      "L4-L5": {
+        "axial_region_coords": {
+          "IVD": {
+            "y": 0.4894,
+            "x": 0.4103
+          },
+          "Posterior Element": {
+            "y": 0.6315,
+            "x": 0.3952
+          },
+          "Thecal Sac": {
+            "y": 0.584,
+            "x": 0.4191
+          },
+          "AAP": {
+            "y": 0.556,
+            "x": 0.439
+          }
+        },
+        "probs": {
+          "herniation": 0.2242,
+          "lss": 0.007,
+          "bulge": 0.3909
+        },
+        "preds": {
+          "herniation": 0,
+          "lss": 0,
+          "bulge": 1
+        }
+      },
+      "L5-S1": {
+        "axial_region_coords": {
+          "IVD": {
+            "y": 0.5005,
+            "x": 0.4036
+          },
+          "Posterior Element": {
+            "y": 0.6332,
+            "x": 0.3913
+          },
+          "Thecal Sac": {
+            "y": 0.5923,
+            "x": 0.4135
+          },
+          "AAP": {
+            "y": 0.5659,
+            "x": 0.4294
+          }
+        },
+        "probs": {
+          "herniation": 0.2633,
+          "lss": 0.0019,
+          "bulge": 0.2393
+        },
+        "preds": {
+          "herniation": 0,
+          "lss": 0,
+          "bulge": 0
+        }
+      }
+    }
+  },
+  {
+    "patient_id": "0153",
+    "sag_region_coords": {
+      "LDB": {
+        "y": 0.7409,
+        "x": 0.5522
+      },
+      "Normal IVD": {
+        "y": 0.2788,
+        "x": 0.5899
+      },
+      "SS": {
+        "y": 0.6629,
+        "x": 0.5816
+      }
+    },
+    "levels": {
+      "L3-L4": {
+        "axial_region_coords": {
+          "IVD": {
+            "y": 0.483,
+            "x": 0.4998
+          },
+          "Posterior Element": {
+            "y": 0.6343,
+            "x": 0.5024
+          },
+          "Thecal Sac": {
+            "y": 0.5697,
+            "x": 0.5022
+          },
+          "AAP": {
+            "y": 0.5558,
+            "x": 0.4946
+          }
+        },
+        "probs": {
+          "herniation": 0.123,
+          "lss": 0.0529,
+          "bulge": 0.3407
+        },
+        "preds": {
+          "herniation": 0,
+          "lss": 0,
+          "bulge": 1
+        }
+      },
+      "L4-L5": {
+        "axial_region_coords": {
+          "IVD": {
+            "y": 0.4449,
+            "x": 0.5105
+          },
+          "Posterior Element": {
+            "y": 0.5888,
+            "x": 0.5083
+          },
+          "Thecal Sac": {
+            "y": 0.5502,
+            "x": 0.5051
+          },
+          "AAP": {
+            "y": 0.5346,
+            "x": 0.5033
+          }
+        },
+        "probs": {
+          "herniation": 0.7138,
+          "lss": 0.2297,
+          "bulge": 0.7872
+        },
+        "preds": {
+          "herniation": 1,
+          "lss": 1,
+          "bulge": 1
+        }
+      },
+      "L5-S1": {
+        "axial_region_coords": {
+          "IVD": {
+            "y": 0.4792,
+            "x": 0.4906
+          },
+          "Posterior Element": {
+            "y": 0.6145,
+            "x": 0.4975
+          },
+          "Thecal Sac": {
+            "y": 0.5746,
+            "x": 0.5027
+          },
+          "AAP": {
+            "y": 0.5524,
+            "x": 0.4936
+          }
+        },
+        "probs": {
+          "herniation": 0.6747,
+          "lss": 0.0151,
+          "bulge": 0.4245
+        },
+        "preds": {
+          "herniation": 0,
+          "lss": 0,
+          "bulge": 1
+        }
+      }
+    }
+  },
+  {
+    "patient_id": "0209",
+    "sag_region_coords": {
+      "LDB": {
+        "y": 0.7356,
+        "x": 0.6383
+      },
+      "Normal IVD": {
+        "y": 0.2492,
+        "x": 0.6412
+      },
+      "SS": {
+        "y": 0.5813,
+        "x": 0.6159
+      }
+    },
+    "levels": {
+      "L3-L4": {
+        "axial_region_coords": {
+          "IVD": {
+            "y": 0.4138,
+            "x": 0.5045
+          },
+          "Posterior Element": {
+            "y": 0.5682,
+            "x": 0.5171
+          },
+          "Thecal Sac": {
+            "y": 0.5169,
+            "x": 0.5046
+          },
+          "AAP": {
+            "y": 0.5075,
+            "x": 0.5082
+          }
+        },
+        "probs": {
+          "herniation": 0.0822,
+          "lss": 0.2054,
+          "bulge": 0.5251
+        },
+        "preds": {
+          "herniation": 0,
+          "lss": 1,
+          "bulge": 1
+        }
+      },
+      "L4-L5": {
+        "axial_region_coords": {
+          "IVD": {
+            "y": 0.4661,
+            "x": 0.4958
+          },
+          "Posterior Element": {
+            "y": 0.6114,
+            "x": 0.4959
+          },
+          "Thecal Sac": {
+            "y": 0.5631,
+            "x": 0.495
+          },
+          "AAP": {
+            "y": 0.5446,
+            "x": 0.4949
+          }
+        },
+        "probs": {
+          "herniation": 0.2186,
+          "lss": 0.459,
+          "bulge": 0.7681
+        },
+        "preds": {
+          "herniation": 0,
+          "lss": 1,
+          "bulge": 1
+        }
+      },
+      "L5-S1": {
+        "axial_region_coords": {
+          "IVD": {
+            "y": 0.5241,
+            "x": 0.4929
+          },
+          "Posterior Element": {
+            "y": 0.6644,
+            "x": 0.4959
+          },
+          "Thecal Sac": {
+            "y": 0.6119,
+            "x": 0.4953
+          },
+          "AAP": {
+            "y": 0.5762,
+            "x": 0.4927
+          }
+        },
+        "probs": {
+          "herniation": 0.3719,
+          "lss": 0.0363,
+          "bulge": 0.5078
+        },
+        "preds": {
+          "herniation": 0,
+          "lss": 0,
+          "bulge": 1
+        }
+      }
+    }
+  },
+  {
+    "patient_id": "0316",
+    "sag_region_coords": {
+      "LDB": {
+        "y": 0.7185,
+        "x": 0.6116
+      },
+      "Normal IVD": {
+        "y": 0.3169,
+        "x": 0.7004
+      },
+      "SS": {
+        "y": 0.6702,
+        "x": 0.6405
+      }
+    },
+    "levels": {
+      "L3-L4": {
+        "axial_region_coords": {
+          "IVD": {
+            "y": 0.516,
+            "x": 0.5109
+          },
+          "Posterior Element": {
+            "y": 0.6603,
+            "x": 0.509
+          },
+          "Thecal Sac": {
+            "y": 0.5896,
+            "x": 0.5052
+          },
+          "AAP": {
+            "y": 0.5592,
+            "x": 0.5037
+          }
+        },
+        "probs": {
+          "herniation": 0.0536,
+          "lss": 0.0092,
+          "bulge": 0.1873
+        },
+        "preds": {
+          "herniation": 0,
+          "lss": 0,
+          "bulge": 0
+        }
+      },
+      "L4-L5": {
+        "axial_region_coords": {
+          "IVD": {
+            "y": 0.5177,
+            "x": 0.5108
+          },
+          "Posterior Element": {
+            "y": 0.6468,
+            "x": 0.5102
+          },
+          "Thecal Sac": {
+            "y": 0.5978,
+            "x": 0.5046
+          },
+          "AAP": {
+            "y": 0.5679,
+            "x": 0.4985
+          }
+        },
+        "probs": {
+          "herniation": 0.4291,
+          "lss": 0.0217,
+          "bulge": 0.5623
+        },
+        "preds": {
+          "herniation": 0,
+          "lss": 0,
+          "bulge": 1
+        }
+      },
+      "L5-S1": {
+        "axial_region_coords": {
+          "IVD": {
+            "y": 0.521,
+            "x": 0.5049
+          },
+          "Posterior Element": {
+            "y": 0.6448,
+            "x": 0.5178
+          },
+          "Thecal Sac": {
+            "y": 0.598,
+            "x": 0.5036
+          },
+          "AAP": {
+            "y": 0.5648,
+            "x": 0.5045
+          }
+        },
+        "probs": {
+          "herniation": 0.6805,
+          "lss": 0.0039,
+          "bulge": 0.4379
+        },
+        "preds": {
+          "herniation": 0,
+          "lss": 0,
+          "bulge": 1
+        }
+      }
+    }
+  },
+  {
+    "patient_id": "0503",
+    "sag_region_coords": {
+      "LDB": {
+        "y": 0.7442,
+        "x": 0.5655
+      },
+      "Normal IVD": {
+        "y": 0.3208,
+        "x": 0.6263
+      },
+      "SS": {
+        "y": 0.6462,
+        "x": 0.5983
+      }
+    },
+    "levels": {
+      "L3-L4": {
+        "axial_region_coords": {
+          "IVD": {
+            "y": 0.4879,
+            "x": 0.4907
+          },
+          "Posterior Element": {
+            "y": 0.6236,
+            "x": 0.5046
+          },
+          "Thecal Sac": {
+            "y": 0.5739,
+            "x": 0.506
+          },
+          "AAP": {
+            "y": 0.5605,
+            "x": 0.5042
+          }
+        },
+        "probs": {
+          "herniation": 0.1771,
+          "lss": 0.1505,
+          "bulge": 0.5664
+        },
+        "preds": {
+          "herniation": 0,
+          "lss": 0,
+          "bulge": 1
+        }
+      },
+      "L4-L5": {
+        "axial_region_coords": {
+          "IVD": {
+            "y": 0.5084,
+            "x": 0.5085
+          },
+          "Posterior Element": {
+            "y": 0.6494,
+            "x": 0.51
+          },
+          "Thecal Sac": {
+            "y": 0.6164,
+            "x": 0.4978
+          },
+          "AAP": {
+            "y": 0.6071,
+            "x": 0.5025
+          }
+        },
+        "probs": {
+          "herniation": 0.7353,
+          "lss": 0.6015,
+          "bulge": 0.929
+        },
+        "preds": {
+          "herniation": 1,
+          "lss": 1,
+          "bulge": 1
+        }
+      },
+      "L5-S1": {
+        "axial_region_coords": {
+          "IVD": {
+            "y": 0.5064,
+            "x": 0.4934
+          },
+          "Posterior Element": {
+            "y": 0.6368,
+            "x": 0.5173
+          },
+          "Thecal Sac": {
+            "y": 0.6038,
+            "x": 0.5066
+          },
+          "AAP": {
+            "y": 0.5746,
+            "x": 0.4959
+          }
+        },
+        "probs": {
+          "herniation": 0.8734,
+          "lss": 0.0219,
+          "bulge": 0.5802
+        },
+        "preds": {
+          "herniation": 0,
+          "lss": 0,
+          "bulge": 1
+        }
+      }
+    }
+  },
+  {
+    "patient_id": "0017",
+    "sag_region_coords": {
+      "LDB": {
+        "y": 0.7366,
+        "x": 0.6347
+      },
+      "Normal IVD": {
+        "y": 0.2909,
+        "x": 0.6726
+      },
+      "SS": {
+        "y": 0.6574,
+        "x": 0.6389
+      }
+    },
+    "levels": {
+      "L3-L4": {
+        "axial_region_coords": {
+          "IVD": {
+            "y": 0.4638,
+            "x": 0.523
+          },
+          "Posterior Element": {
+            "y": 0.614,
+            "x": 0.5021
+          },
+          "Thecal Sac": {
+            "y": 0.5559,
+            "x": 0.5063
+          },
+          "AAP": {
+            "y": 0.5359,
+            "x": 0.5042
+          }
+        },
+        "probs": {
+          "herniation": 0.041,
+          "lss": 0.0018,
+          "bulge": 0.1444
+        },
+        "preds": {
+          "herniation": 0,
+          "lss": 0,
+          "bulge": 0
+        }
+      },
+      "L4-L5": {
+        "axial_region_coords": {
+          "IVD": {
+            "y": 0.4569,
+            "x": 0.5063
+          },
+          "Posterior Element": {
+            "y": 0.5981,
+            "x": 0.4956
+          },
+          "Thecal Sac": {
+            "y": 0.5566,
+            "x": 0.4989
+          },
+          "AAP": {
+            "y": 0.5361,
+            "x": 0.5009
+          }
+        },
+        "probs": {
+          "herniation": 0.5659,
+          "lss": 0.003,
+          "bulge": 0.55
+        },
+        "preds": {
+          "herniation": 0,
+          "lss": 0,
+          "bulge": 1
+        }
+      },
+      "L5-S1": {
+        "axial_region_coords": {
+          "IVD": {
+            "y": 0.4509,
+            "x": 0.4968
+          },
+          "Posterior Element": {
+            "y": 0.5922,
+            "x": 0.4972
+          },
+          "Thecal Sac": {
+            "y": 0.5664,
+            "x": 0.4908
+          },
+          "AAP": {
+            "y": 0.538,
+            "x": 0.498
+          }
+        },
+        "probs": {
+          "herniation": 0.9263,
+          "lss": 0.0007,
+          "bulge": 0.5261
+        },
+        "preds": {
+          "herniation": 1,
+          "lss": 0,
+          "bulge": 1
+        }
+      }
+    }
+  },
+  {
+    "patient_id": "0333",
+    "sag_region_coords": {
+      "LDB": {
+        "y": 0.5668,
+        "x": 0.5855
+      },
+      "Normal IVD": {
+        "y": 0.2216,
+        "x": 0.6215
+      },
+      "SS": {
+        "y": 0.5031,
+        "x": 0.6025
+      }
+    },
+    "levels": {
+      "L3-L4": {
+        "axial_region_coords": {
+          "IVD": {
+            "y": 0.4195,
+            "x": 0.5519
+          },
+          "Posterior Element": {
+            "y": 0.5904,
+            "x": 0.5654
+          },
+          "Thecal Sac": {
+            "y": 0.5241,
+            "x": 0.5552
+          },
+          "AAP": {
+            "y": 0.5178,
+            "x": 0.5379
+          }
+        },
+        "probs": {
+          "herniation": 0.1079,
+          "lss": 0.8438,
+          "bulge": 0.884
+        },
+        "preds": {
+          "herniation": 0,
+          "lss": 1,
+          "bulge": 1
+        }
+      },
+      "L4-L5": {
+        "axial_region_coords": {
+          "IVD": {
+            "y": 0.399,
+            "x": 0.5476
+          },
+          "Posterior Element": {
+            "y": 0.5471,
+            "x": 0.5969
+          },
+          "Thecal Sac": {
+            "y": 0.5127,
+            "x": 0.5561
+          },
+          "AAP": {
+            "y": 0.4977,
+            "x": 0.577
+          }
+        },
+        "probs": {
+          "herniation": 0.4202,
+          "lss": 0.9406,
+          "bulge": 0.951
+        },
+        "preds": {
+          "herniation": 0,
+          "lss": 1,
+          "bulge": 1
+        }
+      },
+      "L5-S1": {
+        "axial_region_coords": {
+          "IVD": {
+            "y": 0.408,
+            "x": 0.5487
+          },
+          "Posterior Element": {
+            "y": 0.5554,
+            "x": 0.5809
+          },
+          "Thecal Sac": {
+            "y": 0.5185,
+            "x": 0.5406
+          },
+          "AAP": {
+            "y": 0.5069,
+            "x": 0.5345
+          }
+        },
+        "probs": {
+          "herniation": 0.3447,
+          "lss": 0.0813,
+          "bulge": 0.4525
+        },
+        "preds": {
+          "herniation": 0,
+          "lss": 0,
+          "bulge": 1
+        }
+      }
+    }
+  },
+  {
+    "patient_id": "0264",
+    "sag_region_coords": {
+      "LDB": {
+        "y": 0.642,
+        "x": 0.6139
+      },
+      "Normal IVD": {
+        "y": 0.3604,
+        "x": 0.6495
+      },
+      "SS": {
+        "y": 0.4961,
+        "x": 0.6498
+      }
+    },
+    "levels": {
+      "L3-L4": {
+        "axial_region_coords": {
+          "IVD": {
+            "y": 0.4749,
+            "x": 0.5033
+          },
+          "Posterior Element": {
+            "y": 0.6404,
+            "x": 0.5062
+          },
+          "Thecal Sac": {
+            "y": 0.5649,
+            "x": 0.5025
+          },
+          "AAP": {
+            "y": 0.5516,
+            "x": 0.4991
+          }
+        },
+        "probs": {
+          "herniation": 0.0074,
+          "lss": 0.0037,
+          "bulge": 0.0898
+        },
+        "preds": {
+          "herniation": 0,
+          "lss": 0,
+          "bulge": 0
+        }
+      },
+      "L4-L5": {
+        "axial_region_coords": {
+          "IVD": {
+            "y": 0.4753,
+            "x": 0.4998
+          },
+          "Posterior Element": {
+            "y": 0.6236,
+            "x": 0.4819
+          },
+          "Thecal Sac": {
+            "y": 0.5465,
+            "x": 0.4959
+          },
+          "AAP": {
+            "y": 0.5507,
+            "x": 0.4826
+          }
+        },
+        "probs": {
+          "herniation": 0.4623,
+          "lss": 0.017,
+          "bulge": 0.6411
+        },
+        "preds": {
+          "herniation": 0,
+          "lss": 0,
+          "bulge": 1
+        }
+      },
+      "L5-S1": {
+        "axial_region_coords": {
+          "IVD": {
+            "y": 0.4786,
+            "x": 0.4975
+          },
+          "Posterior Element": {
+            "y": 0.6248,
+            "x": 0.5018
+          },
+          "Thecal Sac": {
+            "y": 0.5769,
+            "x": 0.4971
+          },
+          "AAP": {
+            "y": 0.5516,
+            "x": 0.4917
+          }
+        },
+        "probs": {
+          "herniation": 0.5166,
+          "lss": 0.0026,
+          "bulge": 0.4055
+        },
+        "preds": {
+          "herniation": 0,
+          "lss": 0,
+          "bulge": 1
+        }
+      }
+    }
+  },
+  {
+    "patient_id": "0123",
+    "sag_region_coords": {
+      "LDB": {
+        "y": 0.6219,
+        "x": 0.5688
+      },
+      "Normal IVD": {
+        "y": 0.1897,
+        "x": 0.6379
+      },
+      "SS": {
+        "y": 0.578,
+        "x": 0.5952
+      }
+    },
+    "levels": {
+      "L3-L4": {
+        "axial_region_coords": {
+          "IVD": {
+            "y": 0.4919,
+            "x": 0.5047
+          },
+          "Posterior Element": {
+            "y": 0.6419,
+            "x": 0.5033
+          },
+          "Thecal Sac": {
+            "y": 0.5835,
+            "x": 0.4985
+          },
+          "AAP": {
+            "y": 0.5677,
+            "x": 0.4958
+          }
+        },
+        "probs": {
+          "herniation": 0.0756,
+          "lss": 0.064,
+          "bulge": 0.3001
+        },
+        "preds": {
+          "herniation": 0,
+          "lss": 0,
+          "bulge": 0
+        }
+      },
+      "L4-L5": {
+        "axial_region_coords": {
+          "IVD": {
+            "y": 0.4656,
+            "x": 0.5093
+          },
+          "Posterior Element": {
+            "y": 0.6048,
+            "x": 0.5144
+          },
+          "Thecal Sac": {
+            "y": 0.5678,
+            "x": 0.4972
+          },
+          "AAP": {
+            "y": 0.5515,
+            "x": 0.4813
+          }
+        },
+        "probs": {
+          "herniation": 0.6284,
+          "lss": 0.5366,
+          "bulge": 0.8727
+        },
+        "preds": {
+          "herniation": 0,
+          "lss": 1,
+          "bulge": 1
+        }
+      },
+      "L5-S1": {
+        "axial_region_coords": {
+          "IVD": {
+            "y": 0.4647,
+            "x": 0.5158
+          },
+          "Posterior Element": {
+            "y": 0.6049,
+            "x": 0.5131
+          },
+          "Thecal Sac": {
+            "y": 0.567,
+            "x": 0.5132
+          },
+          "AAP": {
+            "y": 0.5467,
+            "x": 0.5063
+          }
+        },
+        "probs": {
+          "herniation": 0.1846,
+          "lss": 0.0229,
+          "bulge": 0.2505
+        },
+        "preds": {
+          "herniation": 0,
+          "lss": 0,
+          "bulge": 0
+        }
+      }
+    }
+  },
+  {
+    "patient_id": "0539",
+    "sag_region_coords": {
+      "LDB": {
+        "y": 0.7071,
+        "x": 0.5548
+      },
+      "Normal IVD": {
+        "y": 0.3405,
+        "x": 0.5532
+      },
+      "SS": {
+        "y": 0.6426,
+        "x": 0.5784
+      }
+    },
+    "levels": {
+      "L3-L4": {
+        "axial_region_coords": {
+          "IVD": {
+            "y": 0.4886,
+            "x": 0.5189
+          },
+          "Posterior Element": {
+            "y": 0.6317,
+            "x": 0.5175
+          },
+          "Thecal Sac": {
+            "y": 0.5721,
+            "x": 0.5111
+          },
+          "AAP": {
+            "y": 0.5543,
+            "x": 0.51
+          }
+        },
+        "probs": {
+          "herniation": 0.0036,
+          "lss": 0.0014,
+          "bulge": 0.0585
+        },
+        "preds": {
+          "herniation": 0,
+          "lss": 0,
+          "bulge": 0
+        }
+      },
+      "L4-L5": {
+        "axial_region_coords": {
+          "IVD": {
+            "y": 0.4698,
+            "x": 0.5353
+          },
+          "Posterior Element": {
+            "y": 0.6096,
+            "x": 0.5111
+          },
+          "Thecal Sac": {
+            "y": 0.5756,
+            "x": 0.5077
+          },
+          "AAP": {
+            "y": 0.5535,
+            "x": 0.5037
+          }
+        },
+        "probs": {
+          "herniation": 0.5601,
+          "lss": 0.0033,
+          "bulge": 0.5628
+        },
+        "preds": {
+          "herniation": 0,
+          "lss": 0,
+          "bulge": 1
+        }
+      },
+      "L5-S1": {
+        "axial_region_coords": {
+          "IVD": {
+            "y": 0.4845,
+            "x": 0.5049
+          },
+          "Posterior Element": {
+            "y": 0.6073,
+            "x": 0.5197
+          },
+          "Thecal Sac": {
+            "y": 0.5792,
+            "x": 0.5021
+          },
+          "AAP": {
+            "y": 0.5543,
+            "x": 0.5058
+          }
+        },
+        "probs": {
+          "herniation": 0.7288,
+          "lss": 0.0008,
+          "bulge": 0.4231
+        },
+        "preds": {
+          "herniation": 0,
+          "lss": 0,
+          "bulge": 1
+        }
+      }
+    }
+  },
+  {
+    "patient_id": "0474",
+    "sag_region_coords": {
+      "LDB": {
+        "y": 0.7375,
+        "x": 0.5363
+      },
+      "Normal IVD": {
+        "y": 0.311,
+        "x": 0.5407
+      },
+      "SS": {
+        "y": 0.6875,
+        "x": 0.5686
+      }
+    },
+    "levels": {
+      "L3-L4": {
+        "axial_region_coords": {
+          "IVD": {
+            "y": 0.4663,
+            "x": 0.5315
+          },
+          "Posterior Element": {
+            "y": 0.6136,
+            "x": 0.5144
+          },
+          "Thecal Sac": {
+            "y": 0.552,
+            "x": 0.5187
+          },
+          "AAP": {
+            "y": 0.5386,
+            "x": 0.511
+          }
+        },
+        "probs": {
+          "herniation": 0.061,
+          "lss": 0.0279,
+          "bulge": 0.2523
+        },
+        "preds": {
+          "herniation": 0,
+          "lss": 0,
+          "bulge": 0
+        }
+      },
+      "L4-L5": {
+        "axial_region_coords": {
+          "IVD": {
+            "y": 0.4605,
+            "x": 0.5257
+          },
+          "Posterior Element": {
+            "y": 0.5952,
+            "x": 0.5189
+          },
+          "Thecal Sac": {
+            "y": 0.5511,
+            "x": 0.5133
+          },
+          "AAP": {
+            "y": 0.5381,
+            "x": 0.5091
+          }
+        },
+        "probs": {
+          "herniation": 0.339,
+          "lss": 0.0738,
+          "bulge": 0.5972
+        },
+        "preds": {
+          "herniation": 0,
+          "lss": 0,
+          "bulge": 1
+        }
+      },
+      "L5-S1": {
+        "axial_region_coords": {
+          "IVD": {
+            "y": 0.4272,
+            "x": 0.507
+          },
+          "Posterior Element": {
+            "y": 0.5598,
+            "x": 0.5004
+          },
+          "Thecal Sac": {
+            "y": 0.5272,
+            "x": 0.5016
+          },
+          "AAP": {
+            "y": 0.5217,
+            "x": 0.5082
+          }
+        },
+        "probs": {
+          "herniation": 0.5691,
+          "lss": 0.0075,
+          "bulge": 0.3723
+        },
+        "preds": {
+          "herniation": 0,
+          "lss": 0,
+          "bulge": 0
+        }
+      }
+    }
+  },
+  {
+    "patient_id": "0214",
+    "sag_region_coords": {
+      "LDB": {
+        "y": 0.6798,
+        "x": 0.6003
+      },
+      "Normal IVD": {
+        "y": 0.2875,
+        "x": 0.623
+      },
+      "SS": {
+        "y": 0.6536,
+        "x": 0.6303
+      }
+    },
+    "levels": {
+      "L3-L4": {
+        "axial_region_coords": {
+          "IVD": {
+            "y": 0.457,
+            "x": 0.5049
+          },
+          "Posterior Element": {
+            "y": 0.5964,
+            "x": 0.4933
+          },
+          "Thecal Sac": {
+            "y": 0.5432,
+            "x": 0.4979
+          },
+          "AAP": {
+            "y": 0.5286,
+            "x": 0.5011
+          }
+        },
+        "probs": {
+          "herniation": 0.0378,
+          "lss": 0.005,
+          "bulge": 0.1743
+        },
+        "preds": {
+          "herniation": 0,
+          "lss": 0,
+          "bulge": 0
+        }
+      },
+      "L4-L5": {
+        "axial_region_coords": {
+          "IVD": {
+            "y": 0.4642,
+            "x": 0.5083
+          },
+          "Posterior Element": {
+            "y": 0.5875,
+            "x": 0.5025
+          },
+          "Thecal Sac": {
+            "y": 0.5572,
+            "x": 0.4971
+          },
+          "AAP": {
+            "y": 0.541,
+            "x": 0.4984
+          }
+        },
+        "probs": {
+          "herniation": 0.2711,
+          "lss": 0.0066,
+          "bulge": 0.4595
+        },
+        "preds": {
+          "herniation": 0,
+          "lss": 0,
+          "bulge": 1
+        }
+      },
+      "L5-S1": {
+        "axial_region_coords": {
+          "IVD": {
+            "y": 0.4581,
+            "x": 0.5104
+          },
+          "Posterior Element": {
+            "y": 0.5825,
+            "x": 0.5063
+          },
+          "Thecal Sac": {
+            "y": 0.5529,
+            "x": 0.4986
+          },
+          "AAP": {
+            "y": 0.5359,
+            "x": 0.4961
+          }
+        },
+        "probs": {
+          "herniation": 0.2323,
+          "lss": 0.0018,
+          "bulge": 0.2378
+        },
+        "preds": {
+          "herniation": 0,
+          "lss": 0,
+          "bulge": 0
+        }
+      }
+    }
+  },
+  {
+    "patient_id": "0037",
+    "sag_region_coords": {
+      "LDB": {
+        "y": 0.6938,
+        "x": 0.4985
+      },
+      "Normal IVD": {
+        "y": 0.3246,
+        "x": 0.5279
+      },
+      "SS": {
+        "y": 0.634,
+        "x": 0.5233
+      }
+    },
+    "levels": {
+      "L3-L4": {
+        "axial_region_coords": {
+          "IVD": {
+            "y": 0.4786,
+            "x": 0.5126
+          },
+          "Posterior Element": {
+            "y": 0.635,
+            "x": 0.5076
+          },
+          "Thecal Sac": {
+            "y": 0.5704,
+            "x": 0.5041
+          },
+          "AAP": {
+            "y": 0.5468,
+            "x": 0.5073
+          }
+        },
+        "probs": {
+          "herniation": 0.0151,
+          "lss": 0.0005,
+          "bulge": 0.1048
+        },
+        "preds": {
+          "herniation": 0,
+          "lss": 0,
+          "bulge": 0
+        }
+      },
+      "L4-L5": {
+        "axial_region_coords": {
+          "IVD": {
+            "y": 0.4703,
+            "x": 0.5065
+          },
+          "Posterior Element": {
+            "y": 0.6179,
+            "x": 0.504
+          },
+          "Thecal Sac": {
+            "y": 0.5709,
+            "x": 0.5002
+          },
+          "AAP": {
+            "y": 0.5421,
+            "x": 0.4991
+          }
+        },
+        "probs": {
+          "herniation": 0.2242,
+          "lss": 0.0008,
+          "bulge": 0.4329
+        },
+        "preds": {
+          "herniation": 0,
+          "lss": 0,
+          "bulge": 1
+        }
+      },
+      "L5-S1": {
+        "axial_region_coords": {
+          "IVD": {
+            "y": 0.5158,
+            "x": 0.4862
+          },
+          "Posterior Element": {
+            "y": 0.6599,
+            "x": 0.4596
+          },
+          "Thecal Sac": {
+            "y": 0.6094,
+            "x": 0.486
+          },
+          "AAP": {
+            "y": 0.5712,
+            "x": 0.4804
+          }
+        },
+        "probs": {
+          "herniation": 0.8709,
+          "lss": 0.0002,
+          "bulge": 0.4601
+        },
+        "preds": {
+          "herniation": 0,
+          "lss": 0,
+          "bulge": 1
+        }
+      }
+    }
+  },
+  {
+    "patient_id": "0314",
+    "sag_region_coords": {
+      "LDB": {
+        "y": 0.6928,
+        "x": 0.6109
+      },
+      "Normal IVD": {
+        "y": 0.2765,
+        "x": 0.6198
+      },
+      "SS": {
+        "y": 0.629,
+        "x": 0.625
+      }
+    },
+    "levels": {
+      "L3-L4": {
+        "axial_region_coords": {
+          "IVD": {
+            "y": 0.5158,
+            "x": 0.5098
+          },
+          "Posterior Element": {
+            "y": 0.6644,
+            "x": 0.503
+          },
+          "Thecal Sac": {
+            "y": 0.6085,
+            "x": 0.5023
+          },
+          "AAP": {
+            "y": 0.5836,
+            "x": 0.4989
+          }
+        },
+        "probs": {
+          "herniation": 0.0562,
+          "lss": 0.0084,
+          "bulge": 0.2126
+        },
+        "preds": {
+          "herniation": 0,
+          "lss": 0,
+          "bulge": 0
+        }
+      },
+      "L4-L5": {
+        "axial_region_coords": {
+          "IVD": {
+            "y": 0.5243,
+            "x": 0.5082
+          },
+          "Posterior Element": {
+            "y": 0.655,
+            "x": 0.4975
+          },
+          "Thecal Sac": {
+            "y": 0.6132,
+            "x": 0.5012
+          },
+          "AAP": {
+            "y": 0.5929,
+            "x": 0.4918
+          }
+        },
+        "probs": {
+          "herniation": 0.6354,
+          "lss": 0.0258,
+          "bulge": 0.7014
+        },
+        "preds": {
+          "herniation": 0,
+          "lss": 0,
+          "bulge": 1
+        }
+      },
+      "L5-S1": {
+        "axial_region_coords": {
+          "IVD": {
+            "y": 0.4965,
+            "x": 0.5101
+          },
+          "Posterior Element": {
+            "y": 0.6336,
+            "x": 0.5096
+          },
+          "Thecal Sac": {
+            "y": 0.5912,
+            "x": 0.503
+          },
+          "AAP": {
+            "y": 0.5636,
+            "x": 0.5037
+          }
+        },
+        "probs": {
+          "herniation": 0.6067,
+          "lss": 0.0035,
+          "bulge": 0.4282
+        },
+        "preds": {
+          "herniation": 0,
+          "lss": 0,
+          "bulge": 1
+        }
+      }
+    }
+  },
+  {
+    "patient_id": "0347",
+    "sag_region_coords": {
+      "LDB": {
+        "y": 0.6778,
+        "x": 0.6329
+      },
+      "Normal IVD": {
+        "y": 0.2952,
+        "x": 0.6478
+      },
+      "SS": {
+        "y": 0.606,
+        "x": 0.6474
+      }
+    },
+    "levels": {
+      "L3-L4": {
+        "axial_region_coords": {
+          "IVD": {
+            "y": 0.4925,
+            "x": 0.5091
+          },
+          "Posterior Element": {
+            "y": 0.6439,
+            "x": 0.5101
+          },
+          "Thecal Sac": {
+            "y": 0.5849,
+            "x": 0.507
+          },
+          "AAP": {
+            "y": 0.5648,
+            "x": 0.5024
+          }
+        },
+        "probs": {
+          "herniation": 0.1457,
+          "lss": 0.411,
+          "bulge": 0.6735
+        },
+        "preds": {
+          "herniation": 0,
+          "lss": 1,
+          "bulge": 1
+        }
+      },
+      "L4-L5": {
+        "axial_region_coords": {
+          "IVD": {
+            "y": 0.4803,
+            "x": 0.5022
+          },
+          "Posterior Element": {
+            "y": 0.6195,
+            "x": 0.4991
+          },
+          "Thecal Sac": {
+            "y": 0.5755,
+            "x": 0.5005
+          },
+          "AAP": {
+            "y": 0.5555,
+            "x": 0.4777
+          }
+        },
+        "probs": {
+          "herniation": 0.6448,
+          "lss": 0.8646,
+          "bulge": 0.9384
+        },
+        "preds": {
+          "herniation": 1,
+          "lss": 1,
+          "bulge": 1
+        }
+      },
+      "L5-S1": {
+        "axial_region_coords": {
+          "IVD": {
+            "y": 0.492,
+            "x": 0.4715
+          },
+          "Posterior Element": {
+            "y": 0.6208,
+            "x": 0.497
+          },
+          "Thecal Sac": {
+            "y": 0.5765,
+            "x": 0.4959
+          },
+          "AAP": {
+            "y": 0.5563,
+            "x": 0.4868
+          }
+        },
+        "probs": {
+          "herniation": 0.5037,
+          "lss": 0.044,
+          "bulge": 0.4091
+        },
+        "preds": {
+          "herniation": 0,
+          "lss": 0,
+          "bulge": 1
+        }
+      }
+    }
+  },
+  {
+    "patient_id": "0510",
+    "sag_region_coords": {
+      "LDB": {
+        "y": 0.7113,
+        "x": 0.5203
+      },
+      "Normal IVD": {
+        "y": 0.2994,
+        "x": 0.596
+      },
+      "SS": {
+        "y": 0.66,
+        "x": 0.566
+      }
+    },
+    "levels": {
+      "L3-L4": {
+        "axial_region_coords": {
+          "IVD": {
+            "y": 0.45,
+            "x": 0.5231
+          },
+          "Posterior Element": {
+            "y": 0.5859,
+            "x": 0.5135
+          },
+          "Thecal Sac": {
+            "y": 0.5497,
+            "x": 0.5153
+          },
+          "AAP": {
+            "y": 0.5415,
+            "x": 0.5089
+          }
+        },
+        "probs": {
+          "herniation": 0.0258,
+          "lss": 0.002,
+          "bulge": 0.1397
+        },
+        "preds": {
+          "herniation": 0,
+          "lss": 0,
+          "bulge": 0
+        }
+      },
+      "L4-L5": {
+        "axial_region_coords": {
+          "IVD": {
+            "y": 0.4217,
+            "x": 0.5101
+          },
+          "Posterior Element": {
+            "y": 0.5524,
+            "x": 0.5147
+          },
+          "Thecal Sac": {
+            "y": 0.5289,
+            "x": 0.5041
+          },
+          "AAP": {
+            "y": 0.5225,
+            "x": 0.4947
+          }
+        },
+        "probs": {
+          "herniation": 0.4564,
+          "lss": 0.0036,
+          "bulge": 0.5655
+        },
+        "preds": {
+          "herniation": 0,
+          "lss": 0,
+          "bulge": 1
+        }
+      },
+      "L5-S1": {
+        "axial_region_coords": {
+          "IVD": {
+            "y": 0.459,
+            "x": 0.4955
+          },
+          "Posterior Element": {
+            "y": 0.5778,
+            "x": 0.513
+          },
+          "Thecal Sac": {
+            "y": 0.5594,
+            "x": 0.4948
+          },
+          "AAP": {
+            "y": 0.5481,
+            "x": 0.5073
+          }
+        },
+        "probs": {
+          "herniation": 0.2456,
+          "lss": 0.0008,
+          "bulge": 0.2425
+        },
+        "preds": {
+          "herniation": 0,
+          "lss": 0,
+          "bulge": 0
+        }
+      }
+    }
+  },
+  {
+    "patient_id": "0038",
+    "sag_region_coords": {
+      "LDB": {
+        "y": 0.5638,
+        "x": 0.5197
+      },
+      "Normal IVD": {
+        "y": 0.1376,
+        "x": 0.5575
+      },
+      "SS": {
+        "y": 0.545,
+        "x": 0.5609
+      }
+    },
+    "levels": {
+      "L3-L4": {
+        "axial_region_coords": {
+          "IVD": {
+            "y": 0.4997,
+            "x": 0.5185
+          },
+          "Posterior Element": {
+            "y": 0.6481,
+            "x": 0.4999
+          },
+          "Thecal Sac": {
+            "y": 0.593,
+            "x": 0.5065
+          },
+          "AAP": {
+            "y": 0.5629,
+            "x": 0.5042
+          }
+        },
+        "probs": {
+          "herniation": 0.3348,
+          "lss": 0.003,
+          "bulge": 0.3169
+        },
+        "preds": {
+          "herniation": 0,
+          "lss": 0,
+          "bulge": 1
+        }
+      },
+      "L4-L5": {
+        "axial_region_coords": {
+          "IVD": {
+            "y": 0.482,
+            "x": 0.5121
+          },
+          "Posterior Element": {
+            "y": 0.6303,
+            "x": 0.4928
+          },
+          "Thecal Sac": {
+            "y": 0.59,
+            "x": 0.5074
+          },
+          "AAP": {
+            "y": 0.5596,
+            "x": 0.4945
+          }
+        },
+        "probs": {
+          "herniation": 0.8634,
+          "lss": 0.0064,
+          "bulge": 0.7092
+        },
+        "preds": {
+          "herniation": 1,
+          "lss": 0,
+          "bulge": 1
+        }
+      },
+      "L5-S1": {
+        "axial_region_coords": {
+          "IVD": {
+            "y": 0.4858,
+            "x": 0.4953
+          },
+          "Posterior Element": {
+            "y": 0.6278,
+            "x": 0.4975
+          },
+          "Thecal Sac": {
+            "y": 0.5954,
+            "x": 0.4972
+          },
+          "AAP": {
+            "y": 0.5629,
+            "x": 0.4941
+          }
+        },
+        "probs": {
+          "herniation": 0.9113,
+          "lss": 0.0011,
+          "bulge": 0.5388
+        },
+        "preds": {
+          "herniation": 1,
+          "lss": 0,
+          "bulge": 1
+        }
+      }
+    }
+  },
+  {
+    "patient_id": "0368",
+    "sag_region_coords": {
+      "LDB": {
+        "y": 0.6973,
+        "x": 0.5854
+      },
+      "Normal IVD": {
+        "y": 0.1386,
+        "x": 0.6367
+      },
+      "SS": {
+        "y": 0.6606,
+        "x": 0.6154
+      }
+    },
+    "levels": {
+      "L3-L4": {
+        "axial_region_coords": {
+          "IVD": {
+            "y": 0.5031,
+            "x": 0.4979
+          },
+          "Posterior Element": {
+            "y": 0.6404,
+            "x": 0.5
+          },
+          "Thecal Sac": {
+            "y": 0.5968,
+            "x": 0.4985
+          },
+          "AAP": {
+            "y": 0.5749,
+            "x": 0.4989
+          }
+        },
+        "probs": {
+          "herniation": 0.2172,
+          "lss": 0.0096,
+          "bulge": 0.3092
+        },
+        "preds": {
+          "herniation": 0,
+          "lss": 0,
+          "bulge": 0
+        }
+      },
+      "L4-L5": {
+        "axial_region_coords": {
+          "IVD": {
+            "y": 0.4715,
+            "x": 0.5079
+          },
+          "Posterior Element": {
+            "y": 0.6088,
+            "x": 0.5157
+          },
+          "Thecal Sac": {
+            "y": 0.5726,
+            "x": 0.5102
+          },
+          "AAP": {
+            "y": 0.5514,
+            "x": 0.5254
+          }
+        },
+        "probs": {
+          "herniation": 0.7877,
+          "lss": 0.0243,
+          "bulge": 0.7055
+        },
+        "preds": {
+          "herniation": 1,
+          "lss": 0,
+          "bulge": 1
+        }
+      },
+      "L5-S1": {
+        "axial_region_coords": {
+          "IVD": {
+            "y": 0.4449,
+            "x": 0.5036
+          },
+          "Posterior Element": {
+            "y": 0.5841,
+            "x": 0.5182
+          },
+          "Thecal Sac": {
+            "y": 0.5472,
+            "x": 0.513
+          },
+          "AAP": {
+            "y": 0.5288,
+            "x": 0.5027
+          }
+        },
+        "probs": {
+          "herniation": 0.5429,
+          "lss": 0.0031,
+          "bulge": 0.3654
+        },
+        "preds": {
+          "herniation": 0,
+          "lss": 0,
+          "bulge": 0
+        }
+      }
+    }
+  },
+  {
+    "patient_id": "0200",
+    "sag_region_coords": {
+      "LDB": {
+        "y": 0.5728,
+        "x": 0.6352
+      },
+      "Normal IVD": {
+        "y": 0.124,
+        "x": 0.6744
+      },
+      "SS": {
+        "y": 0.5314,
+        "x": 0.631
+      }
+    },
+    "levels": {
+      "L3-L4": {
+        "axial_region_coords": {
+          "IVD": {
+            "y": 0.5097,
+            "x": 0.5181
+          },
+          "Posterior Element": {
+            "y": 0.6504,
+            "x": 0.483
+          },
+          "Thecal Sac": {
+            "y": 0.5928,
+            "x": 0.5095
+          },
+          "AAP": {
+            "y": 0.5772,
+            "x": 0.4985
+          }
+        },
+        "probs": {
+          "herniation": 0.2178,
+          "lss": 0.0658,
+          "bulge": 0.4975
+        },
+        "preds": {
+          "herniation": 0,
+          "lss": 0,
+          "bulge": 1
+        }
+      },
+      "L4-L5": {
+        "axial_region_coords": {
+          "IVD": {
+            "y": 0.4957,
+            "x": 0.5135
+          },
+          "Posterior Element": {
+            "y": 0.6336,
+            "x": 0.4976
+          },
+          "Thecal Sac": {
+            "y": 0.5855,
+            "x": 0.5048
+          },
+          "AAP": {
+            "y": 0.5634,
+            "x": 0.5054
+          }
+        },
+        "probs": {
+          "herniation": 0.6912,
+          "lss": 0.1454,
+          "bulge": 0.7822
+        },
+        "preds": {
+          "herniation": 1,
+          "lss": 0,
+          "bulge": 1
+        }
+      },
+      "L5-S1": {
+        "axial_region_coords": {
+          "IVD": {
+            "y": 0.4939,
+            "x": 0.5068
+          },
+          "Posterior Element": {
+            "y": 0.6219,
+            "x": 0.5057
+          },
+          "Thecal Sac": {
+            "y": 0.5803,
+            "x": 0.4944
+          },
+          "AAP": {
+            "y": 0.5534,
+            "x": 0.4868
+          }
+        },
+        "probs": {
+          "herniation": 0.8354,
+          "lss": 0.0109,
+          "bulge": 0.508
+        },
+        "preds": {
+          "herniation": 0,
+          "lss": 0,
+          "bulge": 1
+        }
+      }
+    }
+  },
+  {
+    "patient_id": "0055",
+    "sag_region_coords": {
+      "LDB": {
+        "y": 0.6778,
+        "x": 0.5097
+      },
+      "Normal IVD": {
+        "y": 0.4236,
+        "x": 0.5056
+      },
+      "SS": {
+        "y": 0.6697,
+        "x": 0.5481
+      }
+    },
+    "levels": {
+      "L3-L4": {
+        "axial_region_coords": {
+          "IVD": {
+            "y": 0.505,
+            "x": 0.533
+          },
+          "Posterior Element": {
+            "y": 0.6537,
+            "x": 0.535
+          },
+          "Thecal Sac": {
+            "y": 0.5909,
+            "x": 0.5293
+          },
+          "AAP": {
+            "y": 0.5599,
+            "x": 0.5253
+          }
+        },
+        "probs": {
+          "herniation": 0.029,
+          "lss": 0.0029,
+          "bulge": 0.1452
+        },
+        "preds": {
+          "herniation": 0,
+          "lss": 0,
+          "bulge": 0
+        }
+      },
+      "L4-L5": {
+        "axial_region_coords": {
+          "IVD": {
+            "y": 0.501,
+            "x": 0.5311
+          },
+          "Posterior Element": {
+            "y": 0.6469,
+            "x": 0.5369
+          },
+          "Thecal Sac": {
+            "y": 0.5945,
+            "x": 0.5315
+          },
+          "AAP": {
+            "y": 0.552,
+            "x": 0.526
+          }
+        },
+        "probs": {
+          "herniation": 0.8542,
+          "lss": 0.0074,
+          "bulge": 0.7101
+        },
+        "preds": {
+          "herniation": 1,
+          "lss": 0,
+          "bulge": 1
+        }
+      },
+      "L5-S1": {
+        "axial_region_coords": {
+          "IVD": {
+            "y": 0.5067,
+            "x": 0.5454
+          },
+          "Posterior Element": {
+            "y": 0.6474,
+            "x": 0.5517
+          },
+          "Thecal Sac": {
+            "y": 0.5911,
+            "x": 0.5399
+          },
+          "AAP": {
+            "y": 0.5613,
+            "x": 0.5311
+          }
+        },
+        "probs": {
+          "herniation": 0.4212,
+          "lss": 0.0011,
+          "bulge": 0.312
+        },
+        "preds": {
+          "herniation": 0,
+          "lss": 0,
+          "bulge": 0
+        }
+      }
+    }
+  },
+  {
+    "patient_id": "0007",
+    "sag_region_coords": {
+      "LDB": {
+        "y": 0.664,
+        "x": 0.5983
+      },
+      "Normal IVD": {
+        "y": 0.2379,
+        "x": 0.6535
+      },
+      "SS": {
+        "y": 0.5933,
+        "x": 0.6237
+      }
+    },
+    "levels": {
+      "L3-L4": {
+        "axial_region_coords": {
+          "IVD": {
+            "y": 0.4932,
+            "x": 0.485
+          },
+          "Posterior Element": {
+            "y": 0.6382,
+            "x": 0.4917
+          },
+          "Thecal Sac": {
+            "y": 0.5781,
+            "x": 0.4867
+          },
+          "AAP": {
+            "y": 0.5593,
+            "x": 0.4866
+          }
+        },
+        "probs": {
+          "herniation": 0.097,
+          "lss": 0.4846,
+          "bulge": 0.6934
+        },
+        "preds": {
+          "herniation": 0,
+          "lss": 1,
+          "bulge": 1
+        }
+      },
+      "L4-L5": {
+        "axial_region_coords": {
+          "IVD": {
+            "y": 0.5037,
+            "x": 0.4721
+          },
+          "Posterior Element": {
+            "y": 0.6366,
+            "x": 0.4906
+          },
+          "Thecal Sac": {
+            "y": 0.599,
+            "x": 0.4867
+          },
+          "AAP": {
+            "y": 0.5721,
+            "x": 0.4892
+          }
+        },
+        "probs": {
+          "herniation": 0.285,
+          "lss": 0.8874,
+          "bulge": 0.9167
+        },
+        "preds": {
+          "herniation": 0,
+          "lss": 1,
+          "bulge": 1
+        }
+      },
+      "L5-S1": {
+        "axial_region_coords": {
+          "IVD": {
+            "y": 0.5076,
+            "x": 0.4759
+          },
+          "Posterior Element": {
+            "y": 0.6379,
+            "x": 0.4952
+          },
+          "Thecal Sac": {
+            "y": 0.6016,
+            "x": 0.4855
+          },
+          "AAP": {
+            "y": 0.5648,
+            "x": 0.4876
+          }
+        },
+        "probs": {
+          "herniation": 0.382,
+          "lss": 0.0755,
+          "bulge": 0.4708
+        },
+        "preds": {
+          "herniation": 0,
+          "lss": 0,
+          "bulge": 1
+        }
+      }
+    }
+  },
+  {
+    "patient_id": "0115",
+    "sag_region_coords": {
+      "LDB": {
+        "y": 0.6522,
+        "x": 0.5889
+      },
+      "Normal IVD": {
+        "y": 0.1983,
+        "x": 0.6537
+      },
+      "SS": {
+        "y": 0.5945,
+        "x": 0.6107
+      }
+    },
+    "levels": {
+      "L3-L4": {
+        "axial_region_coords": {
+          "IVD": {
+            "y": 0.5042,
+            "x": 0.5001
+          },
+          "Posterior Element": {
+            "y": 0.6566,
+            "x": 0.4955
+          },
+          "Thecal Sac": {
+            "y": 0.5951,
+            "x": 0.4982
+          },
+          "AAP": {
+            "y": 0.5754,
+            "x": 0.4851
+          }
+        },
+        "probs": {
+          "herniation": 0.1317,
+          "lss": 0.0251,
+          "bulge": 0.2903
+        },
+        "preds": {
+          "herniation": 0,
+          "lss": 0,
+          "bulge": 0
+        }
+      },
+      "L4-L5": {
+        "axial_region_coords": {
+          "IVD": {
+            "y": 0.5072,
+            "x": 0.509
+          },
+          "Posterior Element": {
+            "y": 0.6553,
+            "x": 0.5007
+          },
+          "Thecal Sac": {
+            "y": 0.5946,
+            "x": 0.501
+          },
+          "AAP": {
+            "y": 0.5754,
+            "x": 0.4973
+          }
+        },
+        "probs": {
+          "herniation": 0.7036,
+          "lss": 0.0764,
+          "bulge": 0.7167
+        },
+        "preds": {
+          "herniation": 1,
+          "lss": 0,
+          "bulge": 1
+        }
+      },
+      "L5-S1": {
+        "axial_region_coords": {
+          "IVD": {
+            "y": 0.5196,
+            "x": 0.4989
+          },
+          "Posterior Element": {
+            "y": 0.6668,
+            "x": 0.4884
+          },
+          "Thecal Sac": {
+            "y": 0.6065,
+            "x": 0.4952
+          },
+          "AAP": {
+            "y": 0.5835,
+            "x": 0.4916
+          }
+        },
+        "probs": {
+          "herniation": 0.3457,
+          "lss": 0.0084,
+          "bulge": 0.3109
+        },
+        "preds": {
+          "herniation": 0,
+          "lss": 0,
+          "bulge": 0
+        }
+      }
+    }
+  },
+  {
+    "patient_id": "0193",
+    "sag_region_coords": {
+      "LDB": {
+        "y": 0.5686,
+        "x": 0.4921
+      },
+      "Normal IVD": {
+        "y": 0.374,
+        "x": 0.4795
+      },
+      "SS": {
+        "y": 0.4823,
+        "x": 0.5463
+      }
+    },
+    "levels": {
+      "L3-L4": {
+        "axial_region_coords": {
+          "IVD": {
+            "y": 0.5132,
+            "x": 0.5259
+          },
+          "Posterior Element": {
+            "y": 0.6693,
+            "x": 0.5181
+          },
+          "Thecal Sac": {
+            "y": 0.6162,
+            "x": 0.5186
+          },
+          "AAP": {
+            "y": 0.5879,
+            "x": 0.516
+          }
+        },
+        "probs": {
+          "herniation": 0.0628,
+          "lss": 0.3453,
+          "bulge": 0.6751
+        },
+        "preds": {
+          "herniation": 0,
+          "lss": 1,
+          "bulge": 1
+        }
+      },
+      "L4-L5": {
+        "axial_region_coords": {
+          "IVD": {
+            "y": 0.5128,
+            "x": 0.5172
+          },
+          "Posterior Element": {
+            "y": 0.6371,
+            "x": 0.4917
+          },
+          "Thecal Sac": {
+            "y": 0.6174,
+            "x": 0.5031
+          },
+          "AAP": {
+            "y": 0.5847,
+            "x": 0.49
+          }
+        },
+        "probs": {
+          "herniation": 0.5359,
+          "lss": 0.7992,
+          "bulge": 0.9282
+        },
+        "preds": {
+          "herniation": 0,
+          "lss": 1,
+          "bulge": 1
+        }
+      },
+      "L5-S1": {
+        "axial_region_coords": {
+          "IVD": {
+            "y": 0.5097,
+            "x": 0.5169
+          },
+          "Posterior Element": {
+            "y": 0.6393,
+            "x": 0.5202
+          },
+          "Thecal Sac": {
+            "y": 0.6003,
+            "x": 0.506
+          },
+          "AAP": {
+            "y": 0.57,
+            "x": 0.5115
+          }
+        },
+        "probs": {
+          "herniation": 0.3886,
+          "lss": 0.0305,
+          "bulge": 0.3551
+        },
+        "preds": {
+          "herniation": 0,
+          "lss": 0,
+          "bulge": 0
+        }
+      }
+    }
+  },
+  {
+    "patient_id": "0155",
+    "sag_region_coords": {
+      "LDB": {
+        "y": 0.5054,
+        "x": 0.6335
+      },
+      "Normal IVD": {
+        "y": 0.2516,
+        "x": 0.6868
+      },
+      "SS": {
+        "y": 0.4779,
+        "x": 0.6362
+      }
+    },
+    "levels": {
+      "L3-L4": {
+        "axial_region_coords": {
+          "IVD": {
+            "y": 0.4818,
+            "x": 0.5106
+          },
+          "Posterior Element": {
+            "y": 0.6402,
+            "x": 0.5064
+          },
+          "Thecal Sac": {
+            "y": 0.5845,
+            "x": 0.5034
+          },
+          "AAP": {
+            "y": 0.5714,
+            "x": 0.5052
+          }
+        },
+        "probs": {
+          "herniation": 0.2542,
+          "lss": 0.5664,
+          "bulge": 0.8135
+        },
+        "preds": {
+          "herniation": 0,
+          "lss": 1,
+          "bulge": 1
+        }
+      },
+      "L4-L5": {
+        "axial_region_coords": {
+          "IVD": {
+            "y": 0.4633,
+            "x": 0.4913
+          },
+          "Posterior Element": {
+            "y": 0.6028,
+            "x": 0.5075
+          },
+          "Thecal Sac": {
+            "y": 0.56,
+            "x": 0.5011
+          },
+          "AAP": {
+            "y": 0.5459,
+            "x": 0.4953
+          }
+        },
+        "probs": {
+          "herniation": 0.6695,
+          "lss": 0.7611,
+          "bulge": 0.9276
+        },
+        "preds": {
+          "herniation": 1,
+          "lss": 1,
+          "bulge": 1
+        }
+      },
+      "L5-S1": {
+        "axial_region_coords": {
+          "IVD": {
+            "y": 0.4779,
+            "x": 0.4986
+          },
+          "Posterior Element": {
+            "y": 0.6101,
+            "x": 0.5031
+          },
+          "Thecal Sac": {
+            "y": 0.5682,
+            "x": 0.5015
+          },
+          "AAP": {
+            "y": 0.5422,
+            "x": 0.5
+          }
+        },
+        "probs": {
+          "herniation": 0.7226,
+          "lss": 0.0364,
+          "bulge": 0.505
+        },
+        "preds": {
+          "herniation": 0,
+          "lss": 0,
+          "bulge": 1
+        }
+      }
+    }
+  },
+  {
+    "patient_id": "0561",
+    "sag_region_coords": {
+      "LDB": {
+        "y": 0.6851,
+        "x": 0.5623
+      },
+      "Normal IVD": {
+        "y": 0.3079,
+        "x": 0.583
+      },
+      "SS": {
+        "y": 0.6211,
+        "x": 0.5883
+      }
+    },
+    "levels": {
+      "L3-L4": {
+        "axial_region_coords": {
+          "IVD": {
+            "y": 0.4779,
+            "x": 0.5053
+          },
+          "Posterior Element": {
+            "y": 0.6295,
+            "x": 0.5139
+          },
+          "Thecal Sac": {
+            "y": 0.5605,
+            "x": 0.5037
+          },
+          "AAP": {
+            "y": 0.5401,
+            "x": 0.4995
+          }
+        },
+        "probs": {
+          "herniation": 0.0595,
+          "lss": 0.0013,
+          "bulge": 0.1684
+        },
+        "preds": {
+          "herniation": 0,
+          "lss": 0,
+          "bulge": 0
+        }
+      },
+      "L4-L5": {
+        "axial_region_coords": {
+          "IVD": {
+            "y": 0.4673,
+            "x": 0.5155
+          },
+          "Posterior Element": {
+            "y": 0.6015,
+            "x": 0.5199
+          },
+          "Thecal Sac": {
+            "y": 0.5541,
+            "x": 0.5115
+          },
+          "AAP": {
+            "y": 0.5339,
+            "x": 0.501
+          }
+        },
+        "probs": {
+          "herniation": 0.661,
+          "lss": 0.002,
+          "bulge": 0.591
+        },
+        "preds": {
+          "herniation": 1,
+          "lss": 0,
+          "bulge": 1
+        }
+      },
+      "L5-S1": {
+        "axial_region_coords": {
+          "IVD": {
+            "y": 0.45,
+            "x": 0.5214
+          },
+          "Posterior Element": {
+            "y": 0.5812,
+            "x": 0.5117
+          },
+          "Thecal Sac": {
+            "y": 0.5461,
+            "x": 0.5156
+          },
+          "AAP": {
+            "y": 0.5279,
+            "x": 0.5107
+          }
+        },
+        "probs": {
+          "herniation": 0.8033,
+          "lss": 0.0005,
+          "bulge": 0.4638
+        },
+        "preds": {
+          "herniation": 0,
+          "lss": 0,
+          "bulge": 1
+        }
+      }
+    }
+  },
+  {
+    "patient_id": "0044",
+    "sag_region_coords": {
+      "LDB": {
+        "y": 0.743,
+        "x": 0.5205
+      },
+      "Normal IVD": {
+        "y": 0.3229,
+        "x": 0.5314
+      },
+      "SS": {
+        "y": 0.6631,
+        "x": 0.5591
+      }
+    },
+    "levels": {
+      "L3-L4": {
+        "axial_region_coords": {
+          "IVD": {
+            "y": 0.4265,
+            "x": 0.5025
+          },
+          "Posterior Element": {
+            "y": 0.5744,
+            "x": 0.5104
+          },
+          "Thecal Sac": {
+            "y": 0.5221,
+            "x": 0.5076
+          },
+          "AAP": {
+            "y": 0.5133,
+            "x": 0.5059
+          }
+        },
+        "probs": {
+          "herniation": 0.021,
+          "lss": 0.001,
+          "bulge": 0.1102
+        },
+        "preds": {
+          "herniation": 0,
+          "lss": 0,
+          "bulge": 0
+        }
+      },
+      "L4-L5": {
+        "axial_region_coords": {
+          "IVD": {
+            "y": 0.4153,
+            "x": 0.5063
+          },
+          "Posterior Element": {
+            "y": 0.5713,
+            "x": 0.4959
+          },
+          "Thecal Sac": {
+            "y": 0.5231,
+            "x": 0.5088
+          },
+          "AAP": {
+            "y": 0.5129,
+            "x": 0.4869
+          }
+        },
+        "probs": {
+          "herniation": 0.6215,
+          "lss": 0.0018,
+          "bulge": 0.568
+        },
+        "preds": {
+          "herniation": 0,
+          "lss": 0,
+          "bulge": 1
+        }
+      },
+      "L5-S1": {
+        "axial_region_coords": {
+          "IVD": {
+            "y": 0.4162,
+            "x": 0.5139
+          },
+          "Posterior Element": {
+            "y": 0.5311,
+            "x": 0.5344
+          },
+          "Thecal Sac": {
+            "y": 0.5238,
+            "x": 0.5143
+          },
+          "AAP": {
+            "y": 0.5,
+            "x": 0.5146
+          }
+        },
+        "probs": {
+          "herniation": 0.9583,
+          "lss": 0.0004,
+          "bulge": 0.5706
+        },
+        "preds": {
+          "herniation": 1,
+          "lss": 0,
+          "bulge": 1
+        }
+      }
+    }
+  },
+  {
+    "patient_id": "0405",
+    "sag_region_coords": {
+      "LDB": {
+        "y": 0.6248,
+        "x": 0.5902
+      },
+      "Normal IVD": {
+        "y": 0.2272,
+        "x": 0.6638
+      },
+      "SS": {
+        "y": 0.5569,
+        "x": 0.6165
+      }
+    },
+    "levels": {
+      "L3-L4": {
+        "axial_region_coords": {
+          "IVD": {
+            "y": 0.4939,
+            "x": 0.4848
+          },
+          "Posterior Element": {
+            "y": 0.6452,
+            "x": 0.4782
+          },
+          "Thecal Sac": {
+            "y": 0.6061,
+            "x": 0.492
+          },
+          "AAP": {
+            "y": 0.5927,
+            "x": 0.4961
+          }
+        },
+        "probs": {
+          "herniation": 0.1578,
+          "lss": 0.0142,
+          "bulge": 0.3337
+        },
+        "preds": {
+          "herniation": 0,
+          "lss": 0,
+          "bulge": 1
+        }
+      },
+      "L4-L5": {
+        "axial_region_coords": {
+          "IVD": {
+            "y": 0.4996,
+            "x": 0.4827
+          },
+          "Posterior Element": {
+            "y": 0.6421,
+            "x": 0.4775
+          },
+          "Thecal Sac": {
+            "y": 0.5994,
+            "x": 0.4866
+          },
+          "AAP": {
+            "y": 0.5822,
+            "x": 0.4807
+          }
+        },
+        "probs": {
+          "herniation": 0.2754,
+          "lss": 0.0158,
+          "bulge": 0.4626
+        },
+        "preds": {
+          "herniation": 0,
+          "lss": 0,
+          "bulge": 1
+        }
+      },
+      "L5-S1": {
+        "axial_region_coords": {
+          "IVD": {
+            "y": 0.5101,
+            "x": 0.5256
+          },
+          "Posterior Element": {
+            "y": 0.6096,
+            "x": 0.4889
+          },
+          "Thecal Sac": {
+            "y": 0.5837,
+            "x": 0.4923
+          },
+          "AAP": {
+            "y": 0.5588,
+            "x": 0.4953
+          }
+        },
+        "probs": {
+          "herniation": 0.7206,
+          "lss": 0.0043,
+          "bulge": 0.4785
+        },
+        "preds": {
+          "herniation": 0,
+          "lss": 0,
+          "bulge": 1
+        }
+      }
+    }
+  },
+  {
+    "patient_id": "0024",
+    "sag_region_coords": {
+      "LDB": {
+        "y": 0.742,
+        "x": 0.5613
+      },
+      "Normal IVD": {
+        "y": 0.2905,
+        "x": 0.6036
+      },
+      "SS": {
+        "y": 0.6934,
+        "x": 0.5952
+      }
+    },
+    "levels": {
+      "L3-L4": {
+        "axial_region_coords": {
+          "IVD": {
+            "y": 0.4765,
+            "x": 0.5161
+          },
+          "Posterior Element": {
+            "y": 0.6189,
+            "x": 0.5038
+          },
+          "Thecal Sac": {
+            "y": 0.5615,
+            "x": 0.5062
+          },
+          "AAP": {
+            "y": 0.5388,
+            "x": 0.5042
+          }
+        },
+        "probs": {
+          "herniation": 0.1658,
+          "lss": 0.0024,
+          "bulge": 0.2382
+        },
+        "preds": {
+          "herniation": 0,
+          "lss": 0,
+          "bulge": 0
+        }
+      },
+      "L4-L5": {
+        "axial_region_coords": {
+          "IVD": {
+            "y": 0.5037,
+            "x": 0.5107
+          },
+          "Posterior Element": {
+            "y": 0.644,
+            "x": 0.5092
+          },
+          "Thecal Sac": {
+            "y": 0.5882,
+            "x": 0.5059
+          },
+          "AAP": {
+            "y": 0.5611,
+            "x": 0.504
+          }
+        },
+        "probs": {
+          "herniation": 0.4248,
+          "lss": 0.0035,
+          "bulge": 0.4902
+        },
+        "preds": {
+          "herniation": 0,
+          "lss": 0,
+          "bulge": 1
+        }
+      },
+      "L5-S1": {
+        "axial_region_coords": {
+          "IVD": {
+            "y": 0.4419,
+            "x": 0.5002
+          },
+          "Posterior Element": {
+            "y": 0.5746,
+            "x": 0.4982
+          },
+          "Thecal Sac": {
+            "y": 0.5368,
+            "x": 0.4982
+          },
+          "AAP": {
+            "y": 0.5167,
+            "x": 0.5007
+          }
+        },
+        "probs": {
+          "herniation": 0.8512,
+          "lss": 0.0008,
+          "bulge": 0.4634
+        },
+        "preds": {
+          "herniation": 0,
+          "lss": 0,
+          "bulge": 1
+        }
+      }
+    }
+  },
+  {
+    "patient_id": "0301",
+    "sag_region_coords": {
+      "LDB": {
+        "y": 0.6811,
+        "x": 0.6183
+      },
+      "Normal IVD": {
+        "y": 0.2605,
+        "x": 0.6344
+      },
+      "SS": {
+        "y": 0.5935,
+        "x": 0.623
+      }
+    },
+    "levels": {
+      "L3-L4": {
+        "axial_region_coords": {
+          "IVD": {
+            "y": 0.4743,
+            "x": 0.5296
+          },
+          "Posterior Element": {
+            "y": 0.6198,
+            "x": 0.5044
+          },
+          "Thecal Sac": {
+            "y": 0.5563,
+            "x": 0.5141
+          },
+          "AAP": {
+            "y": 0.5347,
+            "x": 0.5088
+          }
+        },
+        "probs": {
+          "herniation": 0.0972,
+          "lss": 0.002,
+          "bulge": 0.1835
+        },
+        "preds": {
+          "herniation": 0,
+          "lss": 0,
+          "bulge": 0
+        }
+      },
+      "L4-L5": {
+        "axial_region_coords": {
+          "IVD": {
+            "y": 0.4669,
+            "x": 0.5309
+          },
+          "Posterior Element": {
+            "y": 0.6097,
+            "x": 0.5081
+          },
+          "Thecal Sac": {
+            "y": 0.5547,
+            "x": 0.5173
+          },
+          "AAP": {
+            "y": 0.5296,
+            "x": 0.5087
+          }
+        },
+        "probs": {
+          "herniation": 0.6414,
+          "lss": 0.0033,
+          "bulge": 0.5499
+        },
+        "preds": {
+          "herniation": 1,
+          "lss": 0,
+          "bulge": 1
+        }
+      },
+      "L5-S1": {
+        "axial_region_coords": {
+          "IVD": {
+            "y": 0.478,
+            "x": 0.5013
+          },
+          "Posterior Element": {
+            "y": 0.6137,
+            "x": 0.4914
+          },
+          "Thecal Sac": {
+            "y": 0.5668,
+            "x": 0.5023
+          },
+          "AAP": {
+            "y": 0.5358,
+            "x": 0.486
+          }
+        },
+        "probs": {
+          "herniation": 0.7531,
+          "lss": 0.0008,
+          "bulge": 0.4002
+        },
+        "preds": {
+          "herniation": 0,
+          "lss": 0,
+          "bulge": 1
+        }
+      }
+    }
+  },
+  {
+    "patient_id": "0179",
+    "sag_region_coords": {
+      "LDB": {
+        "y": 0.7858,
+        "x": 0.5307
+      },
+      "Normal IVD": {
+        "y": 0.3309,
+        "x": 0.5246
+      },
+      "SS": {
+        "y": 0.7286,
+        "x": 0.5667
+      }
+    },
+    "levels": {
+      "L3-L4": {
+        "axial_region_coords": {
+          "IVD": {
+            "y": 0.5081,
+            "x": 0.4888
+          },
+          "Posterior Element": {
+            "y": 0.655,
+            "x": 0.4722
+          },
+          "Thecal Sac": {
+            "y": 0.5944,
+            "x": 0.4841
+          },
+          "AAP": {
+            "y": 0.5646,
+            "x": 0.4857
+          }
+        },
+        "probs": {
+          "herniation": 0.0287,
+          "lss": 0.0009,
+          "bulge": 0.135
+        },
+        "preds": {
+          "herniation": 0,
+          "lss": 0,
+          "bulge": 0
+        }
+      },
+      "L4-L5": {
+        "axial_region_coords": {
+          "IVD": {
+            "y": 0.5031,
+            "x": 0.4739
+          },
+          "Posterior Element": {
+            "y": 0.6362,
+            "x": 0.4508
+          },
+          "Thecal Sac": {
+            "y": 0.5925,
+            "x": 0.4739
+          },
+          "AAP": {
+            "y": 0.5622,
+            "x": 0.4729
+          }
+        },
+        "probs": {
+          "herniation": 0.4056,
+          "lss": 0.0012,
+          "bulge": 0.4935
+        },
+        "preds": {
+          "herniation": 0,
+          "lss": 0,
+          "bulge": 1
+        }
+      },
+      "L5-S1": {
+        "axial_region_coords": {
+          "IVD": {
+            "y": 0.4957,
+            "x": 0.4569
+          },
+          "Posterior Element": {
+            "y": 0.6259,
+            "x": 0.4573
+          },
+          "Thecal Sac": {
+            "y": 0.5892,
+            "x": 0.4633
+          },
+          "AAP": {
+            "y": 0.5608,
+            "x": 0.4599
+          }
+        },
+        "probs": {
+          "herniation": 0.539,
+          "lss": 0.0003,
+          "bulge": 0.3303
+        },
+        "preds": {
+          "herniation": 0,
+          "lss": 0,
+          "bulge": 0
+        }
+      }
+    }
+  },
+  {
+    "patient_id": "0353",
+    "sag_region_coords": {
+      "LDB": {
+        "y": 0.5833,
+        "x": 0.5301
+      },
+      "Normal IVD": {
+        "y": 0.2171,
+        "x": 0.572
+      },
+      "SS": {
+        "y": 0.5515,
+        "x": 0.5638
+      }
+    },
+    "levels": {
+      "L3-L4": {
+        "axial_region_coords": {
+          "IVD": {
+            "y": 0.4655,
+            "x": 0.4992
+          },
+          "Posterior Element": {
+            "y": 0.6292,
+            "x": 0.4948
+          },
+          "Thecal Sac": {
+            "y": 0.5733,
+            "x": 0.4949
+          },
+          "AAP": {
+            "y": 0.5564,
+            "x": 0.4777
+          }
+        },
+        "probs": {
+          "herniation": 0.2463,
+          "lss": 0.0699,
+          "bulge": 0.5153
+        },
+        "preds": {
+          "herniation": 0,
+          "lss": 0,
+          "bulge": 1
+        }
+      },
+      "L4-L5": {
+        "axial_region_coords": {
+          "IVD": {
+            "y": 0.4457,
+            "x": 0.4917
+          },
+          "Posterior Element": {
+            "y": 0.6076,
+            "x": 0.5023
+          },
+          "Thecal Sac": {
+            "y": 0.5688,
+            "x": 0.4973
+          },
+          "AAP": {
+            "y": 0.5511,
+            "x": 0.4984
+          }
+        },
+        "probs": {
+          "herniation": 0.759,
+          "lss": 0.2375,
+          "bulge": 0.8661
+        },
+        "preds": {
+          "herniation": 1,
+          "lss": 1,
+          "bulge": 1
+        }
+      },
+      "L5-S1": {
+        "axial_region_coords": {
+          "IVD": {
+            "y": 0.4503,
+            "x": 0.4885
+          },
+          "Posterior Element": {
+            "y": 0.597,
+            "x": 0.4831
+          },
+          "Thecal Sac": {
+            "y": 0.5631,
+            "x": 0.4913
+          },
+          "AAP": {
+            "y": 0.543,
+            "x": 0.4962
+          }
+        },
+        "probs": {
+          "herniation": 0.3784,
+          "lss": 0.0108,
+          "bulge": 0.3338
+        },
+        "preds": {
+          "herniation": 0,
+          "lss": 0,
+          "bulge": 0
+        }
+      }
+    }
+  },
+  {
+    "patient_id": "0336",
+    "sag_region_coords": {
+      "LDB": {
+        "y": 0.4782,
+        "x": 0.6392
+      },
+      "Normal IVD": {
+        "y": 0.7091,
+        "x": 0.7233
+      },
+      "SS": {
+        "y": 0.4681,
+        "x": 0.6475
+      }
+    },
+    "levels": {
+      "L3-L4": {
+        "axial_region_coords": {
+          "IVD": {
+            "y": 0.5147,
+            "x": 0.5189
+          },
+          "Posterior Element": {
+            "y": 0.6607,
+            "x": 0.5089
+          },
+          "Thecal Sac": {
+            "y": 0.6033,
+            "x": 0.5095
+          },
+          "AAP": {
+            "y": 0.5835,
+            "x": 0.5073
+          }
+        },
+        "probs": {
+          "herniation": 0.0269,
+          "lss": 0.1047,
+          "bulge": 0.3747
+        },
+        "preds": {
+          "herniation": 0,
+          "lss": 0,
+          "bulge": 1
+        }
+      },
+      "L4-L5": {
+        "axial_region_coords": {
+          "IVD": {
+            "y": 0.5062,
+            "x": 0.5
+          },
+          "Posterior Element": {
+            "y": 0.6508,
+            "x": 0.526
+          },
+          "Thecal Sac": {
+            "y": 0.5844,
+            "x": 0.504
+          },
+          "AAP": {
+            "y": 0.5771,
+            "x": 0.4982
+          }
+        },
+        "probs": {
+          "herniation": 0.3773,
+          "lss": 0.7989,
+          "bulge": 0.9222
+        },
+        "preds": {
+          "herniation": 0,
+          "lss": 1,
+          "bulge": 1
+        }
+      },
+      "L5-S1": {
+        "axial_region_coords": {
+          "IVD": {
+            "y": 0.4946,
+            "x": 0.4972
+          },
+          "Posterior Element": {
+            "y": 0.6393,
+            "x": 0.4964
+          },
+          "Thecal Sac": {
+            "y": 0.5913,
+            "x": 0.4949
+          },
+          "AAP": {
+            "y": 0.571,
+            "x": 0.4884
+          }
+        },
+        "probs": {
+          "herniation": 0.3583,
+          "lss": 0.0459,
+          "bulge": 0.4986
+        },
+        "preds": {
+          "herniation": 0,
+          "lss": 0,
+          "bulge": 1
+        }
+      }
+    }
+  },
+  {
+    "patient_id": "0126",
+    "sag_region_coords": {
+      "LDB": {
+        "y": 0.5769,
+        "x": 0.5676
+      },
+      "Normal IVD": {
+        "y": 0.0389,
+        "x": 0.6214
+      },
+      "SS": {
+        "y": 0.5194,
+        "x": 0.5921
+      }
+    },
+    "levels": {
+      "L3-L4": {
+        "axial_region_coords": {
+          "IVD": {
+            "y": 0.4811,
+            "x": 0.4971
+          },
+          "Posterior Element": {
+            "y": 0.62,
+            "x": 0.506
+          },
+          "Thecal Sac": {
+            "y": 0.5797,
+            "x": 0.4894
+          },
+          "AAP": {
+            "y": 0.5693,
+            "x": 0.4852
+          }
+        },
+        "probs": {
+          "herniation": 0.0664,
+          "lss": 0.9073,
+          "bulge": 0.9237
+        },
+        "preds": {
+          "herniation": 0,
+          "lss": 1,
+          "bulge": 1
+        }
+      },
+      "L4-L5": {
+        "axial_region_coords": {
+          "IVD": {
+            "y": 0.4618,
+            "x": 0.4781
+          },
+          "Posterior Element": {
+            "y": 0.5967,
+            "x": 0.4718
+          },
+          "Thecal Sac": {
+            "y": 0.5653,
+            "x": 0.4739
+          },
+          "AAP": {
+            "y": 0.561,
+            "x": 0.4697
+          }
+        },
+        "probs": {
+          "herniation": 0.1487,
+          "lss": 0.9706,
+          "bulge": 0.9742
+        },
+        "preds": {
+          "herniation": 0,
+          "lss": 1,
+          "bulge": 1
+        }
+      },
+      "L5-S1": {
+        "axial_region_coords": {
+          "IVD": {
+            "y": 0.4681,
+            "x": 0.4761
+          },
+          "Posterior Element": {
+            "y": 0.6051,
+            "x": 0.4742
+          },
+          "Thecal Sac": {
+            "y": 0.5766,
+            "x": 0.4754
+          },
+          "AAP": {
+            "y": 0.5688,
+            "x": 0.478
+          }
+        },
+        "probs": {
+          "herniation": 0.1815,
+          "lss": 0.2341,
+          "bulge": 0.7229
+        },
+        "preds": {
+          "herniation": 0,
+          "lss": 1,
+          "bulge": 1
+        }
+      }
+    }
+  },
+  {
+    "patient_id": "0260",
+    "sag_region_coords": {
+      "LDB": {
+        "y": 0.7258,
+        "x": 0.594
+      },
+      "Normal IVD": {
+        "y": 0.3007,
+        "x": 0.6023
+      },
+      "SS": {
+        "y": 0.6759,
+        "x": 0.6287
+      }
+    },
+    "levels": {
+      "L3-L4": {
+        "axial_region_coords": {
+          "IVD": {
+            "y": 0.5202,
+            "x": 0.5024
+          },
+          "Posterior Element": {
+            "y": 0.6726,
+            "x": 0.4993
+          },
+          "Thecal Sac": {
+            "y": 0.5988,
+            "x": 0.5048
+          },
+          "AAP": {
+            "y": 0.5697,
+            "x": 0.506
+          }
+        },
+        "probs": {
+          "herniation": 0.0263,
+          "lss": 0.0006,
+          "bulge": 0.1183
+        },
+        "preds": {
+          "herniation": 0,
+          "lss": 0,
+          "bulge": 0
+        }
+      },
+      "L4-L5": {
+        "axial_region_coords": {
+          "IVD": {
+            "y": 0.4937,
+            "x": 0.512
+          },
+          "Posterior Element": {
+            "y": 0.6361,
+            "x": 0.5159
+          },
+          "Thecal Sac": {
+            "y": 0.5803,
+            "x": 0.5092
+          },
+          "AAP": {
+            "y": 0.5523,
+            "x": 0.5048
+          }
+        },
+        "probs": {
+          "herniation": 0.1388,
+          "lss": 0.0008,
+          "bulge": 0.3051
+        },
+        "preds": {
+          "herniation": 0,
+          "lss": 0,
+          "bulge": 0
+        }
+      },
+      "L5-S1": {
+        "axial_region_coords": {
+          "IVD": {
+            "y": 0.4696,
+            "x": 0.5141
+          },
+          "Posterior Element": {
+            "y": 0.6223,
+            "x": 0.5207
+          },
+          "Thecal Sac": {
+            "y": 0.5685,
+            "x": 0.5119
+          },
+          "AAP": {
+            "y": 0.5355,
+            "x": 0.5079
+          }
+        },
+        "probs": {
+          "herniation": 0.9646,
+          "lss": 0.0002,
+          "bulge": 0.5642
+        },
+        "preds": {
+          "herniation": 1,
+          "lss": 0,
+          "bulge": 1
+        }
+      }
+    }
+  },
+  {
+    "patient_id": "0436",
+    "sag_region_coords": {
+      "LDB": {
+        "y": 0.7093,
+        "x": 0.6059
+      },
+      "Normal IVD": {
+        "y": 0.2565,
+        "x": 0.6344
+      },
+      "SS": {
+        "y": 0.6301,
+        "x": 0.621
+      }
+    },
+    "levels": {
+      "L3-L4": {
+        "axial_region_coords": {
+          "IVD": {
+            "y": 0.5126,
+            "x": 0.4933
+          },
+          "Posterior Element": {
+            "y": 0.6608,
+            "x": 0.4907
+          },
+          "Thecal Sac": {
+            "y": 0.5992,
+            "x": 0.492
+          },
+          "AAP": {
+            "y": 0.5729,
+            "x": 0.4908
+          }
+        },
+        "probs": {
+          "herniation": 0.1246,
+          "lss": 0.0129,
+          "bulge": 0.2641
+        },
+        "preds": {
+          "herniation": 0,
+          "lss": 0,
+          "bulge": 0
+        }
+      },
+      "L4-L5": {
+        "axial_region_coords": {
+          "IVD": {
+            "y": 0.4786,
+            "x": 0.4855
+          },
+          "Posterior Element": {
+            "y": 0.6182,
+            "x": 0.4858
+          },
+          "Thecal Sac": {
+            "y": 0.575,
+            "x": 0.487
+          },
+          "AAP": {
+            "y": 0.5548,
+            "x": 0.4865
+          }
+        },
+        "probs": {
+          "herniation": 0.4991,
+          "lss": 0.0294,
+          "bulge": 0.5808
+        },
+        "preds": {
+          "herniation": 0,
+          "lss": 0,
+          "bulge": 1
+        }
+      },
+      "L5-S1": {
+        "axial_region_coords": {
+          "IVD": {
+            "y": 0.4475,
+            "x": 0.4853
+          },
+          "Posterior Element": {
+            "y": 0.584,
+            "x": 0.4879
+          },
+          "Thecal Sac": {
+            "y": 0.5493,
+            "x": 0.4886
+          },
+          "AAP": {
+            "y": 0.5255,
+            "x": 0.4936
+          }
+        },
+        "probs": {
+          "herniation": 0.8035,
+          "lss": 0.0046,
+          "bulge": 0.4599
+        },
+        "preds": {
+          "herniation": 0,
+          "lss": 0,
+          "bulge": 1
+        }
+      }
+    }
+  },
+  {
+    "patient_id": "0484",
+    "sag_region_coords": {
+      "LDB": {
+        "y": 0.6912,
+        "x": 0.6192
+      },
+      "Normal IVD": {
+        "y": 0.324,
+        "x": 0.6487
+      },
+      "SS": {
+        "y": 0.6325,
+        "x": 0.6258
+      }
+    },
+    "levels": {
+      "L3-L4": {
+        "axial_region_coords": {
+          "IVD": {
+            "y": 0.4767,
+            "x": 0.5068
+          },
+          "Posterior Element": {
+            "y": 0.607,
+            "x": 0.5077
+          },
+          "Thecal Sac": {
+            "y": 0.5577,
+            "x": 0.5046
+          },
+          "AAP": {
+            "y": 0.5401,
+            "x": 0.5046
+          }
+        },
+        "probs": {
+          "herniation": 0.0919,
+          "lss": 0.0032,
+          "bulge": 0.2011
+        },
+        "preds": {
+          "herniation": 0,
+          "lss": 0,
+          "bulge": 0
+        }
+      },
+      "L4-L5": {
+        "axial_region_coords": {
+          "IVD": {
+            "y": 0.463,
+            "x": 0.5012
+          },
+          "Posterior Element": {
+            "y": 0.5947,
+            "x": 0.5046
+          },
+          "Thecal Sac": {
+            "y": 0.5538,
+            "x": 0.5052
+          },
+          "AAP": {
+            "y": 0.5312,
+            "x": 0.5022
+          }
+        },
+        "probs": {
+          "herniation": 0.2735,
+          "lss": 0.0076,
+          "bulge": 0.5462
+        },
+        "preds": {
+          "herniation": 0,
+          "lss": 0,
+          "bulge": 1
+        }
+      },
+      "L5-S1": {
+        "axial_region_coords": {
+          "IVD": {
+            "y": 0.4457,
+            "x": 0.4929
+          },
+          "Posterior Element": {
+            "y": 0.5652,
+            "x": 0.5061
+          },
+          "Thecal Sac": {
+            "y": 0.5419,
+            "x": 0.4995
+          },
+          "AAP": {
+            "y": 0.5243,
+            "x": 0.4976
+          }
+        },
+        "probs": {
+          "herniation": 0.5425,
+          "lss": 0.0011,
+          "bulge": 0.3197
+        },
+        "preds": {
+          "herniation": 0,
+          "lss": 0,
+          "bulge": 0
+        }
+      }
+    }
+  },
+  {
+    "patient_id": "0548",
+    "sag_region_coords": {
+      "LDB": {
+        "y": 0.7467,
+        "x": 0.5639
+      },
+      "Normal IVD": {
+        "y": 0.3592,
+        "x": 0.5764
+      },
+      "SS": {
+        "y": 0.7012,
+        "x": 0.6032
+      }
+    },
+    "levels": {
+      "L3-L4": {
+        "axial_region_coords": {
+          "IVD": {
+            "y": 0.5137,
+            "x": 0.4802
+          },
+          "Posterior Element": {
+            "y": 0.6638,
+            "x": 0.4935
+          },
+          "Thecal Sac": {
+            "y": 0.5866,
+            "x": 0.4887
+          },
+          "AAP": {
+            "y": 0.5581,
+            "x": 0.4936
+          }
+        },
+        "probs": {
+          "herniation": 0.0308,
+          "lss": 0.0012,
+          "bulge": 0.1242
+        },
+        "preds": {
+          "herniation": 0,
+          "lss": 0,
+          "bulge": 0
+        }
+      },
+      "L4-L5": {
+        "axial_region_coords": {
+          "IVD": {
+            "y": 0.4837,
+            "x": 0.4779
+          },
+          "Posterior Element": {
+            "y": 0.6208,
+            "x": 0.4869
+          },
+          "Thecal Sac": {
+            "y": 0.5651,
+            "x": 0.4867
+          },
+          "AAP": {
+            "y": 0.5395,
+            "x": 0.4888
+          }
+        },
+        "probs": {
+          "herniation": 0.2726,
+          "lss": 0.0016,
+          "bulge": 0.3922
+        },
+        "preds": {
+          "herniation": 0,
+          "lss": 0,
+          "bulge": 1
+        }
+      },
+      "L5-S1": {
+        "axial_region_coords": {
+          "IVD": {
+            "y": 0.4767,
+            "x": 0.4762
+          },
+          "Posterior Element": {
+            "y": 0.6126,
+            "x": 0.4848
+          },
+          "Thecal Sac": {
+            "y": 0.5675,
+            "x": 0.4905
+          },
+          "AAP": {
+            "y": 0.5396,
+            "x": 0.4797
+          }
+        },
+        "probs": {
+          "herniation": 0.6774,
+          "lss": 0.0004,
+          "bulge": 0.3443
+        },
+        "preds": {
+          "herniation": 0,
+          "lss": 0,
+          "bulge": 0
+        }
+      }
+    }
+  },
+  {
+    "patient_id": "0157",
+    "sag_region_coords": {
+      "LDB": {
+        "y": 0.5431,
+        "x": 0.5478
+      },
+      "Normal IVD": {
+        "y": 0.131,
+        "x": 0.6133
+      },
+      "SS": {
+        "y": 0.5296,
+        "x": 0.5776
+      }
+    },
+    "levels": {
+      "L3-L4": {
+        "axial_region_coords": {
+          "IVD": {
+            "y": 0.4941,
+            "x": 0.4704
+          },
+          "Posterior Element": {
+            "y": 0.6662,
+            "x": 0.4989
+          },
+          "Thecal Sac": {
+            "y": 0.5884,
+            "x": 0.4961
+          },
+          "AAP": {
+            "y": 0.5602,
+            "x": 0.4905
+          }
+        },
+        "probs": {
+          "herniation": 0.0595,
+          "lss": 0.0101,
+          "bulge": 0.2069
+        },
+        "preds": {
+          "herniation": 0,
+          "lss": 0,
+          "bulge": 0
+        }
+      },
+      "L4-L5": {
+        "axial_region_coords": {
+          "IVD": {
+            "y": 0.4847,
+            "x": 0.4609
+          },
+          "Posterior Element": {
+            "y": 0.6355,
+            "x": 0.5025
+          },
+          "Thecal Sac": {
+            "y": 0.5939,
+            "x": 0.4842
+          },
+          "AAP": {
+            "y": 0.569,
+            "x": 0.4898
+          }
+        },
+        "probs": {
+          "herniation": 0.4455,
+          "lss": 0.0189,
+          "bulge": 0.5482
+        },
+        "preds": {
+          "herniation": 0,
+          "lss": 0,
+          "bulge": 1
+        }
+      },
+      "L5-S1": {
+        "axial_region_coords": {
+          "IVD": {
+            "y": 0.4546,
+            "x": 0.457
+          },
+          "Posterior Element": {
+            "y": 0.5944,
+            "x": 0.4771
+          },
+          "Thecal Sac": {
+            "y": 0.5589,
+            "x": 0.472
+          },
+          "AAP": {
+            "y": 0.5388,
+            "x": 0.4661
+          }
+        },
+        "probs": {
+          "herniation": 0.2519,
+          "lss": 0.0045,
+          "bulge": 0.2871
+        },
+        "preds": {
+          "herniation": 0,
+          "lss": 0,
+          "bulge": 0
+        }
+      }
+    }
+  }
+]

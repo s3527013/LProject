@@ -348,8 +348,8 @@ class LumbarSyncAugment:
 
 def split_patients(
     studies_json: Path | str,
-    train_frac: float = 0.70,
-    val_frac: float = 0.15,
+    train_frac: float = 0.80,
+    val_frac: float = 0.10,
     seed: int = 42,
 ) -> tuple[list[int], list[int], list[int]]:
     """Create reproducible, patient-disjoint train/val/test dataset indices."""

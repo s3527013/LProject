@@ -28,6 +28,7 @@ def _rel(raw: Union[str, Path]) -> Path:
     """Convert string/Path to a normalized relative Path without resolving."""
     return Path(str(raw).replace("\\", "/"))
 
+
 def age_in_years(age_str: Optional[str]) -> Optional[float]:
     """Convert DICOM Age String (e.g., '045Y', '006M') into float years."""
     if not age_str or len(age_str) < 2:
@@ -43,7 +44,8 @@ def age_in_years(age_str: Optional[str]) -> Optional[float]:
 
 def extract_from_manifest(
     dicom_root: Union[str, Path],
-    manifest_csv: Union[str, Path],
+    valid_samples_csv: Union[str, Path],
+    out_manifest_csv: Union[str, Path],
     out_dir: Union[str, Path],
     slices_csv: Optional[Union[str, Path]] = None,
     verbose: bool = False,
@@ -51,6 +53,7 @@ def extract_from_manifest(
     """Extract manifest DICOMs into four PNG view folders using relative paths."""
     root = _rel(dicom_root)
     out = _rel(out_dir)
+    manifest_out = _rel(out_manifest_csv)
     rel_root_str = root.as_posix().lstrip("./") or "."
     slice_map = read_slice_numbers(slices_csv) if slices_csv is not None else None
 
@@ -60,7 +63,7 @@ def extract_from_manifest(
     records: List[ImageRecord] = []
     counts: Dict[str, int] = {k: 0 for k in TARGET_FOLDERS}
 
-    for patient_id, series_name in read_manifest(manifest_csv):
+    for patient_id, series_name in read_manifest(valid_samples_csv):
         canonical = canonical_series_name(series_name)
         series_dir = find_series_dir(root, patient_id, series_name)
         dicom_files = sorted(p for p in series_dir.iterdir() if p.is_file())
@@ -120,7 +123,7 @@ def extract_from_manifest(
                 print(f"[{canonical}] {dcm_path.as_posix()} -> {dest_path.as_posix()}")
 
     if records:
-        write_records_csv(out / "manifest.csv", records)
+        write_records_csv(manifest_out, records)
         for series in TARGET_FOLDERS:
             series_rows = [r for r in records if r.canonical_series == series]
             if series_rows:

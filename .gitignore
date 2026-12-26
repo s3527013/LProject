@@ -181,7 +181,6 @@ cython_debug/
 .cursorindexingignore
 
 # Model checkpoints may encode information from protected training dataset.
-checkpoints/
 /data/mri/
 /data/prepared/
 /llama_models/
