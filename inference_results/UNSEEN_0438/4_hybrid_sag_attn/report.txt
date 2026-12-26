@@ -1,0 +1,25 @@
+**Screening Summary**
+Patient ID: UNSEEN_0438
+Overall Status: ABNORMALITIES_DETECTED
+
+**Level-by-Level Findings**
+L3-L4:
+- Pathologies: Negative, Probability: 0.1617, Threshold: 0.68, Status: Negative, Confidence: High
+- Axial Structures: IVD, y: 0.4782, x: 0.531, Anatomical Zone: Central Intervertebral Disc Space
+- Posterior Element: y: 0.531, x: 0.5234, Anatomical Zone: Posterior Neural Arch / Lamina & Spinous Process
+- Thecal Sac: y: 0.5893, x: 0.5162, Anatomical Zone: Central Spinal Canal / Dural Sac
+- AAP: y: 0.5646, x: 0.5159, Anatomical Zone: Anterior Paraspinal / Prevertebral Soft Tissue
+
+L4-L5:
+- Pathologies: Negative, Probability: 0.2504, Threshold: 0.67, Status: Negative, Confidence: High
+- Axial Structures: IVD, y: 0.4882, x: 0.531, Anatomical Zone: Central Intervertebral Disc Space
+- Posterior Element: y: 0.5976, x: 0.5139, Anatomical Zone: Posterior Neural Arch / Lamina & Spinous Process
+- Thecal Sac: y: 0.5786, x: 0.5069, Anatomical Zone: Central Spinal Canal / Dural Sac
+- AAP: y: 0.5557, x: 0.5111, Anatomical Zone: Anterior Paraspinal / Prevertebral Soft Tissue
+
+L5-S1:
+- Pathologies: Positive, Probability: 0.4585, Threshold: 0.3, Status: Positive, Confidence: Moderate
+- Axial Structures: IVD, y: 0.4759, x: 0.5159, Anatomical Zone: Central Intervertebral Disc Space
+- Posterior Element: y: 0.5948, x: 0.5176, Anatomical Zone: Posterior Neural Arch / Lamina & Spinous Process
+- Thecal Sac: y: 0.5827, x: 0.5195, Anatomical Zone: Central Spinal Canal / Dural Sac
+- AAP: y: 0.5569, x: 0.5207, Anatomical Zone: Anterior Paraspinal / Prevertebral Soft Tissue

@@ -1,0 +1,170 @@
+{
+  "patient_id": "UNSEEN_0438",
+  "findings": {
+    "patient_id": "UNSEEN_0438",
+    "overall_screening_status": "ABNORMALITIES_DETECTED",
+    "spinal_levels": {
+      "L3-L4": {
+        "pathologies": {
+          "herniation": {
+            "display_name": "Disc Herniation",
+            "probability": 0.026,
+            "threshold": 0.73,
+            "status": "NEGATIVE",
+            "confidence": "high"
+          },
+          "lss": {
+            "display_name": "Lumbar Spinal Stenosis (LSS)",
+            "probability": 0.7906,
+            "threshold": 0.57,
+            "status": "POSITIVE",
+            "confidence": "moderate"
+          },
+          "bulge": {
+            "display_name": "Disc Bulge",
+            "probability": 0.7995,
+            "threshold": 0.17,
+            "status": "POSITIVE",
+            "confidence": "high"
+          }
+        },
+        "axial_structures": {
+          "IVD": {
+            "y": 0.4794,
+            "x": 0.5355,
+            "anatomical_zone": "central intervertebral disc space"
+          },
+          "Posterior Element": {
+            "y": 0.6289,
+            "x": 0.5319,
+            "anatomical_zone": "posterior neural arch / lamina & spinous process"
+          },
+          "Thecal Sac": {
+            "y": 0.5646,
+            "x": 0.5212,
+            "anatomical_zone": "central spinal canal / dural sac"
+          },
+          "AAP": {
+            "y": 0.5706,
+            "x": 0.5265,
+            "anatomical_zone": "anterior paraspinal / prevertebral soft tissue"
+          }
+        }
+      },
+      "L4-L5": {
+        "pathologies": {
+          "herniation": {
+            "display_name": "Disc Herniation",
+            "probability": 0.3656,
+            "threshold": 0.73,
+            "status": "NEGATIVE",
+            "confidence": "high"
+          },
+          "lss": {
+            "display_name": "Lumbar Spinal Stenosis (LSS)",
+            "probability": 0.9334,
+            "threshold": 0.47,
+            "status": "POSITIVE",
+            "confidence": "high"
+          },
+          "bulge": {
+            "display_name": "Disc Bulge",
+            "probability": 0.9213,
+            "threshold": 0.49,
+            "status": "POSITIVE",
+            "confidence": "high"
+          }
+        },
+        "axial_structures": {
+          "IVD": {
+            "y": 0.4715,
+            "x": 0.5312,
+            "anatomical_zone": "central intervertebral disc space"
+          },
+          "Posterior Element": {
+            "y": 0.6033,
+            "x": 0.5239,
+            "anatomical_zone": "posterior neural arch / lamina & spinous process"
+          },
+          "Thecal Sac": {
+            "y": 0.5573,
+            "x": 0.5224,
+            "anatomical_zone": "central spinal canal / dural sac"
+          },
+          "AAP": {
+            "y": 0.5635,
+            "x": 0.5303,
+            "anatomical_zone": "anterior paraspinal / prevertebral soft tissue"
+          }
+        }
+      },
+      "L5-S1": {
+        "pathologies": {
+          "herniation": {
+            "display_name": "Disc Herniation",
+            "probability": 0.5173,
+            "threshold": 0.81,
+            "status": "NEGATIVE",
+            "confidence": "high"
+          },
+          "lss": {
+            "display_name": "Lumbar Spinal Stenosis (LSS)",
+            "probability": 0.2433,
+            "threshold": 0.57,
+            "status": "NEGATIVE",
+            "confidence": "high"
+          },
+          "bulge": {
+            "display_name": "Disc Bulge",
+            "probability": 0.5513,
+            "threshold": 0.43,
+            "status": "POSITIVE",
+            "confidence": "moderate"
+          }
+        },
+        "axial_structures": {
+          "IVD": {
+            "y": 0.4752,
+            "x": 0.5176,
+            "anatomical_zone": "central intervertebral disc space"
+          },
+          "Posterior Element": {
+            "y": 0.6078,
+            "x": 0.5294,
+            "anatomical_zone": "posterior neural arch / lamina & spinous process"
+          },
+          "Thecal Sac": {
+            "y": 0.5616,
+            "x": 0.5161,
+            "anatomical_zone": "central spinal canal / dural sac"
+          },
+          "AAP": {
+            "y": 0.5656,
+            "x": 0.526,
+            "anatomical_zone": "anterior paraspinal / prevertebral soft tissue"
+          }
+        }
+      }
+    },
+    "sagittal_t2_landmarks": {
+      "LDB": {
+        "y": 0.729,
+        "x": 0.5704
+      },
+      "Normal IVD": {
+        "y": 0.5274,
+        "x": 0.6086
+      },
+      "SS": {
+        "y": 0.7013,
+        "x": 0.643
+      }
+    },
+    "model_variant": "3_hybrid_ax_attn",
+    "model_backend": "hybrid",
+    "model_architecture": "Sagittal=Residual UNet | Axial=AttentionUnet"
+  },
+  "report": "**Screening Summary**\nPatient ID: UNSEEN_0438\nOverall Status: ABNORMALITIES_DETECTED\n\n**Level-by-Level Findings**\nL3-L4:\n- Pathologies: NEGATIVE\n- Probability: 0.026\n- Threshold: 0.73\n- Status: NEGATIVE\n- Confidence: HIGH\n\nL4-L5:\n- Pathologies: NEGATIVE\n- Probability: 0.3656\n- Threshold: 0.73\n- Status: NEGATIVE\n- Confidence: HIGH\n\nL5-S1:\n- Pathologies: NEGATIVE\n- Probability: 0.5173\n- Threshold: 0.81\n- Status: NEGATIVE\n- Confidence: HIGH\n\n**Sagittal View Context**\nLDB: 0.729, Normal IVD: 0.5274, SS: 0.7013\n\n**Disclaimer**\nThis report is generated by an unvalidated research model and requires review by a qualified radiologist.",
+  "model_variant": "3_hybrid_ax_attn",
+  "clinician_notes": "LSS MRI \nDiffuse disc bulge noted at L4-L5 level, compressing the thecal sac and encroaching upon exit canals. \nmild disc bulge noted at L5-S1 level."
+}

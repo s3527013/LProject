@@ -1,0 +1,164 @@
+{
+  "patient_id": "UNSEEN_0001",
+  "overall_screening_status": "ABNORMALITIES_DETECTED",
+  "spinal_levels": {
+    "L3-L4": {
+      "pathologies": {
+        "herniation": {
+          "display_name": "Disc Herniation",
+          "probability": 0.0424,
+          "threshold": 0.73,
+          "status": "NEGATIVE",
+          "confidence": "high"
+        },
+        "lss": {
+          "display_name": "Lumbar Spinal Stenosis (LSS)",
+          "probability": 0.0168,
+          "threshold": 0.57,
+          "status": "NEGATIVE",
+          "confidence": "high"
+        },
+        "bulge": {
+          "display_name": "Disc Bulge",
+          "probability": 0.2244,
+          "threshold": 0.17,
+          "status": "POSITIVE",
+          "confidence": "borderline"
+        }
+      },
+      "axial_structures": {
+        "IVD": {
+          "y": 0.5038,
+          "x": 0.5275,
+          "anatomical_zone": "central intervertebral disc space"
+        },
+        "Posterior Element": {
+          "y": 0.6434,
+          "x": 0.5179,
+          "anatomical_zone": "posterior neural arch / lamina & spinous process"
+        },
+        "Thecal Sac": {
+          "y": 0.5882,
+          "x": 0.5115,
+          "anatomical_zone": "central spinal canal / dural sac"
+        },
+        "AAP": {
+          "y": 0.5953,
+          "x": 0.5175,
+          "anatomical_zone": "anterior paraspinal / prevertebral soft tissue"
+        }
+      }
+    },
+    "L4-L5": {
+      "pathologies": {
+        "herniation": {
+          "display_name": "Disc Herniation",
+          "probability": 0.5434,
+          "threshold": 0.73,
+          "status": "NEGATIVE",
+          "confidence": "moderate"
+        },
+        "lss": {
+          "display_name": "Lumbar Spinal Stenosis (LSS)",
+          "probability": 0.0423,
+          "threshold": 0.47,
+          "status": "NEGATIVE",
+          "confidence": "high"
+        },
+        "bulge": {
+          "display_name": "Disc Bulge",
+          "probability": 0.6067,
+          "threshold": 0.49,
+          "status": "POSITIVE",
+          "confidence": "moderate"
+        }
+      },
+      "axial_structures": {
+        "IVD": {
+          "y": 0.5006,
+          "x": 0.5208,
+          "anatomical_zone": "central intervertebral disc space"
+        },
+        "Posterior Element": {
+          "y": 0.6329,
+          "x": 0.5115,
+          "anatomical_zone": "posterior neural arch / lamina & spinous process"
+        },
+        "Thecal Sac": {
+          "y": 0.5855,
+          "x": 0.5048,
+          "anatomical_zone": "central spinal canal / dural sac"
+        },
+        "AAP": {
+          "y": 0.593,
+          "x": 0.5003,
+          "anatomical_zone": "anterior paraspinal / prevertebral soft tissue"
+        }
+      }
+    },
+    "L5-S1": {
+      "pathologies": {
+        "herniation": {
+          "display_name": "Disc Herniation",
+          "probability": 0.7594,
+          "threshold": 0.81,
+          "status": "NEGATIVE",
+          "confidence": "borderline"
+        },
+        "lss": {
+          "display_name": "Lumbar Spinal Stenosis (LSS)",
+          "probability": 0.0012,
+          "threshold": 0.57,
+          "status": "NEGATIVE",
+          "confidence": "high"
+        },
+        "bulge": {
+          "display_name": "Disc Bulge",
+          "probability": 0.4314,
+          "threshold": 0.43,
+          "status": "POSITIVE",
+          "confidence": "borderline"
+        }
+      },
+      "axial_structures": {
+        "IVD": {
+          "y": 0.5084,
+          "x": 0.5161,
+          "anatomical_zone": "central intervertebral disc space"
+        },
+        "Posterior Element": {
+          "y": 0.641,
+          "x": 0.509,
+          "anatomical_zone": "posterior neural arch / lamina & spinous process"
+        },
+        "Thecal Sac": {
+          "y": 0.5921,
+          "x": 0.5054,
+          "anatomical_zone": "central spinal canal / dural sac"
+        },
+        "AAP": {
+          "y": 0.5978,
+          "x": 0.5086,
+          "anatomical_zone": "anterior paraspinal / prevertebral soft tissue"
+        }
+      }
+    }
+  },
+  "sagittal_t2_landmarks": {
+    "LDB": {
+      "y": 0.7027,
+      "x": 0.4302
+    },
+    "Normal IVD": {
+      "y": 0.3236,
+      "x": 0.4813
+    },
+    "SS": {
+      "y": 0.6799,
+      "x": 0.489
+    }
+  },
+  "model_variant": "3_hybrid_ax_attn",
+  "model_backend": "hybrid",
+  "model_architecture": "Sagittal=Residual UNet | Axial=AttentionUnet"
+}

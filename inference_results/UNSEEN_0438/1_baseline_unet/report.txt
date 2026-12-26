@@ -1,0 +1,33 @@
+**Screening Summary**
+Patient ID: UNSEEN_0438
+Overall Status: Abnormalities Detected
+
+**Level-by-Level Findings**
+L3-L4:
+- Pathologies: Negative, Disc Herniation (0.2574), LSS (0.5957), Bulge (0.5874)
+- Axial Structures:
+  - IVD: Normal, y = 0.4744, x = 0.5389, anatomical zone = central intervertebral disc space
+  - Posterior Element: Normal, y = 0.6123, x = 0.523, anatomical zone = posterior neural arch / lamina & spinous process
+  - Thecal Sac: Normal, y = 0.5674, x = 0.5143, anatomical zone = central spinal canal / dural sac
+  - AAP: Normal, y = 0.5588, x = 0.5059, anatomical zone = anterior paraspinal / prevertebral soft tissue
+
+L4-L5:
+- Pathologies: Negative, Disc Herniation (0.6068), LSS (0.8603), Bulge (0.8516)
+- Axial Structures:
+  - IVD: Normal, y = 0.4743, x = 0.532, anatomical zone = central intervertebral disc space
+  - Posterior Element: Normal, y = 0.6121, x = 0.5237, anatomical zone = posterior neural arch / lamina & spinous process
+  - Thecal Sac: Normal, y = 0.5665, x = 0.5141, anatomical zone = central spinal canal / dural sac
+  - AAP: Normal, y = 0.5506, x = 0.5267, anatomical zone = anterior paraspinal / prevertebral soft tissue
+
+L5-S1:
+- Pathologies: Positive, Disc Herniation (0.7355), LSS (0.1056), Bulge (0.4673)
+- Axial Structures:
+  - IVD: Normal, y = 0.4664, x = 0.5195, anatomical zone = central intervertebral disc space
+  - Posterior Element: Normal, y = 0.6073, x = 0.5208, anatomical zone = posterior neural arch / lamina & spinous process
+  - Thecal Sac: Normal, y = 0.5656, x = 0.5098, anatomical zone = central spinal canal / dural sac
+  - AAP: Normal, y = 0.5517, x = 0.5301, anatomical zone = anterior paraspinal / prevertebral soft tissue
+
+**Sagittal View Context**
+LDB: y = 0.7391, x = 0.5696
+Normal IVD: y = 0.5186, x = 0.6025
+SS: y = 0.706, x = 0.6436
