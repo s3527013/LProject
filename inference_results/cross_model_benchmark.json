@@ -1,0 +1,321 @@
+{
+  "n_test_patients": 52,
+  "full_multitask_masks_evaluated": true,
+  "overall_best_variant": "no_imbalance",
+  "overall_best_backend": "hybrid",
+  "overall_best_composite_score": 0.7695,
+  "task_winners": {
+    "composite_score": {
+      "task_name": "Overall Multi-Task Composite Score",
+      "best_variant": "no_imbalance",
+      "best_backend": "hybrid",
+      "best_value": 0.7695,
+      "all_variants": {
+        "no_imbalance": 0.7695,
+        "2_full_attention": 0.7052,
+        "3_hybrid_ax_attn": 0.6634,
+        "1_baseline_unet": 0.6439,
+        "4_hybrid_sag_attn": 0.6109,
+        "lumbar_mtl_n60": 0.3733
+      }
+    },
+    "macro_auroc": {
+      "task_name": "Overall Pathology Discrimination (Macro AUROC)",
+      "best_variant": "no_imbalance",
+      "best_backend": "hybrid",
+      "best_value": 0.8776,
+      "all_variants": {
+        "no_imbalance": 0.8776,
+        "2_full_attention": 0.8306,
+        "3_hybrid_ax_attn": 0.7903,
+        "1_baseline_unet": 0.7884,
+        "4_hybrid_sag_attn": 0.7758,
+        "lumbar_mtl_n60": 0.7221
+      }
+    },
+    "macro_f1": {
+      "task_name": "Overall Pathology Detection (Calibrated Macro F1)",
+      "best_variant": "no_imbalance",
+      "best_backend": "hybrid",
+      "best_value": 0.5769,
+      "all_variants": {
+        "no_imbalance": 0.5769,
+        "2_full_attention": 0.4392,
+        "3_hybrid_ax_attn": 0.3978,
+        "1_baseline_unet": 0.405,
+        "4_hybrid_sag_attn": 0.3491,
+        "lumbar_mtl_n60": 0.2808
+      }
+    },
+    "cls_acc": {
+      "task_name": "Overall Binary Call Accuracy",
+      "best_variant": "no_imbalance",
+      "best_backend": "hybrid",
+      "best_value": 0.8611,
+      "all_variants": {
+        "no_imbalance": 0.8611,
+        "2_full_attention": 0.7863,
+        "3_hybrid_ax_attn": 0.7479,
+        "1_baseline_unet": 0.6966,
+        "4_hybrid_sag_attn": 0.6389,
+        "lumbar_mtl_n60": 0.6368
+      }
+    },
+    "f1_herniation": {
+      "task_name": "Task: Disc Herniation Detection (F1)",
+      "best_variant": "no_imbalance",
+      "best_backend": "hybrid",
+      "best_value": 0.5,
+      "all_variants": {
+        "no_imbalance": 0.5,
+        "2_full_attention": 0.3636,
+        "3_hybrid_ax_attn": 0.303,
+        "1_baseline_unet": 0.2588,
+        "4_hybrid_sag_attn": 0.2069,
+        "lumbar_mtl_n60": 0.1205
+      }
+    },
+    "f1_lss": {
+      "task_name": "Task: Lumbar Spinal Stenosis Detection (F1)",
+      "best_variant": "no_imbalance",
+      "best_backend": "hybrid",
+      "best_value": 0.5333,
+      "all_variants": {
+        "no_imbalance": 0.5333,
+        "2_full_attention": 0.3125,
+        "3_hybrid_ax_attn": 0.3571,
+        "1_baseline_unet": 0.3333,
+        "4_hybrid_sag_attn": 0.2439,
+        "lumbar_mtl_n60": 0.1111
+      }
+    },
+    "f1_bulge": {
+      "task_name": "Task: Disc Bulge Detection (F1)",
+      "best_variant": "no_imbalance",
+      "best_backend": "hybrid",
+      "best_value": 0.6974,
+      "all_variants": {
+        "no_imbalance": 0.6974,
+        "2_full_attention": 0.6415,
+        "3_hybrid_ax_attn": 0.5333,
+        "1_baseline_unet": 0.6228,
+        "4_hybrid_sag_attn": 0.5965,
+        "lumbar_mtl_n60": 0.6108
+      }
+    },
+    "auroc_herniation": {
+      "task_name": "Task: Disc Herniation Ranking (AUROC)",
+      "best_variant": "no_imbalance",
+      "best_backend": "hybrid",
+      "best_value": 0.8285,
+      "all_variants": {
+        "no_imbalance": 0.8285,
+        "2_full_attention": 0.7887,
+        "3_hybrid_ax_attn": 0.7379,
+        "1_baseline_unet": 0.7269,
+        "4_hybrid_sag_attn": 0.67,
+        "lumbar_mtl_n60": 0.75
+      }
+    },
+    "auroc_lss": {
+      "task_name": "Task: Lumbar Spinal Stenosis Ranking (AUROC)",
+      "best_variant": "no_imbalance",
+      "best_backend": "hybrid",
+      "best_value": 0.9841,
+      "all_variants": {
+        "no_imbalance": 0.9841,
+        "2_full_attention": 0.9629,
+        "3_hybrid_ax_attn": 0.9563,
+        "1_baseline_unet": 0.9391,
+        "4_hybrid_sag_attn": 0.943,
+        "lumbar_mtl_n60": 0.7669
+      }
+    },
+    "auroc_bulge": {
+      "task_name": "Task: Disc Bulge Ranking (AUROC)",
+      "best_variant": "no_imbalance",
+      "best_backend": "hybrid",
+      "best_value": 0.8203,
+      "all_variants": {
+        "no_imbalance": 0.8203,
+        "2_full_attention": 0.7403,
+        "3_hybrid_ax_attn": 0.6766,
+        "1_baseline_unet": 0.6991,
+        "4_hybrid_sag_attn": 0.7144,
+        "lumbar_mtl_n60": 0.6493
+      }
+    },
+    "sag_macro_dice": {
+      "task_name": "Task: Sagittal Region Segmentation (Macro Dice)",
+      "best_variant": "no_imbalance",
+      "best_backend": "hybrid",
+      "best_value": 0.7202,
+      "all_variants": {
+        "no_imbalance": 0.7202,
+        "2_full_attention": 0.6941,
+        "3_hybrid_ax_attn": 0.6862,
+        "1_baseline_unet": 0.6982,
+        "4_hybrid_sag_attn": 0.6943,
+        "lumbar_mtl_n60": 0.49
+      }
+    },
+    "ax_macro_dice": {
+      "task_name": "Task: Axial Anatomical Segmentation (Macro Dice)",
+      "best_variant": "no_imbalance",
+      "best_backend": "hybrid",
+      "best_value": 0.8509,
+      "all_variants": {
+        "no_imbalance": 0.8509,
+        "2_full_attention": 0.8103,
+        "3_hybrid_ax_attn": 0.7527,
+        "1_baseline_unet": 0.6881,
+        "4_hybrid_sag_attn": 0.6443,
+        "lumbar_mtl_n60": 0.1402
+      }
+    },
+    "aap_dice": {
+      "task_name": "Task: Anterior Paraspinal / AAP Segmentation (Dice)",
+      "best_variant": "no_imbalance",
+      "best_backend": "hybrid",
+      "best_value": 0.7002,
+      "all_variants": {
+        "no_imbalance": 0.7002,
+        "2_full_attention": 0.5894,
+        "3_hybrid_ax_attn": 0.6007,
+        "1_baseline_unet": 0.5161,
+        "4_hybrid_sag_attn": 0.5124,
+        "lumbar_mtl_n60": 0.0348
+      }
+    },
+    "centroid_l2_err": {
+      "task_name": "Task: Spatial Centroid Localization (Min L2 Error)",
+      "best_variant": "3_hybrid_ax_attn",
+      "best_backend": "hybrid",
+      "best_value": 0.015,
+      "all_variants": {
+        "no_imbalance": 0.0283,
+        "2_full_attention": 0.0156,
+        "3_hybrid_ax_attn": 0.015,
+        "1_baseline_unet": 0.0202,
+        "4_hybrid_sag_attn": 0.0181,
+        "lumbar_mtl_n60": 0.0746
+      }
+    }
+  },
+  "model_leaderboard": [
+    {
+      "variant": "3_hybrid_ax_attn",
+      "backend": "hybrid",
+      "architecture": "Sagittal=Residual UNet | Axial=AttentionUnet",
+      "sag_macro_dice": 0.6862,
+      "ax_macro_dice": 0.7527,
+      "aap_dice": 0.6007,
+      "centroid_l2_err": 0.015,
+      "macro_auroc": 0.7903,
+      "macro_f1": 0.3978,
+      "cls_acc": 0.7479,
+      "auroc_herniation": 0.7379,
+      "auroc_lss": 0.9563,
+      "auroc_bulge": 0.6766,
+      "f1_herniation": 0.303,
+      "f1_lss": 0.3571,
+      "f1_bulge": 0.5333,
+      "composite_score": 0.6634
+    },
+    {
+      "variant": "1_baseline_unet",
+      "backend": "unet",
+      "architecture": "Sagittal=Residual UNet | Axial=Residual UNet",
+      "sag_macro_dice": 0.6982,
+      "ax_macro_dice": 0.6881,
+      "aap_dice": 0.5161,
+      "centroid_l2_err": 0.0202,
+      "macro_auroc": 0.7884,
+      "macro_f1": 0.405,
+      "cls_acc": 0.6966,
+      "auroc_herniation": 0.7269,
+      "auroc_lss": 0.9391,
+      "auroc_bulge": 0.6991,
+      "f1_herniation": 0.2588,
+      "f1_lss": 0.3333,
+      "f1_bulge": 0.6228,
+      "composite_score": 0.6439
+    },
+    {
+      "variant": "2_full_attention",
+      "backend": "attention",
+      "architecture": "Sagittal=AttentionUnet | Axial=AttentionUnet",
+      "sag_macro_dice": 0.6941,
+      "ax_macro_dice": 0.8103,
+      "aap_dice": 0.5894,
+      "centroid_l2_err": 0.0156,
+      "macro_auroc": 0.8306,
+      "macro_f1": 0.4392,
+      "cls_acc": 0.7863,
+      "auroc_herniation": 0.7887,
+      "auroc_lss": 0.9629,
+      "auroc_bulge": 0.7403,
+      "f1_herniation": 0.3636,
+      "f1_lss": 0.3125,
+      "f1_bulge": 0.6415,
+      "composite_score": 0.7052
+    },
+    {
+      "variant": "4_hybrid_sag_attn",
+      "backend": "reverse_hybrid",
+      "architecture": "Sagittal=AttentionUnet | Axial=Residual UNet",
+      "sag_macro_dice": 0.6943,
+      "ax_macro_dice": 0.6443,
+      "aap_dice": 0.5124,
+      "centroid_l2_err": 0.0181,
+      "macro_auroc": 0.7758,
+      "macro_f1": 0.3491,
+      "cls_acc": 0.6389,
+      "auroc_herniation": 0.67,
+      "auroc_lss": 0.943,
+      "auroc_bulge": 0.7144,
+      "f1_herniation": 0.2069,
+      "f1_lss": 0.2439,
+      "f1_bulge": 0.5965,
+      "composite_score": 0.6109
+    },
+    {
+      "variant": "no_imbalance",
+      "backend": "hybrid",
+      "architecture": "Sagittal=Residual UNet | Axial=AttentionUnet",
+      "sag_macro_dice": 0.7202,
+      "ax_macro_dice": 0.8509,
+      "aap_dice": 0.7002,
+      "centroid_l2_err": 0.0283,
+      "macro_auroc": 0.8776,
+      "macro_f1": 0.5769,
+      "cls_acc": 0.8611,
+      "auroc_herniation": 0.8285,
+      "auroc_lss": 0.9841,
+      "auroc_bulge": 0.8203,
+      "f1_herniation": 0.5,
+      "f1_lss": 0.5333,
+      "f1_bulge": 0.6974,
+      "composite_score": 0.7695
+    },
+    {
+      "variant": "lumbar_mtl_n60",
+      "backend": "attention",
+      "architecture": "Sagittal=AttentionUnet | Axial=AttentionUnet",
+      "sag_macro_dice": 0.49,
+      "ax_macro_dice": 0.1402,
+      "aap_dice": 0.0348,
+      "centroid_l2_err": 0.0746,
+      "macro_auroc": 0.7221,
+      "macro_f1": 0.2808,
+      "cls_acc": 0.6368,
+      "auroc_herniation": 0.75,
+      "auroc_lss": 0.7669,
+      "auroc_bulge": 0.6493,
+      "f1_herniation": 0.1205,
+      "f1_lss": 0.1111,
+      "f1_bulge": 0.6108,
+      "composite_score": 0.3733
+    }
+  ]
+}

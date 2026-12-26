@@ -1,0 +1,28 @@
+**Screening Summary**
+Patient ID: UNSEEN_0438
+Overall Status: ABNORMALITIES_DETECTED
+
+**Level-by-Level Findings**
+L3-L4:
+- Pathologies: Disc Herniation (POSITIVE, 0.2201), LSS (POSITIVE, 0.4973), Bulge (POSITIVE, 0.7148)
+- Axial Structures:
+  - IVD: 0.4941, 0.5062, 0.5062, 0.5062
+  - Posterior Element: 0.5325, 0.5006, 0.5006, 0.5006
+  - Thecal Sac: 0.5048, 0.5012, 0.5012, 0.5012
+  - AAP: 0.5015, 0.5005, 0.5005, 0.5005
+
+L4-L5:
+- Pathologies: Disc Herniation (POSITIVE, 0.6709), LSS (POSITIVE, 0.3505), Bulge (POSITIVE, 0.7913)
+- Axial Structures:
+  - IVD: 0.4864, 0.5015, 0.5015, 0.5015
+  - Posterior Element: 0.5314, 0.4917, 0.4917, 0.4917
+  - Thecal Sac: 0.5041, 0.5018, 0.5018, 0.5018
+  - AAP: 0.5005, 0.5004, 0.5004, 0.5004
+
+L5-S1:
+- Pathologies: Disc Herniation (NEGATIVE, 0.5327), LSS (POSITIVE, 0.2377), Bulge (POSITIVE, 0.6091)
+- Axial Structures:
+  - IVD: 0.4936, 0.4998, 0.4998, 0.4998
+  - Posterior Element: 0.5323, 0.4996, 0.4996, 0.4996
+  - Thecal Sac: 0.5082, 0.5019, 0.5019, 0.5019
+  - AAP: 0.5038, 0.5009, 0.5009, 0.5009
