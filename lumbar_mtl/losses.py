@@ -13,6 +13,7 @@ import torch
 import torch.nn as nn
 import torch.nn.functional as F
 
+
 class LumbarSpineMTLLoss(nn.Module):
     """Multi-task objective with missing-annotation masking and class weighting."""
 
@@ -68,7 +69,7 @@ class LumbarSpineMTLLoss(nn.Module):
         """Compute weighted multi-task loss and detached component metrics.
 
         Args:
-            preds: Output dictionary from `LumbarSpineMONAIMTLModel`.
+            preds: Output dictionary from a `BaseLumbarMTLModel` subclass.
             batch: Ground-truth batch dictionary from `LumbarSpineStudyDataset`.
 
         Returns:

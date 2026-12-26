@@ -1,9 +1,15 @@
 """
-End-to-End Training, 9-Way Per-Level Threshold Calibration, Checkpointing, and Test Runner.
+End-to-End Training, 9-Way Per-Level Threshold Calibration, Checkpointing, and Evaluation Runner.
+
+Decouples training orchestration from `BaseLumbarMTLModel` subclasses so any
+architecture (`ResidualUNetMTL`, `AttentionUNetMTL`, `HybridUNetMTL`, etc.)
+can be trained identically via `result = train(model, cfg)` and compared per task.
 """
 
+from dataclasses import dataclass, field
 import json
 from pathlib import Path
+from typing import Any
 
 import torch
 from torch.utils.data import DataLoader, Subset
@@ -17,43 +23,68 @@ from .dataset import (
 )
 from .losses import LumbarSpineMTLLoss
 from .metrics import evaluate
-from .model import LumbarSpineMONAIMTLModel
+from .models import BaseLumbarMTLModel
 
 
-def _describe_architecture(sag_attention: bool, ax_attention: bool) -> str:
-    """Return a concise human-readable label for the sagittal/axial U-Net variant."""
-    sag_label = "AttentionUnet" if sag_attention else "Residual UNet"
-    ax_label = "AttentionUnet" if ax_attention else "Residual UNet"
-    return f"Sagittal={sag_label} | Axial={ax_label}"
+@dataclass
+class ExperimentResult:
+    """Structured output returned by `train(model, cfg)` for cross-backend task analysis."""
+
+    exp_name: str
+    backend: str
+    architecture: str
+    model: BaseLumbarMTLModel
+    model_info: dict[str, Any]
+    test_metrics: dict[str, Any]
+    val_tuned_metrics: dict[str, Any]
+    thresholds: dict[str, dict[str, float]]
+    history: list[dict[str, Any]] = field(default_factory=list)
+    ckpt_path: str | None = None
+
+    def to_task_row(self) -> dict[str, Any]:
+        """Flatten held-out test metrics across all MTL tasks into a single comparable record."""
+        m = self.test_metrics
+        row: dict[str, Any] = {
+            "exp_name": self.exp_name,
+            "backend": self.backend,
+            "architecture": self.architecture,
+            "trainable_params": self.model_info.get("trainable_params"),
+            # Task 1: Sagittal Segmentation
+            "sag_macro_dice": m["sag_macro_dice"],
+            # Task 2: Axial Segmentation
+            "ax_macro_dice": m["ax_dice"],
+            # Task 3: Spatial Centroid Localization
+            "centroid_l2_error": m["coord_dist"],
+            # Task 4: Cross-View Pathology Classification
+            "pathology_macro_auroc": m["macro_auroc"],
+            "pathology_macro_f1": m["macro_f1"],
+            "pathology_acc": m["cls_acc"],
+        }
+
+        # Per-class sagittal Dice
+        for cls_name in CANONICAL_CLASSES:
+            slug = cls_name.lower().replace(" ", "_")
+            row[f"sag_t1_dice_{slug}"] = m[f"sag_t1_dice_{slug}"]
+            row[f"sag_t2_dice_{slug}"] = m[f"sag_t2_dice_{slug}"]
+
+        # Per-class axial Dice
+        for reg_name in AXIAL_CLASSES:
+            slug = reg_name.lower().replace(" ", "_")
+            row[f"ax_dice_{slug}"] = m[f"ax_dice_{slug}"]
+
+        # Per-pathology AUROC & F1
+        for t in TARGETS:
+            row[f"auroc_{t}"] = m[f"auroc_{t}"]
+            row[f"f1_{t}"] = m[f"f1_{t}"]
+
+        return row
 
 
-def train_monai_mtl(cfg: TrainConfig | None = None) -> LumbarSpineMONAIMTLModel:
-    """Train, validate, tune 9 per-level thresholds, checkpoint, and evaluate the model.
-
-    Args:
-        cfg: Optional `TrainConfig` instance; defaults to `TrainConfig()`.
-
-    Returns:
-        The best-performing `LumbarSpineMONAIMTLModel` loaded from checkpoint,
-        with `.history` populated for all training epochs.
-    """
-    cfg = cfg or TrainConfig()
-    device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
-
+def _build_dataloaders(
+    cfg: TrainConfig, device: torch.device
+) -> tuple[DataLoader, DataLoader, DataLoader, torch.Tensor | None]:
+    """Construct train, validation, and held-out test DataLoaders plus optional `pos_weight`."""
     use_imbalance = getattr(cfg, "use_imbalance_handling", True)
-    sag_attention = getattr(cfg, "sag_attention", False)
-    ax_attention = getattr(cfg, "ax_attention", True)
-    exp_name = getattr(
-        cfg,
-        "exp_name",
-        f"sag_{'attn' if sag_attention else 'unet'}_ax_{'attn' if ax_attention else 'unet'}",
-    )
-    arch_desc = _describe_architecture(sag_attention, ax_attention)
-
-    print(
-        f"Training MONAI MTL [{exp_name}] ({arch_desc}) on: {device} "
-        f"(use_imbalance_handling={use_imbalance})"
-    )
 
     train_ds_full = LumbarSpineStudyDataset(
         studies_json=cfg.studies_json,
@@ -115,11 +146,40 @@ def train_monai_mtl(cfg: TrainConfig | None = None) -> LumbarSpineMONAIMTLModel:
         num_workers=cfg.num_workers,
     )
 
-    model = LumbarSpineMONAIMTLModel(
-        channels=cfg.unet_channels,
-        sag_attention=sag_attention,
-        ax_attention=ax_attention,
-    ).to(device)
+    return train_loader, val_loader, test_loader, loss_pos_weight
+
+
+def train(
+    model: BaseLumbarMTLModel,
+    cfg: TrainConfig | None = None,
+) -> ExperimentResult:
+    """Train, validate, tune 9 per-level thresholds, checkpoint, and evaluate any `BaseLumbarMTLModel`.
+
+    Args:
+        model: Instantiated `BaseLumbarMTLModel` subclass (e.g., `AttentionUNetMTL()`).
+        cfg: Optional `TrainConfig` instance; defaults to `TrainConfig()`.
+
+    Returns:
+        `ExperimentResult` containing the best-checkpointed `model`, per-task test metrics,
+        calibrated thresholds, and full training history.
+    """
+    cfg = cfg or TrainConfig()
+    device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+
+    use_imbalance = getattr(cfg, "use_imbalance_handling", True)
+    backend = model.BACKEND_NAME
+    arch_desc = model.architecture_description
+    exp_name = getattr(cfg, "exp_name", None) or backend
+
+    print(
+        f"Training MONAI MTL [{exp_name}] ({arch_desc}) on: {device} "
+        f"(use_imbalance_handling={use_imbalance})"
+    )
+
+    train_loader, val_loader, test_loader, loss_pos_weight = _build_dataloaders(
+        cfg, device
+    )
+    model = model.to(device)
 
     criterion = LumbarSpineMTLLoss(
         pos_weight=loss_pos_weight,
@@ -137,12 +197,11 @@ def train_monai_mtl(cfg: TrainConfig | None = None) -> LumbarSpineMONAIMTLModel:
     ckpt_file = Path(cfg.ckpt_path)
     ckpt_file.parent.mkdir(parents=True, exist_ok=True)
     best_val_loss = float("inf")
-    history: list[dict] = []
+    history: list[dict[str, Any]] = []
 
+    model_info = model.get_model_info()
     arch_config = {
-        "unet_channels": tuple(cfg.unet_channels),
-        "sag_attention": sag_attention,
-        "ax_attention": ax_attention,
+        **model_info,
         "use_imbalance_handling": use_imbalance,
     }
 
@@ -203,7 +262,7 @@ def train_monai_mtl(cfg: TrainConfig | None = None) -> LumbarSpineMONAIMTLModel:
                 ckpt_file,
             )
 
-    # Save full epoch history sidecar JSON and attach to best checkpoint & model
+    # Save full epoch history sidecar JSON
     history_path = ckpt_file.with_suffix(".history.json")
     history_path.write_text(json.dumps(history, indent=2), encoding="utf-8")
 
@@ -230,14 +289,17 @@ def train_monai_mtl(cfg: TrainConfig | None = None) -> LumbarSpineMONAIMTLModel:
     )
 
     # Persist calibrated thresholds, validation metrics, test metrics, and history in checkpoint
-    best_ckpt["exp_name"] = exp_name
-    best_ckpt["arch_config"] = arch_config
-    best_ckpt["best_thresholds"] = tuned_thresholds
-    best_ckpt["val_tuned_metrics"] = val_tuned_m
-    best_ckpt["test_metrics"] = test_m
-    best_ckpt["history"] = history
+    best_ckpt.update(
+        {
+            "exp_name": exp_name,
+            "arch_config": arch_config,
+            "best_thresholds": tuned_thresholds,
+            "val_tuned_metrics": val_tuned_m,
+            "test_metrics": test_m,
+            "history": history,
+        }
+    )
     torch.save(best_ckpt, ckpt_file)
-    model.history = history
 
     print(f"\n=== Held-Out Test Results [{exp_name}] ({arch_desc}) ===")
     print(f"  Sagittal Macro Dice:       {test_m['sag_macro_dice']:.4f}")
@@ -266,4 +328,57 @@ def train_monai_mtl(cfg: TrainConfig | None = None) -> LumbarSpineMONAIMTLModel:
             f"F1: {test_m[f'f1_{t}']:.4f}  [{lvl_ths}]"
         )
 
-    return model
+    return ExperimentResult(
+        exp_name=exp_name,
+        backend=backend,
+        architecture=arch_desc,
+        model=model,
+        model_info=model_info,
+        test_metrics=test_m,
+        val_tuned_metrics=val_tuned_m,
+        thresholds=tuned_thresholds,
+        history=history,
+        ckpt_path=str(ckpt_file),
+    )
+
+
+def summarize_task_winners(
+    results: list[ExperimentResult],
+) -> dict[str, dict[str, Any]]:
+    """Identify which model backend achieved the best performance on each core task.
+
+    Args:
+        results: List of `ExperimentResult` objects returned by `train()`.
+
+    Returns:
+        Dictionary mapping each task metric to the winning `backend`, `value`, and `all_scores`.
+    """
+    task_objectives: dict[str, str] = {
+        "sag_macro_dice": "max",
+        "ax_macro_dice": "max",
+        "centroid_l2_error": "min",
+        "pathology_macro_auroc": "max",
+        "pathology_macro_f1": "max",
+        **{f"auroc_{t}": "max" for t in TARGETS},
+        **{f"f1_{t}": "max" for t in TARGETS},
+    }
+
+    rows = [r.to_task_row() for r in results]
+    summary: dict[str, dict[str, Any]] = {}
+
+    for metric, direction in task_objectives.items():
+        scores = {row["backend"]: row[metric] for row in rows if metric in row}
+        if not scores:
+            continue
+        winner = (
+            max(scores, key=scores.get)
+            if direction == "max"
+            else min(scores, key=scores.get)
+        )
+        summary[metric] = {
+            "best_backend": winner,
+            "best_value": scores[winner],
+            "all_scores": scores,
+        }
+
+    return summary

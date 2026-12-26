@@ -32,10 +32,26 @@ from .metrics import (
     evaluate,
     find_optimal_f1_thresholds,
 )
-from .model import LumbarSpineMONAIMTLModel, MONAIUNetBranch, SoftArgmax2D
+from .models import (
+    MODEL_REGISTRY,
+    AttentionUNetMTL,
+    BaseLumbarMTLModel,
+    HookedUNetBranch,
+    HybridUNetMTL,
+    ResidualUNetMTL,
+    ReverseHybridUNetMTL,
+    SoftArgmax2D,
+    build_attention_unet_branch,
+    build_model,
+    build_residual_unet_branch,
+)
 from .prepare import audit_missing_sagittal_masks, build_studies_json, scan_sagittal_masks
 from .production import LumbarProductionPipeline
-from .train import train_monai_mtl
+from .train import (
+    ExperimentResult,
+    summarize_task_winners,
+    train,
+)
 from .visualise import (
     plot_architecture_ablation,
     plot_imbalance_ablation,
@@ -64,17 +80,27 @@ __all__ = [
     "LumbarSyncAugment",
     "build_imbalance_sampler_and_weights",
     "split_patients",
-    # Model & Losses
-    "LumbarSpineMONAIMTLModel",
-    "MONAIUNetBranch",
+    # Models & Losses
+    "BaseLumbarMTLModel",
+    "HookedUNetBranch",
     "SoftArgmax2D",
+    "ResidualUNetMTL",
+    "AttentionUNetMTL",
+    "HybridUNetMTL",
+    "ReverseHybridUNetMTL",
+    "build_residual_unet_branch",
+    "build_attention_unet_branch",
+    "MODEL_REGISTRY",
+    "build_model",
     "LumbarSpineMTLLoss",
     # Metrics & Training
     "ThresholdMap",
     "evaluate",
     "find_optimal_f1_thresholds",
     "bootstrap_test_comparison",
-    "train_monai_mtl",
+    "ExperimentResult",
+    "train",
+    "summarize_task_winners",
     # Inference, Production & Diagnostics
     "AXIAL_CLASS_COLORS",
     "render_axial_multiclass_overlay",

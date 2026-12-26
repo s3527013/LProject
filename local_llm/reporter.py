@@ -4,10 +4,13 @@ Local LLM Findings & Pipeline Audit Reporter via `llama-cpp-python`.
 
 import json
 from pathlib import Path
+from typing import Any
+
 import torch
 
 from lumbar_mtl.config import AXIAL_CLASSES, CANONICAL_CLASSES, LEVELS, TARGETS
 from lumbar_mtl.dataset import LumbarSpineStudyDataset
+from lumbar_mtl.models import BaseLumbarMTLModel
 
 _ANATOMICAL_ZONES: dict[str, str] = {
     "IVD": "central intervertebral disc space",
@@ -22,7 +25,6 @@ _PATHOLOGY_DISPLAY_NAMES: dict[str, str] = {
     "bulge": "Disc Bulge",
 }
 
-
 def _confidence_tier(prob: float, threshold: float) -> str:
     """Classify margin between predicted probability and calibrated threshold."""
     margin = abs(prob - threshold)
@@ -31,7 +33,6 @@ def _confidence_tier(prob: float, threshold: float) -> str:
     if margin >= 0.10:
         return "moderate"
     return "borderline"
-
 
 def enrich_patient_prediction(
     patient_id: str,
@@ -95,7 +96,6 @@ def enrich_patient_prediction(
         "spinal_levels": levels_payload,
         "sagittal_t2_landmarks": sag_payload,
     }
-
 
 class LlamaCppReporter:
     """Offline clinical & engineering report generator powered by `llama-cpp-python`."""
@@ -208,6 +208,7 @@ class LlamaCppReporter:
         self,
         ranking_records: list[dict],
         ci_summary: dict[str, dict[str, tuple[float, float, float]]] | None = None,
+        task_winners: dict[str, dict[str, Any]] | None = None,
         winner_label: str | None = None,
         save_report_path: Path | str | None = None,
     ) -> str:
@@ -222,22 +223,23 @@ class LlamaCppReporter:
 
         payload = {
             "selected_best_model": winner_label,
+            "per_task_winners": task_winners or {},
             "architecture_ranking_table": ranking_records,
             "patient_level_bootstrap_95_ci": formatted_cis,
         }
         system_prompt = (
             "You are a senior medical imaging ML researcher writing an architecture ablation analysis. "
             "Compare the evaluated U-Net, AttentionUnet, and Hybrid multi-view variants using ONLY "
-            "the exact metrics and 95% confidence intervals provided in the JSON. Explain clearly "
-            "why the selected best model achieves the strongest balance between anatomical segmentation "
-            "Dice, landmark localization error, and multi-label pathology AUROC/F1."
+            "the exact metrics, per-task winners, and 95% confidence intervals provided in the JSON. "
+            "Explain clearly why the selected best model achieves the strongest balance between "
+            "anatomical segmentation Dice, landmark localization error, and multi-label pathology AUROC/F1."
         )
         user_prompt = (
             "Write a structured Markdown Architecture Comparison Report with these 4 sections:\n"
             "1. **Selected Architecture & Executive Verdict** (state the winning variant, its composite score, "
-            "and the core architectural reason it outperforms standalone Residual UNet and full AttentionUnet)\n"
+            "and why it outperforms standalone Residual UNet and full AttentionUnet)\n"
             "2. **Segmentation & Landmark Localization Trade-Offs** (compare Sagittal Dice, Axial Dice, AAP Dice, "
-            "and Centroid Error across variants)\n"
+            "and Centroid Error across variants, referencing per-task winners)\n"
             "3. **Pathology Discrimination & Calibration** (compare Macro AUROC, Macro F1, and per-pathology F1 "
             "for Herniation, LSS, and Bulge)\n"
             "4. **Statistical Confidence & Deployment Recommendation** (reference the 95% bootstrap confidence "
@@ -251,10 +253,9 @@ class LlamaCppReporter:
             out_p.write_text(report, encoding="utf-8")
         return report
 
-
 @torch.no_grad()
 def predict_and_explain_unseen_scan(
-    mtl_model: torch.nn.Module,
+    mtl_model: BaseLumbarMTLModel,
     thresholds: dict[str, dict[str, float]],
     reporter: LlamaCppReporter,
     patient_id: str,
@@ -298,30 +299,9 @@ def predict_and_explain_unseen_scan(
         }
     )
 
-    logits = next(
-        (
-            out[k]
-            for k in ("cls_logits", "cls", "logits", "pathology_logits")
-            if k in out
-        ),
-        None,
-    )
-    if logits is None:
-        raise KeyError(
-            f"Expected classification logits in model output, got keys: {list(out.keys())}"
-        )
-
-    probs = torch.sigmoid(logits)[0]
+    probs = torch.sigmoid(out["pathology_logits"])[0]
     ax_coords = out["ax_coords"][0]
-    sag_coords_tensor = next(
-        (
-            out[k]
-            for k in ("sag_t2_coords", "sag_coords", "sagittal_coords", "sag_t1_coords")
-            if k in out
-        ),
-        None,
-    )
-    sag_t2_coords = sag_coords_tensor[0] if sag_coords_tensor is not None else None
+    sag_t2_coords = out["sag_region_coords"][0]
 
     structured_findings = enrich_patient_prediction(
         patient_id=patient_id,

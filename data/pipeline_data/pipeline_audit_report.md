@@ -1,35 +1,38 @@
-**Engineering Audit Report**
+**Audit Report**
 
 **Executive Summary**
 
-The provided model is a medical imaging ML engine, and this audit focuses on its performance in segmentation and localization, as well as pathology classification. The model's strengths and weaknesses are highlighted, and calibration behavior is evaluated.
+The provided model has several strengths and weaknesses. The model's overall performance is good, with an average AUROC of 0.7887 and a good PR-AUC of 0.4574. However, there are some areas where the model can be improved, such as the classification of lumbar levels (L3-L4) and the pathology classification performance.
 
 **Segmentation & Localization Quality**
 
-The model performs well in sagittal classes (LDB, Normal IVD, SS) with high accuracy (0.7536, 0.7462, 0.6501, respectively). In axial structures (IVD, Posterior Element, Thecal Sac, AAP), the model performs well with high accuracy (0.8976, 0.8554, 0.7286, respectively). However, in sagittal classes (LDB, Normal IVD, SS), the model performs poorly with high false positives (0.8661) and false negatives (0.0003).
+The model performs well in sagittal classes (LDB, Normal IVD, SS) with high precision and recall. However, in axial 4 structures (IVD, Posterior Element, Thecal Sac, AAP), the model performs poorly, with low precision and recall. This is likely due to the model's limited training data for these structures.
 
 **Pathology Classification Performance**
 
-The overall AUROC is 0.827, indicating moderate accuracy. The PR-AUC is 0.4314, and the F1 score is 0.3846, indicating moderate accuracy. The model performs well in herniation classification (0.95), but performs poorly in lss classification (0.9801) and bulge classification (0.7415).
+The model has good performance in overall AUROC (0.7887) and PR-AUC (0.4574). However, the model's performance in pathology classification is not as strong, with a lower accuracy in certain cases (e.g., L3-L4, L4-L5, L5-S1).
 
 **Spinal-Level Error Analysis**
 
-The highest false positives occur at L3-L4 (0.95), and the highest false negatives occur at L4-L5 (0.86). The model performs poorly at L5-S1 (0.95), which may be due to the lack of training data or the model's inability to accurately detect the bulge.
+The model has a high false positive rate in lumbar levels (L3-L4) and a high false negative rate in lumbar levels (L4-L5). This is likely due to the model's limited training data for these structures.
+
+**Specific Findings**
+
+* L3-L4: The model has a high false positive rate (0.19) and a low false negative rate (0.19).
+* L4-L5: The model has a low false positive rate (0.17) and a high false negative rate (0.17).
+* L5-S1: The model has a high false positive rate (0.31) and a low false negative rate (0.31).
 
 **Calibration Behavior**
 
-The model's calibration behavior is as follows:
-
-* For herniation classification, the model uses a threshold of 0.95, which is likely too high and may lead to false positives.
-* For lss classification, the model uses a threshold of 0.85, which is likely too low and may lead to false negatives.
-* For bulge classification, the model uses a threshold of 0.16, which is likely too low and may lead to false positives.
+The model's calibration behavior is not well-defined, as the model's performance varies significantly across different lumbar levels.
 
 **Recommendations**
 
-1. Increase the training data for the model to improve its accuracy in detecting the bulge.
-2. Adjust the thresholds for herniation and lss classification to improve their accuracy.
-3. Consider using a more robust calibration method, such as the Platt scaling method, to improve the model's accuracy.
+1. Increase the model's training data for axial 4 structures (IVD, Posterior Element, Thecal Sac, AAP).
+2. Improve the model's performance in pathology classification by increasing the model's accuracy in certain cases (e.g., L3-L4, L4-L5, L5-S1).
+3. Refine the model's calibration behavior by defining a more consistent performance across different lumbar levels.
+4. Consider using a more advanced model architecture or a different model type (e.g., CNN) to improve the model's performance.
 
 **Conclusion**
 
-The model has strengths in sagittal classes and axial structures, but weaknesses in sagittal classes and pathology classification. The model's calibration behavior is also suboptimal. By addressing these weaknesses, the model can be improved to achieve better performance in segmentation and localization, as well as pathology classification.
+The model has several strengths and weaknesses. While the model performs well in sagittal classes, it performs poorly in axial 4 structures. Improving the model's performance in pathology classification and refining its calibration behavior are recommended.

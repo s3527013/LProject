@@ -330,7 +330,7 @@ def bootstrap_test_comparison(
     Returns:
         Nested dictionary `{variant_label: {metric_name: (mean, ci_low, ci_high)}}`.
     """
-    from .model import LumbarSpineMONAIMTLModel
+    from .infer import load_trained_model
 
     device = device or torch.device("cuda" if torch.cuda.is_available() else "cpu")
     rng = np.random.default_rng(seed)
@@ -362,7 +362,6 @@ def bootstrap_test_comparison(
     n_sag_cls = len(CANONICAL_CLASSES)
     n_targets = len(TARGETS)
 
-    # Precompute per-patient Dice & centroid distance vectors so bootstrapping is instantaneous
     ys = torch.linspace(0.0, 1.0, h_ax, dtype=ax_gt.dtype)
     xs = torch.linspace(0.0, 1.0, w_ax, dtype=ax_gt.dtype)
     gy, gx = torch.meshgrid(ys, xs, indexing="ij")
@@ -370,23 +369,13 @@ def bootstrap_test_comparison(
     gt_coords = torch.stack(
         [(gt_ax_probs * gy).sum(dim=(-2, -1)), (gt_ax_probs * gx).sum(dim=(-2, -1))],
         dim=-1,
-    )  # (N, L, 4, 2)
+    )
 
     boot_indices = rng.integers(0, n_patients, size=(n_boot, n_patients))
     summary: dict[str, dict[str, tuple[float, float, float]]] = {}
 
     for label, ckpt_path in ckpt_paths.items():
-        ckpt = torch.load(ckpt_path, map_location=device, weights_only=False)
-        arch = ckpt.get("arch_config", {})
-        model = LumbarSpineMONAIMTLModel(
-            channels=tuple(arch.get("unet_channels", (32, 64, 128, 256))),
-            sag_attention=arch.get("sag_attention", False),
-            ax_attention=arch.get("ax_attention", True),
-        ).to(device)
-        model.load_state_dict(ckpt["model_state_dict"])
-        model.eval()
-        th_map = _normalize_thresholds(ckpt.get("best_thresholds"))
-
+        model, th_map = load_trained_model(ckpt_path=ckpt_path, device=device)
         p_sag_t1, p_sag_t2, p_ax, p_coords, p_cls = [], [], [], [], []
         for batch in test_loader:
             batch_gpu = {

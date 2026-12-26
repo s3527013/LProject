@@ -2,8 +2,8 @@
 Unified Production Inference Service combining MONAI 2D MTL + Local GGUF LLM.
 
 Single source of truth for deployment on unseen lumbar spine MRI studies:
-    - Loads any saved MONAI MTL checkpoint (`UNet`, `AttentionUnet`, or `Hybrid`)
-      via `load_trained_model` (preserving `arch_config` and 9-way thresholds).
+    - Loads any saved `BaseLumbarMTLModel` checkpoint (`unet`, `attention`, or `hybrid`)
+      via `load_trained_model` along with 9-way calibrated thresholds.
     - Delegates structured JSON enrichment and report generation to `LlamaCppReporter`
       (`local_llm.reporter`).
     - Saves `findings.json`, `report.txt`, and `overlay.png` when `out_dir` is provided.
@@ -14,14 +14,13 @@ from pathlib import Path
 
 import matplotlib.patches as mpatches
 import matplotlib.pyplot as plt
-import numpy as np
 import torch
 
-from local_llm.reporter import LlamaCppReporter, predict_and_explain_unseen_scan
 from .config import AXIAL_CLASSES, CANONICAL_CLASSES, LEVELS, TrainConfig
 from .dataset import LumbarSpineStudyDataset
 from .infer import AXIAL_CLASS_COLORS, load_trained_model, render_axial_multiclass_overlay
 from .metrics import ThresholdMap
+from .models import BaseLumbarMTLModel
 
 _LEVEL_TO_DISC: dict[str, str] = {"L3-L4": "D3", "L4-L5": "D4", "L5-S1": "D5"}
 
@@ -38,19 +37,19 @@ class LumbarProductionPipeline:
         n_ctx: int = 4096,
         n_gpu_layers: int = -1,
     ) -> None:
+        from local_llm.reporter import LlamaCppReporter
+
         self.cfg = cfg or TrainConfig()
         ckpt_file = Path(mtl_ckpt_path)
         if not ckpt_file.is_file():
             raise FileNotFoundError(f"MTL checkpoint not found: {ckpt_file.as_posix()}")
 
-        ckpt_meta = torch.load(ckpt_file, map_location="cpu", weights_only=False)
-        self.arch_config: dict = ckpt_meta.get("arch_config", {})
-        self.exp_name: str = ckpt_meta.get("exp_name", ckpt_file.stem)
-
+        self.mtl_model: BaseLumbarMTLModel
+        self.thresholds: ThresholdMap
         self.mtl_model, self.thresholds = load_trained_model(
             ckpt_file, cfg=self.cfg, device=device
         )
-        self.thresholds: ThresholdMap = self.thresholds
+        self.exp_name: str = ckpt_file.stem
         self.device = next(self.mtl_model.parameters()).device
 
         self.reporter = LlamaCppReporter(
@@ -68,6 +67,8 @@ class LumbarProductionPipeline:
         out_dir: Path | str | None = None,
     ) -> dict:
         """Screen an unseen patient study and optionally save JSON, text report, and overlay PNG."""
+        from local_llm.reporter import predict_and_explain_unseen_scan
+
         missing_lvls = [lvl for lvl in LEVELS if lvl not in ax_paths]
         if missing_lvls:
             raise ValueError(f"Missing axial slice paths for levels: {missing_lvls}")
@@ -85,6 +86,8 @@ class LumbarProductionPipeline:
             device=self.device,
         )
         findings["model_variant"] = self.exp_name
+        findings["model_backend"] = self.mtl_model.BACKEND_NAME
+        findings["model_architecture"] = self.mtl_model.architecture_description
 
         result = {
             "patient_id": str(patient_id),
@@ -150,12 +153,27 @@ class LumbarProductionPipeline:
         out_path: Path,
     ) -> None:
         """Render and save a 2x3 sagittal + 4-class axial segmentation overlay."""
-        sag_t1 = LumbarSpineStudyDataset._load_image(Path(sag_t1_path), self.cfg.sag_size).unsqueeze(0).to(self.device)
-        sag_t2 = LumbarSpineStudyDataset._load_image(Path(sag_t2_path), self.cfg.sag_size).unsqueeze(0).to(self.device)
-        ax_imgs = torch.stack(
-            [LumbarSpineStudyDataset._load_image(Path(ax_paths[lvl]), self.cfg.ax_size) for lvl in LEVELS],
-            dim=0,
-        ).unsqueeze(0).to(self.device)
+        sag_t1 = (
+            LumbarSpineStudyDataset._load_image(Path(sag_t1_path), self.cfg.sag_size)
+            .unsqueeze(0)
+            .to(self.device)
+        )
+        sag_t2 = (
+            LumbarSpineStudyDataset._load_image(Path(sag_t2_path), self.cfg.sag_size)
+            .unsqueeze(0)
+            .to(self.device)
+        )
+        ax_imgs = (
+            torch.stack(
+                [
+                    LumbarSpineStudyDataset._load_image(Path(ax_paths[lvl]), self.cfg.ax_size)
+                    for lvl in LEVELS
+                ],
+                dim=0,
+            )
+            .unsqueeze(0)
+            .to(self.device)
+        )
 
         out = self.mtl_model({"sag_t1_img": sag_t1, "sag_t2_img": sag_t2, "ax_imgs": ax_imgs})
         sag_t2_masks = torch.sigmoid(out["sag_t2_logits"])[0].cpu().numpy()
@@ -186,7 +204,8 @@ class LumbarProductionPipeline:
                     cy = ax_coords[l_idx, r_idx, 0] * h_ax
                     cx = ax_coords[l_idx, r_idx, 1] * w_ax
                     ax.scatter(
-                        [cx], [cy],
+                        [cx],
+                        [cy],
                         color=AXIAL_CLASS_COLORS[r_idx],
                         edgecolors="white",
                         s=55,

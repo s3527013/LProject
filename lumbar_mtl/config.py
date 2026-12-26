@@ -9,7 +9,7 @@ from pathlib import Path
 # Anatomical, Sequence, Spinal Level, and Pathology Constants
 # ---------------------------------------------------------------------------
 
-SAG_SEQUENCES: tuple[str, ...] = ("T1", "T2")
+SAG_SEQUENCES: tuple[str, ...] = ("T1_TSE_SAG", "T2_TSE_SAG")
 
 CANONICAL_CLASSES: tuple[str, ...] = (
     "LDB",
@@ -17,20 +17,14 @@ CANONICAL_CLASSES: tuple[str, ...] = (
     "SS",
 )
 
-AXIAL_CLASSES: tuple[str, ...] = (  
+AXIAL_CLASSES: tuple[str, ...] = (
     "IVD",
     "Posterior Element",
     "Thecal Sac",
     "AAP",
 )
 
-# Pixel intensities stored in ground-truth axial segmentation masks
-AXIAL_PIXEL_VALUES: dict[str, int] = {
-    "IVD": 1,
-    "Posterior Element": 2,
-    "Thecal Sac": 3,
-    "AAP": 4,
-}
+AXIAL_PIXEL_VALUES: tuple[int, ...] = (50, 100, 150, 200)
 
 LEVELS: tuple[str, ...] = (
     "L3-L4",
@@ -46,25 +40,22 @@ TARGETS: tuple[str, ...] = (
 
 
 # ---------------------------------------------------------------------------
-# Training & Architecture Configuration
+# Training Configuration
 # ---------------------------------------------------------------------------
 
 @dataclass
 class TrainConfig:
-    """Configuration for dataset paths, splits, model architecture, and training loop."""
+    """Configuration for dataset paths, splits, and training hyperparameters."""
 
     # Dataset paths
     studies_json: Path | str = Path("data/studies.json")
     img_root: Path | str = Path("data/images")
     sag_mask_root: Path | str = Path("data/sag_masks")
     ax_mask_root: Path | str = Path("data/ax_masks")
-    ckpt_path: Path | str = Path("checkpoints/hybrid_ax_attn.pt")
+    ckpt_path: Path | str = Path("checkpoints/hybrid.pt")
 
-    # Experiment & Backbone Architecture Flags (Hybrid default: UNet sag + AttentionUnet ax)
-    exp_name: str = "hybrid_ax_attn"
-    sag_attention: bool = False
-    ax_attention: bool = True
-    unet_channels: tuple[int, ...] = (32, 64, 128, 256)
+    # Experiment identifier
+    exp_name: str | None = None
 
     # Image spatial dimensions (divisible by 8 for 3-stride U-Net / AttentionUnet)
     sag_size: tuple[int, int] = (256, 256)
