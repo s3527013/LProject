@@ -3,6 +3,8 @@
 `lumbar_mtl.visualise` provides publication-ready diagnostic dashboards across every phase of the lumbar spine MRI pipeline—from raw cohort class balance and augmentation integrity to multi-architecture statistical comparisons and clinician-facing visual report cards.
 
 > Parent package documentation: **[`../README.md`](../README.md)**
+>
+> The cohort cleaning, augmentation checks, and model evaluation sequence is illustrated in the [model development process diagram](../../docs/model-development-process.svg).
 
 ---
 

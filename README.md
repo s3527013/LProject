@@ -24,6 +24,18 @@ The repository integrates four cohesive packages:
 
 ---
 
+## Pipeline Diagrams
+
+These diagrams summarize the data flow and the steps used to build, evaluate, and apply the multi-task model:
+
+![Data-flow diagram showing report and MRI inputs, cleaning, cohort assembly, training, calibration, and inference outputs](docs/pipeline-data-flow.svg)
+
+![Model development process from dataset cleaning and preparation through architecture comparison, training, evaluation, and screening](docs/model-development-process.svg)
+
+For the detailed notebook-by-notebook explanation and artifact contracts, see **[`ARCHITECTURE_AND_PIPELINE.md`](ARCHITECTURE_AND_PIPELINE.md)**.
+
+---
+
 ## Core Capabilities
 
 1. **Modular Multi-View Vision Architectures (`lumbar_mtl.models`)**
@@ -52,6 +64,8 @@ project_root/
 ├── 03_dataset_label_prep.ipynb                   # Step 3: Preprocess MRI slices, extract manifests & prepare training data
 ├── 04_lumbar_mri_multitask_llm_training.ipynb    # Step 4: Full training pipeline, 8-run ablation, scaling & LLM audit
 ├── ARCHITECTURE_AND_PIPELINE.md                  # Detailed technical guide explaining every notebook & module
+├── MODEL_CARD.md                                  # Intended use, data provenance, evaluation caveats & limitations
+├── docs/                                          # Pipeline data-flow and model-development diagrams (SVG)
 ├── lumbar_mtl/                                   # Core PyTorch + MONAI multi-task vision & production package
 │   ├── README.md                                 # Dedicated lumbar_mtl documentation
 │   ├── __init__.py
@@ -299,6 +313,7 @@ This project uses quantized GGUF releases of Google's **MedGemma-4B-IT** (`barto
 ## Further Documentation
 
 * **[`ARCHITECTURE_AND_PIPELINE.md`](ARCHITECTURE_AND_PIPELINE.md)** — Complete technical breakdown of the multi-task vision architecture, training pipeline, and reporting modules.
+* **[`MODEL_CARD.md`](MODEL_CARD.md)** — Intended use, inputs/outputs, label provenance, evaluation caveats, risks, and validation needs.
 * **[`lumbar_mtl/README.md`](lumbar_mtl/README.md)** & **[`lumbar_mtl/models/README.md`](lumbar_mtl/models/README.md)** — Core vision package and modular architecture extension guide.
 * **[`lumbar_nlp/README.md`](lumbar_nlp/README.md)** — Detailed reference for the offline MedGemma-4B-IT clinical text classification package.
 

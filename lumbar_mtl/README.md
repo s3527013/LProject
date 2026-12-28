@@ -5,6 +5,7 @@
 > * For modular model architectures and extension guides, see **[`models/README.md`](models/README.md)**.
 > * For visualization, EDA, and ablation plotting utilities, see **[`visualise/README.md`](visualise/README.md)**.
 > * For offline GGUF model downloading and LLM audit/report generation, see **[`../local_llm/README.md`](../local_llm/README.md)**.
+> * For the data-cleaning-to-inference workflow, see the [pipeline data-flow diagram](../docs/pipeline-data-flow.svg) and [model development process diagram](../docs/model-development-process.svg).
 
 ---
 
@@ -26,10 +27,13 @@
 
 ## Modular Multi-View Architecture Design (`models/`)
 
-Empirically, residual skip connections and attention-gated decoder skip connections excel on different views:
-* **Sagittal Branch (`ResidualUNetMTL` / `HybridUNetMTL` — Residual `UNet`):** Preserves subtle T1/T2 intensity gradients (disc desiccation, dark nuclear signal loss, canal narrowing) into the global sagittal context vector, maximizing pathology **AUROC (~0.90)**.
-* **Axial Branch (`AttentionUNetMTL` / `HybridUNetMTL` — `AttentionUnet`):** Uses decoder attention gates to suppress paraspinal fat/muscle background and sharpen small anatomical boundaries (raising **AAP Dice from `0.62` → `0.77`**, overall **Axial Dice to `0.89+`**, and cutting centroid error in half to **`0.0073`**).
+The branch pairings below are design hypotheses tested by the repository's ablation, not guaranteed performance rankings:
+* **Sagittal Branch (`ResidualUNetMTL` / `HybridUNetMTL` — Residual `UNet`):** Residual blocks are intended to preserve image-intensity context for pathology classification.
+* **Axial Branch (`AttentionUNetMTL` / `HybridUNetMTL` — `AttentionUnet`):** Attention-gated skips are intended to focus decoder features on anatomical boundaries.
+* **Hybrid and reverse-hybrid variants:** Swap which view uses attention to test whether branch choice has view-specific effects.
 * **Region-Guided Spatial Pooling:** Multiplies the axial bottleneck feature map by `(1.0 + max_mask_prob)` so the classifier attends directly to the segmented `IVD`, `Posterior Element`, `Thecal Sac`, and `AAP` while retaining residual background gradients.
+
+Scores vary by checkpoint, split, and experiment. See the [model card](../MODEL_CARD.md) for evaluation caveats and use the saved comparison tables/checkpoint metrics for any quantitative claim.
 
 ---
 

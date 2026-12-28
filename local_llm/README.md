@@ -4,6 +4,7 @@
 
 > * Combined with `lumbar_mtl` inside **`LumbarProductionPipeline`** ([`../lumbar_mtl/README.md`](../lumbar_mtl/README.md)).
 > * For grammar-constrained batch extraction of binary labels from raw radiologist notes, see **[`../lumbar_nlp/README.md`](../lumbar_nlp/README.md)**.
+> * The role of local reporting in the end-to-end workflow is shown in the [pipeline data-flow diagram](../docs/pipeline-data-flow.svg).
 
 ---
 

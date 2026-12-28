@@ -1,0 +1,115 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1320" viewBox="0 0 1600 1320" role="img" aria-labelledby="title desc">
+  <title id="title">Lumbar MRI solution and model development process</title>
+  <desc id="desc">The complete model development process from clinical task definition, data cleaning and MRI preparation through multi-view architecture comparison, multi-task training, calibration, testing, and production screening.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto">
+      <path d="M1 1 L11 6 L1 11 Z" fill="#64748b"/>
+    </marker>
+    <style>
+      text { font-family: "Segoe UI", Arial, sans-serif; fill: #172033; }
+      .title { font-size: 30px; font-weight: 700; }
+      .subtitle { font-size: 15px; fill: #475569; }
+      .number { font-size: 18px; font-weight: 700; fill: #fff; }
+      .head { font-size: 17px; font-weight: 700; }
+      .body { font-size: 14px; fill: #334155; }
+      .small { font-size: 12px; fill: #475569; }
+      .edge { stroke: #64748b; stroke-width: 2.5; fill: none; marker-end: url(#arrow); }
+      .box { stroke-width: 2; rx: 14; }
+      .define { fill: #eff6ff; stroke: #3b82f6; }
+      .clean { fill: #ecfeff; stroke: #0891b2; }
+      .data { fill: #f0fdf4; stroke: #16a34a; }
+      .model { fill: #f5f3ff; stroke: #7c3aed; }
+      .train { fill: #fff7ed; stroke: #ea580c; }
+      .deploy { fill: #fdf2f8; stroke: #db2777; }
+      .badge { fill: #334155; }
+    </style>
+  </defs>
+  <rect width="1600" height="1320" fill="#f8fafc"/>
+  <text x="64" y="58" class="title">From raw data to a deployable research model</text>
+  <text x="64" y="86" class="subtitle">Model creation lifecycle: define tasks → clean and join data → compare architectures → calibrate/evaluate → screen unseen studies.</text>
+
+  <rect x="64" y="122" width="1472" height="82" class="box define"/>
+  <circle cx="102" cy="163" r="22" class="badge"/><text x="96" y="170" class="number">1</text>
+  <text x="142" y="154" class="head">Define the learning problem and labels</text>
+  <text x="142" y="180" class="body">Three linked tasks: sagittal/axial anatomy segmentation, differentiable centroid localization, and 9 pathology labels (3 findings × 3 disc levels).</text>
+  <path d="M800 204 V230" class="edge"/>
+
+  <rect x="64" y="230" width="700" height="188" class="box clean"/>
+  <circle cx="102" cy="268" r="22" class="badge"/><text x="96" y="275" class="number">2</text>
+  <text x="142" y="260" class="head">Clean and structure clinical reports</text>
+  <text x="94" y="300" class="body">• Load RadiologistsReport.xlsx; validate the patient ID and notes columns.</text>
+  <text x="94" y="328" class="body">• Exclude blank/null notes before inference; normalize integer-like IDs.</text>
+  <text x="94" y="356" class="body">• Run local MedGemma-4B-IT with constrained JSON output.</text>
+  <text x="94" y="384" class="body">• Map each note to PRESENT/ABSENT labels, independently by level.</text>
+  <text x="94" y="406" class="small">Outputs: lumbar_spine_classification.json and .xlsx; extraction is an automated labeling aid.</text>
+
+  <rect x="836" y="230" width="700" height="188" class="box clean"/>
+  <circle cx="874" cy="268" r="22" class="badge"/><text x="868" y="275" class="number">3</text>
+  <text x="914" y="260" class="head">Prepare MRI images and segmentation masks</text>
+  <text x="866" y="300" class="body">• Extract source DICOM MRI scans as canonical PNG slices.</text>
+  <text x="866" y="328" class="body">• Inventory axial mask pixel classes and sagittal mask files.</text>
+  <text x="866" y="356" class="body">• Build manifests; audit missing sagittal annotations.</text>
+  <text x="866" y="384" class="body">• Join patient identity, MRI views, masks, and NLP pathology labels.</text>
+  <text x="866" y="406" class="small">Five input views per study: T1/T2 sagittal + T2 axial at L3-L4, L4-L5, L5-S1.</text>
+
+  <path d="M414 418 V442 H800" class="edge"/>
+  <path d="M1186 418 V442 H800" class="edge"/>
+  <rect x="300" y="442" width="1000" height="110" class="box data"/>
+  <circle cx="338" cy="480" r="22" class="badge"/><text x="332" y="487" class="number">4</text>
+  <text x="378" y="474" class="head">Assemble and verify the patient-level cohort</text>
+  <text x="330" y="510" class="body">Create studies.json and labels/manifests; validate path resolution, patient mapping, label availability, and annotation masks.</text>
+  <text x="330" y="535" class="small">Missing segmentation labels are tracked as unannotated, not treated as confirmed background.</text>
+  <path d="M800 552 V578" class="edge"/>
+
+  <rect x="300" y="578" width="1000" height="104" class="box data"/>
+  <circle cx="338" cy="615" r="22" class="badge"/><text x="332" y="622" class="number">5</text>
+  <text x="378" y="610" class="head">Explore, transform, and split without patient leakage</text>
+  <text x="330" y="646" class="body">EDA + augmentation checks; resize images; synchronized MRI/mask transforms; patient-disjoint 80/10/10 train/validation/test split (seed 42).</text>
+  <text x="330" y="670" class="small">Balanced runs use weighted sampling and positive-class weights; comparison runs disable imbalance handling.</text>
+  <path d="M800 682 V708" class="edge"/>
+
+  <rect x="64" y="708" width="1472" height="228" class="box model"/>
+  <circle cx="102" cy="746" r="22" class="badge"/><text x="96" y="753" class="number">6</text>
+  <text x="142" y="740" class="head">Compare multi-view model backends — same data and training interface</text>
+  <rect x="94" y="766" width="330" height="108" rx="12" fill="#fff" stroke="#c4b5fd"/>
+  <text x="116" y="796" class="head">ResidualUNetMTL</text>
+  <text x="116" y="824" class="body">Residual UNet on sagittal</text>
+  <text x="116" y="848" class="body">and axial branches.</text>
+  <rect x="454" y="766" width="330" height="108" rx="12" fill="#fff" stroke="#c4b5fd"/>
+  <text x="476" y="796" class="head">AttentionUNetMTL</text>
+  <text x="476" y="824" class="body">Attention U-Net on both</text>
+  <text x="476" y="848" class="body">sagittal and axial branches.</text>
+  <rect x="814" y="766" width="330" height="108" rx="12" fill="#fff" stroke="#c4b5fd"/>
+  <text x="836" y="796" class="head">HybridUNetMTL</text>
+  <text x="836" y="824" class="body">Residual sagittal + attention</text>
+  <text x="836" y="848" class="body">axial (proposed hybrid).</text>
+  <rect x="1174" y="766" width="330" height="108" rx="12" fill="#fff" stroke="#c4b5fd"/>
+  <text x="1196" y="796" class="head">ReverseHybridUNetMTL</text>
+  <text x="1196" y="824" class="body">Attention sagittal + residual</text>
+  <text x="1196" y="848" class="body">axial (view ablation).</text>
+  <text x="94" y="910" class="small">Each backend jointly predicts sagittal masks, 4-class axial masks, 2D soft-argmax centroids, and per-level pathology logits.</text>
+  <path d="M800 936 V962" class="edge"/>
+
+  <rect x="64" y="962" width="700" height="154" class="box train"/>
+  <circle cx="102" cy="1000" r="22" class="badge"/><text x="96" y="1007" class="number">7</text>
+  <text x="142" y="994" class="head">Train the multi-task networks</text>
+  <text x="94" y="1032" class="body">• 8-run ablation: 4 backends × balanced/unbalanced data.</text>
+  <text x="94" y="1060" class="body">• Mask-aware segmentation loss + centroid Smooth L1 + pathology BCE.</text>
+  <text x="94" y="1088" class="body">• Keep the best validation-loss weights; save metadata and history.</text>
+
+  <rect x="836" y="962" width="700" height="154" class="box train"/>
+  <circle cx="874" cy="1000" r="22" class="badge"/><text x="868" y="1007" class="number">8</text>
+  <text x="914" y="994" class="head">Calibrate and evaluate fairly</text>
+  <text x="866" y="1032" class="body">• Select 9 F1 thresholds from validation predictions only.</text>
+  <text x="866" y="1060" class="body">• Evaluate test segmentation, localization, and classification metrics.</text>
+  <text x="866" y="1088" class="body">• Compare task winners and patient-level bootstrap confidence intervals.</text>
+  <path d="M764 1039 H836" class="edge"/>
+
+  <path d="M800 1116 V1142" class="edge"/>
+  <rect x="64" y="1142" width="1472" height="128" class="box deploy"/>
+  <circle cx="102" cy="1180" r="22" class="badge"/><text x="96" y="1187" class="number">9</text>
+  <text x="142" y="1174" class="head">Package the solution and screen unseen scans</text>
+  <text x="94" y="1212" class="body">Checkpoint stores model backend/configuration, weights, validation-calibrated thresholds, metrics, and history. Production inference loads that checkpoint on five MRI views.</text>
+  <text x="94" y="1240" class="body">Outputs: structured findings JSON, segmentation overlay, optional local-GGUF narrative, and side-by-side clinician-note/model comparisons.</text>
+  <text x="94" y="1260" class="small">Research prototype only; all generated labels and reports require qualified radiologist review.</text>
+</svg>

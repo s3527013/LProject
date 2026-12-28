@@ -4,6 +4,8 @@
 
 It uses Google's **MedGemma-4B-IT** (`google_medgemma-4b-it-Q4_K_M.gguf`) with JSON Schema grammar-constrained decoding and in-memory KV prefix caching to process radiology reports locally in an air-gapped environment.
 
+In the complete workflow, this package produces the pathology labels that are joined to the prepared MRI cohort; see the [pipeline data-flow diagram](../docs/pipeline-data-flow.svg) and [notebook guide](../ARCHITECTURE_AND_PIPELINE.md).
+
 ---
 
 ## Package Modules
@@ -46,7 +48,7 @@ For each non-empty report row, `ClinicalExtractionPipeline.run()` emits `Patient
 
 ## API Usage
 
-See [`../run_lumber_classification.ipynb`](../run_lumber_classification.ipynb) for the interactive notebook workflow, or import `lumbar_nlp` directly:
+See [`../02_run_extraction.ipynb`](../02_run_extraction.ipynb) for the notebook workflow, or import `lumbar_nlp` directly:
 
 ```python
 from pathlib import Path
