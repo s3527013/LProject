@@ -8,6 +8,8 @@ Each model processes paired **sagittal (`[T1, T2]`)** and **multi-level axial (`
 3. **Differentiable Spatial Centroid Localization** via 2D spatial soft-argmax (`(y, x)` coordinates in `[0, 1]`).
 4. **Cross-View Pathology Classification** (`herniation`, `lss`, `bulge`) per spinal level.
 
+For the full data-to-model workflow, see the [model development process diagram](../../docs/model-development-process.svg) and [end-to-end pipeline guide](../../ARCHITECTURE_AND_PIPELINE.md).
+
 ---
 
 ## Package Structure
@@ -31,6 +33,7 @@ lumbar_mtl/models/
 | `"unet"` | `ResidualUNetMTL` | MONAI 2D Residual `UNet` | MONAI 2D Residual `UNet` | Preserves subtle intensity gradients across both views via residual blocks. |
 | `"attention"` | `AttentionUNetMTL` | MONAI 2D `AttentionUnet` | MONAI 2D `AttentionUnet` | Uses gated decoder skip connections on both views to sharpen mask boundaries. |
 | `"hybrid"` | `HybridUNetMTL` | MONAI 2D Residual `UNet` | MONAI 2D `AttentionUnet` | Balances sagittal intensity preservation with sharp axial anatomical gating. |
+| `"reverse_hybrid"` | `ReverseHybridUNetMTL` | MONAI 2D `AttentionUnet` | MONAI 2D Residual `UNet` | Reverses the hybrid branches to isolate the effect of attention by view. |
 
 ---
 

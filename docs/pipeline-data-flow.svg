@@ -1,0 +1,126 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1120" viewBox="0 0 1600 1120" role="img" aria-labelledby="title desc">
+  <title id="title">Lumbar MRI pipeline data-flow diagram</title>
+  <desc id="desc">Data-flow from radiologist reports and MRI datasets through cleaning, preparation, patient-level model training, calibration, evaluation, and inference reports.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto">
+      <path d="M1 1 L11 6 L1 11 Z" fill="#64748b"/>
+    </marker>
+    <style>
+      text { font-family: "Segoe UI", Arial, sans-serif; fill: #172033; }
+      .title { font-size: 30px; font-weight: 700; }
+      .subtitle { font-size: 15px; fill: #475569; }
+      .lane { font-size: 16px; font-weight: 700; letter-spacing: 1px; }
+      .head { font-size: 17px; font-weight: 700; }
+      .body { font-size: 14px; fill: #334155; }
+      .small { font-size: 12px; fill: #475569; }
+      .edge { stroke: #64748b; stroke-width: 2.5; fill: none; marker-end: url(#arrow); }
+      .edge-dash { stroke: #64748b; stroke-width: 2; stroke-dasharray: 7 6; fill: none; marker-end: url(#arrow); }
+      .source { fill: #eff6ff; stroke: #3b82f6; }
+      .prep { fill: #ecfeff; stroke: #0891b2; }
+      .dataset { fill: #f0fdf4; stroke: #16a34a; }
+      .model { fill: #f5f3ff; stroke: #7c3aed; }
+      .eval { fill: #fff7ed; stroke: #ea580c; }
+      .output { fill: #fdf2f8; stroke: #db2777; }
+      .box { stroke-width: 2; rx: 14; }
+    </style>
+  </defs>
+  <rect width="1600" height="1120" fill="#f8fafc"/>
+  <text x="64" y="58" class="title">Lumbar MRI analysis pipeline — data-flow diagram</text>
+  <text x="64" y="86" class="subtitle">Two source streams are cleaned and joined into a patient-level cohort before multi-task training and local inference.</text>
+
+  <text x="64" y="132" class="lane" fill="#2563eb">SOURCE DATA</text>
+  <rect x="64" y="154" width="300" height="112" class="box source"/>
+  <text x="86" y="184" class="head">Radiologist reports</text>
+  <text x="86" y="211" class="body">RadiologistsReport.xlsx</text>
+  <text x="86" y="237" class="small">Patient ID + free-text clinical notes</text>
+
+  <rect x="64" y="322" width="300" height="142" class="box source"/>
+  <text x="86" y="352" class="head">MRI and annotation sources</text>
+  <text x="86" y="380" class="body">DICOM studies + sagittal masks</text>
+  <text x="86" y="405" class="body">+ axial segmentation mask archive</text>
+  <text x="86" y="436" class="small">Patient / sequence / slice identity</text>
+
+  <text x="420" y="132" class="lane" fill="#0e7490">CLEANING &amp; PREPARATION</text>
+  <rect x="420" y="154" width="330" height="142" class="box prep"/>
+  <text x="444" y="184" class="head">Clinical text extraction</text>
+  <text x="444" y="212" class="body">Filter blank / null notes; validate IDs</text>
+  <text x="444" y="237" class="body">Local MedGemma + constrained schema</text>
+  <text x="444" y="267" class="small">9 labels: 3 pathologies × 3 spinal levels</text>
+
+  <rect x="420" y="322" width="330" height="178" class="box prep"/>
+  <text x="444" y="352" class="head">MRI &amp; mask preparation</text>
+  <text x="444" y="380" class="body">Extract DICOM slices to canonical PNGs</text>
+  <text x="444" y="405" class="body">Index masks; audit missing sagittal masks</text>
+  <text x="444" y="430" class="body">Build MRI and mask manifests</text>
+  <text x="444" y="460" class="small">T1/T2 sagittal + axial T2 at 3 levels</text>
+  <text x="444" y="480" class="small">Incomplete masks are represented as missing annotations</text>
+
+  <path d="M364 210 H420" class="edge"/>
+  <path d="M364 392 H420" class="edge"/>
+
+  <rect x="810" y="205" width="320" height="192" class="box dataset"/>
+  <text x="834" y="237" class="head">Patient-level cohort assembly</text>
+  <text x="834" y="266" class="body">Join images, available masks, and labels</text>
+  <text x="834" y="291" class="body">Check paths / identity / data completeness</text>
+  <text x="834" y="327" class="body">studies.json + labels.csv + manifests</text>
+  <text x="834" y="362" class="small">One study record per patient</text>
+  <path d="M750 225 H780 V257 H810" class="edge"/>
+  <path d="M750 405 H780 V345 H810" class="edge"/>
+
+  <text x="810" y="450" class="lane" fill="#15803d">MODEL DEVELOPMENT &amp; EVALUATION</text>
+  <rect x="810" y="475" width="320" height="114" class="box dataset"/>
+  <text x="834" y="505" class="head">Dataset and split</text>
+  <text x="834" y="533" class="body">Resize / normalize; synchronized augmentation</text>
+  <text x="834" y="559" class="small">Patient-disjoint train / validation / test split</text>
+  <path d="M970 397 V475" class="edge"/>
+
+  <rect x="1210" y="475" width="326" height="114" class="box model"/>
+  <text x="1234" y="505" class="head">Multi-task model experiments</text>
+  <text x="1234" y="533" class="body">4 backends × balanced / unbalanced</text>
+  <text x="1234" y="559" class="small">Segmentation + centroids + pathology logits</text>
+  <path d="M1130 532 H1210" class="edge"/>
+
+  <rect x="1210" y="636" width="326" height="126" class="box eval"/>
+  <text x="1234" y="668" class="head">Validation and held-out test</text>
+  <text x="1234" y="696" class="body">Tune 9 thresholds on validation set</text>
+  <text x="1234" y="722" class="body">Evaluate test metrics; bootstrap patient CIs</text>
+  <text x="1234" y="744" class="small">Select/report per-task and overall comparisons</text>
+  <path d="M1373 589 V636" class="edge"/>
+
+  <rect x="810" y="636" width="320" height="126" class="box model"/>
+  <text x="834" y="668" class="head">Saved model package</text>
+  <text x="834" y="696" class="body">Checkpoint + architecture metadata</text>
+  <text x="834" y="722" class="body">Calibrated thresholds + training history</text>
+  <text x="834" y="744" class="small">Reusable for inference / comparison</text>
+  <path d="M1210 699 H1130" class="edge"/>
+
+  <text x="64" y="634" class="lane" fill="#be185d">INFERENCE &amp; OUTPUTS</text>
+  <rect x="64" y="660" width="300" height="132" class="box source"/>
+  <text x="88" y="692" class="head">Unseen patient MRI</text>
+  <text x="88" y="720" class="body">Five required MRI images</text>
+  <text x="88" y="747" class="small">2 sagittal views + 3 axial levels</text>
+  <path d="M214 660 V540 H420" class="edge-dash"/>
+
+  <rect x="420" y="660" width="330" height="132" class="box model"/>
+  <text x="444" y="692" class="head">Production prediction</text>
+  <text x="444" y="720" class="body">Load checkpoint + calibrated thresholds</text>
+  <text x="444" y="747" class="body">Predict masks, coordinates, pathology scores</text>
+  <path d="M364 726 H420" class="edge"/>
+  <path d="M810 699 H750" class="edge"/>
+
+  <rect x="810" y="822" width="320" height="132" class="box output"/>
+  <text x="834" y="854" class="head">Structured results</text>
+  <text x="834" y="882" class="body">findings.json + segmentation overlay</text>
+  <text x="834" y="909" class="small">Calibrated per-level calls and confidence</text>
+  <path d="M585 792 V855 H810" class="edge"/>
+
+  <rect x="1210" y="822" width="326" height="132" class="box output"/>
+  <text x="1234" y="854" class="head">Local reporting &amp; review</text>
+  <text x="1234" y="882" class="body">GGUF-generated grounded summary</text>
+  <text x="1234" y="909" class="small">Optional clinician-note and model comparison</text>
+  <path d="M1130 888 H1210" class="edge"/>
+  <path d="M1373 762 V822" class="edge-dash"/>
+
+  <rect x="64" y="1010" width="1472" height="60" rx="12" fill="#fff" stroke="#cbd5e1"/>
+  <text x="88" y="1046" class="body">Research workflow only: automated labels, model predictions, and generated reports require qualified clinical review; they are not a diagnosis.</text>
+</svg>
